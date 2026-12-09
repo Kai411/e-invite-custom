@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Atlas of Us</title>
-<meta name="claude:search" content="A mobile-first wedding e-invitation called The Atlas of Us, in merlot, olive, ivory and champagne gold. It opens on an old-school ivory movie ticket whose stub tears off by itself, then scrolls into a story told as a star chart, the day's schedule, venue, dress code and an RSVP form. Sample date and venue.">
+<meta name="claude:search" content="A mobile-first wedding e-invitation called The Atlas of Us, in merlot, olive, ivory and champagne gold. It opens on a spotlit movie ticket whose stub tears off by itself, then tells the couple's story as a line through a starry sky, with venue details, countdown, programme, photo gallery and an RSVP form that leads to a guest page with a painted map and a PDF keepsake.">
+<meta name="description" content="Crystal and Ryan invite you to celebrate their wedding on 17 July 2027 at K’Seena House.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Marcellus&display=swap" rel="stylesheet">
 <style>
 /* VOICE  occasion, hushed and romantic: four colours, fine champagne linework, lots of air
-   IDEA   an old picture-house ticket on ivory card, then a celestial atlas: each chapter is a plate in a book of maps and stars
-   PICTURE the ticket itself on the cover (stub tears off on its own); then a constellation chart of the couple's milestones
+   IDEA   an old picture-house ticket, then a celestial atlas: one golden line travels down through a sky of stars, and every stop on it is a chapter
+   PICTURE the ticket on a spotlit table; then the star line with photographs that drift over each chapter; a painted map on the guest page
    COLOUR merlot ground, ivory textured paper, olive botanicals, champagne rules and stars
-   TYPE   Marcellus (display, deco serif caps) + EB Garamond (text)
-   LAYOUT phone first, one column; ticket portrait with stub below, landscape with stub on the right from 820px; content capped at 560px */
+   TYPE   Marcellus (display, deco serif) + EB Garamond (text)
+   LAYOUT phone first, one column; content capped at 560px (story at 1100px); ticket goes landscape from 820px */
 :root{
   --merlot:#571F35;--merlot-deep:#3f1526;--olive:#687354;--olive-deep:#4e573f;
   --ivory:#F2EBDD;--ivory-2:#e7ddca;--champ:#C2A574;--champ-soft:#d9c5a0;
@@ -46,6 +47,7 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .wine .lede,.olive .lede{color:var(--on-dark-soft)}
 .rule{display:block;width:120px;height:28px;margin:22px 0 0}
 :focus-visible{outline:2px solid var(--champ);outline-offset:3px}
+
 
 /* cover */
 .cover{position:relative;isolation:isolate;min-height:100svh;display:grid;place-items:center;padding:calc(28px + env(safe-area-inset-top,0px)) 16px calc(56px + env(safe-area-inset-bottom,0px));background:var(--grain),linear-gradient(180deg,var(--merlot-deep),var(--night));overflow:clip;perspective:1400px}
@@ -115,69 +117,172 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 }
 @keyframes fallside{0%{transform:none}18%{transform:translate(10px,4px) rotate(3deg)}100%{transform:translate(120px,110vh) rotate(24deg);opacity:.9}}
 
-/* star chart */
-.chart{display:block;width:100%;max-width:480px;height:auto;margin:30px auto 8px}
-.chart .bgstar{fill:var(--champ-soft)}
-.chart .route{fill:none;stroke:var(--champ);stroke-width:1.2;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
-.drawn .route{transition:stroke-dashoffset 2.4s ease-in-out;stroke-dashoffset:0}
-.chart .star{fill:var(--champ)}
-.chart .halo{fill:var(--champ);opacity:.18}
-.chart .ring{fill:none;stroke:var(--champ-soft);stroke-width:1;stroke-dasharray:2 3}
-.chart text{font-family:var(--text);font-size:14px;fill:var(--on-dark)}
-.chart .yr{font-family:var(--display);fill:var(--champ);font-size:13px}
-.moments{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:26px}
-.moments li{display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:16px;border-top:1px solid color-mix(in srgb,var(--champ) 45%,transparent);padding-top:18px}
-.moments .y{font-family:var(--display);color:var(--champ);font-size:1.3rem;line-height:1.2}
-.moments h3{margin-bottom:6px}
-.moments p{color:var(--on-dark-soft);margin:0}
-
-/* schedule */
-.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:28px 0 8px}
-.count div{border:1px solid var(--champ);padding:12px 0 8px;text-align:center}
-.count b{display:block;font:400 1.9rem/1 var(--display);color:var(--merlot);font-variant-numeric:tabular-nums}
-.count small{font-size:.95rem;color:var(--ink-soft)}
-.sched{list-style:none;margin:26px 0 0;padding:0}
-.sched li{display:grid;grid-template-columns:5.4rem minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--champ)}
-.sched li:last-child{border-bottom:1px solid var(--champ)}
-.sched time{font:400 1.9rem/1 var(--display);color:var(--merlot);white-space:nowrap;font-variant-numeric:tabular-nums}
-.sched p{margin:3px 0 0;color:var(--ink-soft)}
-
-/* venue */
-.scene{display:block;width:100%;height:auto;margin:30px 0 24px;border:1px solid var(--champ)}
-.addr{font-size:1.2rem}
-.addr strong{font-family:var(--display);font-weight:400;font-size:1.45rem;display:block;line-height:1.2}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font:500 1.05rem var(--text);text-decoration:none;border:1px solid var(--champ);color:inherit;background:transparent;cursor:pointer;transition:background-color .2s,color .2s}
 .btn.solid{background:var(--champ);color:var(--merlot-deep)}
 .btn:hover{background:color-mix(in srgb,var(--champ) 22%,transparent)}
 .btn.solid:hover{background:var(--champ-soft)}
-
-/* dress */
-.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:28px 0 20px}
-.sw figure{margin:0}
-.sw div{aspect-ratio:3/4;border-radius:999px 999px 4px 4px;border:1px solid var(--champ)}
-.sw figcaption{text-align:center;font-size:.95rem;color:var(--ink-soft);margin-top:8px}
-
-/* rsvp */
-form{display:grid;gap:18px;margin-top:28px}
-label{display:grid;gap:6px;font-size:1rem;color:var(--on-dark-soft)}
-input,select,textarea{font:400 max(16px,1.05rem)/1.4 var(--text);color:var(--ink);background:var(--ivory);border:1px solid transparent;border-radius:4px;padding:12px 14px;min-height:50px;width:100%}
-input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--champ);outline-offset:1px}
-fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}
-legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
-.opt{display:block;position:relative}
-.opt input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;left:0;top:0}
-.opt span{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:4px;border:1px solid color-mix(in srgb,var(--champ) 60%,transparent);color:var(--on-dark);cursor:pointer;text-align:center;padding:0 8px;transition:background-color .2s,color .2s}
-.opt input:checked+span{background:var(--champ);border-color:var(--champ);color:var(--merlot-deep)}
-.opt input:focus-visible+span{outline:2px solid var(--on-dark);outline-offset:2px}
-.thanks{display:none;text-align:center;padding:36px 20px;border:1px solid var(--champ);margin-top:28px}
-.thanks h3{font-size:1.9rem;color:var(--champ);margin-bottom:10px}
-.done form{display:none}.done .thanks{display:block}
 footer{background:var(--merlot-deep);color:var(--on-dark-soft);text-align:center;padding:56px 20px calc(44px + env(safe-area-inset-bottom,0px));font-size:1rem}
 footer .fn{font-family:var(--display);font-size:1.8rem;color:var(--on-dark);margin-bottom:4px}
 footer .btn{margin-top:18px;color:var(--on-dark)}
 .note{font-size:.9rem;margin:20px auto 0;max-width:30em}
-@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.chart .route{stroke-dashoffset:0}}
+
+.js .sky,.sky{position:relative}
+
+/* invitation */
+.invite{text-align:center;padding-top:clamp(72px,16vw,120px)}
+.arch{position:relative;width:min(72vw,340px);aspect-ratio:3/4;margin:0 auto;border-radius:999px 999px 6px 6px;overflow:hidden;border:1px solid var(--champ);box-shadow:0 0 0 6px var(--merlot),0 0 0 7px color-mix(in srgb,var(--champ) 60%,transparent),0 30px 50px color-mix(in srgb,var(--night) 60%,transparent)}
+.arch>svg,.arch>img,.ph>svg,.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.arch-sprig{display:block;width:150px;height:36px;margin:-18px auto 0;position:relative}
+.opening{font-style:italic;font-size:clamp(1.45rem,5.6vw,1.8rem);line-height:1.35;color:var(--on-dark);max-width:22em;margin:34px auto 0;text-wrap:balance}
+.inv-body{font-size:1.2rem;color:var(--on-dark-soft);max-width:26em;margin:18px auto 0;text-wrap:balance}
+.inv-names{font-family:var(--display);font-size:clamp(2.6rem,11vw,3.6rem);line-height:1.05;color:var(--champ);margin:26px 0 6px;letter-spacing:-.01em}
+.inv-date{color:var(--on-dark-soft);font-size:1.05rem}
+
+/* story */
+.sky{background:var(--night);color:var(--on-dark);overflow:clip}
+.sky-bg{position:sticky;top:0;height:100svh;margin-bottom:-100svh;overflow:hidden}
+.sky-bg canvas{display:block;width:100%;height:100%}
+.sky-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 120% 80% at 50% 0%,color-mix(in srgb,var(--merlot) 55%,transparent),transparent 70%)}
+.story-head{position:relative;z-index:2;text-align:center;padding:clamp(80px,16vw,128px) 24px 8svh}
+.story-head h2{color:var(--on-dark)}
+.story-head .lede{margin-inline:auto}
+.trail{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.trail .ghost{fill:none;stroke:color-mix(in srgb,var(--champ) 22%,transparent);stroke-width:1;stroke-dasharray:2 6}
+.trail .line{fill:none;stroke:var(--champ);stroke-width:1.6;stroke-linecap:round}
+.trail .node{fill:var(--night);stroke:var(--champ);stroke-width:1.4}
+.trail .node.lit{fill:var(--champ)}
+.trail .head{fill:var(--lamp)}
+.trail .halo{fill:var(--champ);opacity:.25}
+.ms{position:relative;z-index:2;height:240svh}
+.ms-stick{position:sticky;top:0;height:100svh;overflow:hidden}
+.ms-text{position:absolute;top:var(--top);width:min(60vw,360px);left:max(8vw,22px);will-change:transform,opacity}
+.ms[data-side=r] .ms-text{left:auto;right:max(8vw,22px)}
+.ms-yr{font-family:var(--display);color:var(--champ);font-size:1.1rem}
+.ms-text h3{font-size:clamp(1.9rem,7.6vw,2.4rem);line-height:1.1;letter-spacing:-.01em;margin:4px 0 12px;color:var(--on-dark)}
+.ms-text p{color:var(--on-dark-soft);margin:0}
+.ms-photo{position:absolute;top:calc(var(--top) - 18px);left:max(8vw,22px);width:min(70vw,400px);aspect-ratio:4/5;will-change:transform,opacity}
+.ms[data-side=r] .ms-photo{left:auto;right:max(8vw,22px)}
+.ms-photo .ph{position:absolute;inset:0;border:8px solid var(--ivory);border-bottom-width:34px;box-shadow:0 24px 40px color-mix(in srgb,var(--night) 80%,transparent);background:var(--ivory)}
+.ms-photo figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:italic;color:var(--ink-soft);font-size:1rem}
+.ring{display:inline-block;width:40px;height:40px;vertical-align:-12px;margin-left:4px}
+.ring .spark{transform-origin:31px 9px;animation:spark 2.4s ease-in-out infinite}
+@keyframes spark{0%,100%{transform:scale(.4);opacity:.2}50%{transform:scale(1);opacity:1}}
+.story-end{position:relative;z-index:2;height:30svh}
+html:not(.js) .ms{height:auto}
+html:not(.js) .ms-stick{position:relative;height:auto;padding:8vh 8vw}
+html:not(.js) .ms-text,html:not(.js) .ms-photo{position:relative;top:0;left:0;right:0}
+html:not(.js) .ms-photo{margin-top:24px}
+
+/* photo placeholder */
+.ph{position:relative;overflow:hidden;background:var(--merlot-deep)}
+.ph-tag{position:absolute;left:8px;bottom:8px;z-index:1;font-size:.8rem;white-space:nowrap;line-height:1;padding:6px 9px;border-radius:999px;background:color-mix(in srgb,var(--night) 55%,transparent);color:var(--on-dark)}
+
+/* destination */
+.bigdate{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,20px);margin:30px 0 8px;font-family:var(--display);color:var(--merlot);font-variant-numeric:lining-nums}
+.bigdate b{font-weight:400;font-size:clamp(3.4rem,17vw,5.4rem);line-height:.9}
+.bigdate i{width:1px;align-self:stretch;background:var(--champ)}
+.bigdate+p{text-align:center;color:var(--ink-soft);margin:0}
+.info{margin:34px 0 0;display:grid}
+.info>div{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--champ)}
+.info>div:last-child{border-bottom:1px solid var(--champ)}
+.info dt{font-size:1rem;color:var(--ink-soft);padding-top:3px}
+.info dd{margin:0}
+.info dd strong{display:block;font-family:var(--display);font-weight:400;font-size:1.35rem;line-height:1.2;color:var(--merlot)}
+.dots{display:flex;gap:6px;margin-top:8px}
+.dots span{width:22px;height:22px;border-radius:50%;border:1px solid var(--champ)}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:34px}
+.cd>div{position:relative;background:var(--merlot);color:var(--on-dark);padding:14px 0 10px;text-align:center;border-radius:4px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--champ) 55%,transparent)}
+.cd>div::after{content:"";position:absolute;left:8px;right:8px;top:calc(14px + .5em + 2px);height:1px;background:color-mix(in srgb,var(--night) 45%,transparent)}
+.cd .digits{display:flex;justify-content:center;font:400 clamp(1.8rem,8vw,2.4rem)/1 var(--display);font-variant-numeric:tabular-nums;color:var(--champ)}
+.dg{position:relative;display:inline-block;width:.62em;height:1.05em;overflow:hidden}
+.dg i{position:absolute;inset:0;font-style:normal;text-align:center}
+.dg i.in{animation:dgin .55s cubic-bezier(.2,.8,.2,1)}
+.dg i.out{animation:dgout .55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes dgin{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes dgout{to{transform:translateY(100%);opacity:0}}
+.cd small{display:block;font-size:.95rem;color:var(--on-dark-soft);margin-top:6px}
+.fine{font-size:.95rem;color:var(--ink-soft);margin-top:18px}
+.wine .fine,.sky .fine{color:var(--on-dark-soft)}
+
+/* celebration */
+.prog{list-style:none;margin:34px 0 0;padding:0;position:relative}
+.prog::before{content:"";position:absolute;left:5.9rem;top:12px;bottom:12px;width:1px;background:color-mix(in srgb,var(--champ) 50%,transparent)}
+.prog li{position:relative;display:grid;grid-template-columns:5rem minmax(0,1fr);gap:2rem;padding:14px 0}
+.prog li::before{content:"";position:absolute;left:calc(5.9rem - 5px);top:24px;width:11px;height:11px;transform:rotate(45deg);background:var(--champ)}
+.prog time{font:400 1.7rem/1.1 var(--display);color:var(--champ);text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prog time small{display:block;font-family:var(--text);font-size:.9rem;color:var(--on-dark-soft)}
+.prog h3{color:var(--on-dark)}
+.prog p{margin:4px 0 0;color:var(--on-dark-soft)}
+
+/* memories */
+.mem-wrap{max-width:1000px;margin:0 auto}
+.gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(64px,14vw,120px);gap:10px;margin-top:30px;grid-auto-flow:dense}
+.gal button{position:relative;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:zoom-in;background:var(--merlot-deep)}
+.gal button .ph{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.gal button:hover .ph{transform:scale(1.04)}
+.g1{grid-column:span 4;grid-row:span 3}.g2{grid-column:span 2;grid-row:span 2}.g3{grid-column:span 2;grid-row:span 2}
+.g4{grid-column:span 3;grid-row:span 2}.g5{grid-column:span 3;grid-row:span 3}.g6{grid-column:span 3;grid-row:span 1}
+.g7{grid-column:span 2;grid-row:span 2}.g8{grid-column:span 4;grid-row:span 2}
+dialog{padding:0;border:0;background:transparent;max-width:min(92vw,720px);width:100%}
+dialog::backdrop{background:color-mix(in srgb,var(--night) 88%,transparent)}
+dialog .ph{aspect-ratio:4/5;max-height:80svh;margin:0 auto;border:8px solid var(--ivory)}
+dialog form{display:flex;justify-content:center;margin-top:14px}
+dialog .btn{color:var(--on-dark)}
+
+/* rsvp */
+.rsvp form{display:grid;gap:18px;margin-top:28px}
+.rsvp label{display:grid;gap:6px;font-size:1rem;color:var(--on-dark-soft)}
+.rsvp input:not([type=radio]),.rsvp select,.rsvp textarea{font:400 max(16px,1.05rem)/1.4 var(--text);color:var(--ink);background:var(--ivory);border:1px solid transparent;border-radius:4px;padding:12px 14px;min-height:50px;width:100%}
+.rsvp select:disabled{opacity:.5}
+.rsvp :is(input,select,textarea):focus-visible{outline:2px solid var(--champ);outline-offset:1px}
+.rsvp input:user-invalid{border-color:var(--champ);box-shadow:0 0 0 1px var(--champ)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
+.opt{display:block;position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;margin:0}
+.opt span{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:4px;border:1px solid color-mix(in srgb,var(--champ) 60%,transparent);color:var(--on-dark);cursor:pointer;text-align:center;padding:0 8px;transition:background-color .2s,color .2s}
+.opt input:checked+span{background:var(--champ);border-color:var(--champ);color:var(--merlot-deep)}
+.opt input:focus-visible+span{outline:2px solid var(--on-dark);outline-offset:2px}
+.err{color:var(--champ-soft);font-size:1rem;min-height:1.4em;margin:0}
+
+/* guest page */
+#guest{display:none;background:var(--paper),var(--ivory);min-height:100svh}
+.on-guest #guest{display:block}
+.on-guest #cover,.on-guest main{display:none}
+.g-top{background:var(--merlot);color:var(--on-dark);text-align:center;padding:calc(64px + env(safe-area-inset-top,0px)) 24px 56px}
+.g-top h1{font-size:clamp(2.2rem,9vw,3rem);line-height:1.1;letter-spacing:-.01em}
+.g-top p{color:var(--on-dark-soft);margin:12px auto 0;max-width:28em}
+.receipt{display:inline-grid;grid-template-columns:auto auto;gap:4px 18px;text-align:start;margin-top:22px;padding:14px 20px;border:1px solid color-mix(in srgb,var(--champ) 60%,transparent);border-radius:4px;font-size:1.05rem}
+.receipt dt{color:var(--on-dark-soft)}.receipt dd{margin:0;color:var(--on-dark)}
+.map{display:block;width:100%;height:auto;border:1px solid var(--champ);box-shadow:0 0 0 5px var(--ivory),0 0 0 6px color-mix(in srgb,var(--champ) 50%,transparent);margin:26px 0 10px;background:var(--ivory)}
+.map text{font-family:var(--text);font-size:13px;fill:var(--ink)}
+.map .lbl{font-family:var(--display);font-size:15px;fill:var(--merlot)}
+.cards{display:grid;gap:0;margin-top:30px}
+.cards section{padding:20px 0;border-top:1px solid var(--champ)}
+.cards section:last-child{border-bottom:1px solid var(--champ)}
+.cards h3{color:var(--merlot);margin-bottom:6px}
+.cards p{margin:0;color:var(--ink-soft)}
+.cards a{color:var(--merlot)}
+.save{display:grid;gap:10px;justify-items:center;text-align:center;margin-top:40px;padding:30px 22px;background:var(--merlot);color:var(--on-dark);border-radius:6px;box-shadow:inset 0 0 0 1px var(--champ),inset 0 0 0 6px var(--merlot),inset 0 0 0 7px color-mix(in srgb,var(--champ) 50%,transparent)}
+.save h3{font-size:1.7rem}
+.save p{color:var(--on-dark-soft);margin:0;max-width:24em}
+.btn.big{min-height:56px;padding:0 32px;font-size:1.15rem;box-shadow:0 0 0 4px color-mix(in srgb,var(--champ) 25%,transparent);animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--champ) 10%,transparent)}}
+.save .msg{min-height:1.4em;font-size:1rem}
+.g-foot{text-align:center;padding:36px 20px calc(48px + env(safe-area-inset-bottom,0px))}
+.g-foot a{color:var(--merlot)}
+.btn.dark{border-color:var(--merlot);color:var(--merlot)}
+
+@media (min-width:900px){
+  .ms-text{left:12vw}
+  .ms[data-side=r] .ms-text{right:12vw}
+  .ms-photo{left:12vw;width:min(34vw,420px)}
+  .ms[data-side=r] .ms-photo{right:12vw}
+  .gal{gap:14px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -187,7 +292,7 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
 </svg>
 
 <header class="cover" id="cover">
-  <div class="ticket" id="ticket" role="img" aria-label="Movie-ticket style invitation: The Atlas of Us, Crystal and Ryan, Saturday 12 June 2027 at four o’clock, The Olive Grove Estate. Admit two.">
+  <div class="ticket" id="ticket" role="img" aria-label="Movie-ticket style invitation: The Atlas of Us, Crystal and Ryan, Saturday 17 July 2027 at eight o’clock in the morning, K’Seena House. Admit two.">
     <div class="piece main">
       <div class="sheen" aria-hidden="true"></div>
       <svg class="frame" aria-hidden="true"></svg>
@@ -199,11 +304,11 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
       </div>
       <div class="bar"></div>
       <div class="facts">
-        <div><span class="day">Saturday</span><span class="day">at four o’clock</span></div>
-        <div><span class="num">12</span></div>
-        <div><span class="mo">June</span><span class="mo">2027</span></div>
+        <div><span class="day">Saturday</span><span class="day">at eight o’clock</span></div>
+        <div><span class="num">17</span></div>
+        <div><span class="mo">July</span><span class="mo">2027</span></div>
       </div>
-      <div class="venue"><strong>The Olive Grove Estate</strong><span>18 Vineyard Lane, Hillside Valley</span></div>
+      <div class="venue"><strong>K’Seena House</strong><span>Ceremony and celebration</span></div>
       <div class="perf"></div>
     </div>
     <div class="piece stub" id="stub">
@@ -214,117 +319,222 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
     </div>
   </div>
   <div class="motes" id="motes" aria-hidden="true"></div>
-  <p class="cue">Scroll for our story</p>
+  <p class="cue">Scroll down</p>
 </header>
 
 <main>
-  <section class="band wine" id="story">
+  <section class="band wine invite" id="invite">
     <div class="wrap">
-      <h2>Our constellation</h2>
-      <p class="lede">Every map needs a few fixed stars. These are ours.</p>
-      <svg class="chart" id="chart" viewBox="0 0 340 300" role="img" aria-label="Star chart joining four stars: 2019 the café, 2022 the road trip, 2025 the question, 2027 the wedding">
-        <g id="bg"></g>
-        <path class="route" id="route" d="M44 236 C90 200 100 150 128 128 S210 140 232 92 S280 52 296 46"/>
-        <g id="stars"></g>
-      </svg>
-      <ol class="moments">
-        <li><span class="y">2019</span><div><h3>A borrowed umbrella</h3><p>A rainy Tuesday, one café table and an umbrella Ryan never got back.</p></div></li>
-        <li><span class="y">2022</span><div><h3>The long way round</h3><p>Three weeks on the road with a map neither of us could fold.</p></div></li>
-        <li><span class="y">2025</span><div><h3>The question</h3><p>Under a clear sky, counting stars. Crystal said yes before he finished.</p></div></li>
-      </ol>
+      <div class="arch ph" data-photo="hero" data-art="0"></div>
+      <svg class="arch-sprig" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
+      <p class="opening">Some journeys are written in the stars. Ours led to each other.</p>
+      <p class="inv-body">With joyful hearts, Crystal &amp; Ryan invite you to celebrate the beginning of their forever.</p>
+      <h2 class="inv-names">Crystal &amp; Ryan</h2>
+      <p class="inv-date">Saturday, 17 July 2027, at K’Seena House</p>
     </div>
   </section>
 
-  <section class="band paper" id="day">
-    <div class="wrap">
-      <h2>The day</h2>
-      <p class="lede">Saturday, 12 June 2027. Doors open at half past three.</p>
-      <div class="count" id="count" aria-label="Countdown to the wedding"></div>
-      <ol class="sched">
-        <li><time>3:30</time><div><h3>Guests arrive</h3><p>Welcome drinks on the terrace</p></div></li>
-        <li><time>4:00</time><div><h3>Ceremony</h3><p>Beneath the old olive grove</p></div></li>
-        <li><time>5:00</time><div><h3>Golden hour</h3><p>Cocktails, canapés and photographs</p></div></li>
-        <li><time>6:30</time><div><h3>Dinner</h3><p>Long tables under the stars</p></div></li>
-        <li><time>8:30</time><div><h3>First dance</h3><p>Then the floor is yours</p></div></li>
-        <li><time>11:30</time><div><h3>Carriages</h3><p>Shuttles back to town</p></div></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="band olive" id="venue">
-    <div class="wrap">
-      <h2>Where the map ends</h2>
-      <svg class="scene" viewBox="0 0 400 220" role="img" aria-label="Illustration of a villa among olive trees under an evening sky">
-        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--merlot-deep)"/><stop offset="1" stop-color="var(--merlot)"/></linearGradient></defs>
-        <rect width="400" height="220" fill="url(#sky)"/>
-        <g id="skystars"></g>
-        <circle cx="318" cy="58" r="20" fill="var(--ivory)"/><circle cx="327" cy="52" r="18" fill="var(--merlot-deep)"/>
-        <path d="M0 132Q90 98 190 124T400 110V220H0z" fill="var(--olive)"/>
-        <g transform="translate(150 98)"><rect y="22" width="96" height="44" fill="var(--ivory)"/><path d="M-6 24 48 0l54 24z" fill="var(--merlot-deep)"/><rect x="62" y="6" width="18" height="60" fill="var(--ivory-2)"/><path d="m58 8 13-12 13 12z" fill="var(--merlot-deep)"/><rect x="14" y="36" width="12" height="16" rx="6" fill="var(--champ)"/><rect x="40" y="40" width="14" height="26" rx="7" fill="var(--merlot-deep)"/><rect x="66" y="22" width="10" height="12" rx="5" fill="var(--champ)"/></g>
-        <path d="M0 162Q120 128 240 154T400 146V220H0z" fill="var(--olive-deep)"/>
-        <g id="trees"></g>
-        <path d="M0 196Q140 176 260 192T400 186V220H0z" fill="var(--merlot-deep)"/>
-      </svg>
-      <p class="addr"><strong>The Olive Grove Estate</strong>18 Vineyard Lane, Hillside Valley</p>
-      <p class="lede">Parking on site. Shuttles leave the town square at 2:45 and return from 11:30.</p>
-      <div class="btns">
-        <a class="btn solid" href="https://www.google.com/maps/search/?api=1&amp;query=olive+grove+estate">Open in Maps</a>
-        <a class="btn" href="#rsvp">Reply to the invite</a>
+  <section class="sky" id="story">
+    <div class="sky-bg" aria-hidden="true"><canvas id="stars"></canvas></div>
+    <svg class="trail" id="trail" aria-hidden="true"><path class="ghost" id="ghost"/><path class="line" id="line"/><g id="nodes"></g><circle class="halo" id="halo" r="9"/><circle class="head" id="head" r="3.5"/></svg>
+    <header class="story-head">
+      <h2>Our story</h2>
+      <p class="lede">Five stars, one line between them.</p>
+    </header>
+    <article class="ms" data-side="l" style="--top:20svh">
+      <div class="ms-stick">
+        <div class="ms-text"><div class="ms-yr">2019</div><h3>The Beginning</h3><p>Two strangers, one crowded room, and a conversation neither of us wanted to end.</p></div>
+        <figure class="ms-photo"><div class="ph" data-photo="story0" data-art="1"></div><figcaption>Where it started</figcaption></figure>
       </div>
-    </div>
-  </section>
-
-  <section class="band paper" id="dress">
-    <div class="wrap">
-      <h2>What to wear</h2>
-      <div class="sw">
-        <figure><div style="background:var(--merlot)"></div><figcaption>Merlot</figcaption></figure>
-        <figure><div style="background:var(--olive)"></div><figcaption>Olive</figcaption></figure>
-        <figure><div style="background:var(--champ)"></div><figcaption>Champagne</figcaption></figure>
-        <figure><div style="background:var(--ivory-2)"></div><figcaption>Ivory</figcaption></figure>
+    </article>
+    <article class="ms" data-side="r" style="--top:30svh">
+      <div class="ms-stick">
+        <div class="ms-text"><div class="ms-yr">2021</div><h3>The Journey</h3><p>Late-night drives, new cities and the quiet habit of choosing each other, again and again.</p></div>
+        <figure class="ms-photo"><div class="ph" data-photo="story1" data-art="2"></div><figcaption>Somewhere on the road</figcaption></figure>
       </div>
-      <p><strong>Garden formal.</strong> Long dresses, linen suits, anything in the colours above. The ceremony is on grass, so choose flat or block heels, and bring a layer for when the stars come out.</p>
+    </article>
+    <article class="ms" data-side="l" style="--top:16svh">
+      <div class="ms-stick">
+        <div class="ms-text"><div class="ms-yr">2023</div><h3>The Turning Point</h3><p>Somewhere between ordinary days, home stopped being a place and became a person.</p></div>
+        <figure class="ms-photo"><div class="ph" data-photo="story2" data-art="3"></div><figcaption>Home</figcaption></figure>
+      </div>
+    </article>
+    <article class="ms" data-side="r" style="--top:26svh">
+      <div class="ms-stick">
+        <div class="ms-text"><div class="ms-yr">2025 <svg class="ring" viewBox="0 0 46 46" aria-label="Ring"><circle cx="20" cy="28" r="12" fill="none" stroke="var(--champ)" stroke-width="3"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--lamp)" stroke-width="1" stroke-dasharray="6 70" opacity=".8"/><path d="M14 14l6-6 6 6-6 6z" fill="var(--ivory)" stroke="var(--champ)" stroke-width="1.2"/><path class="spark" d="M31 3l1.2 4.8L37 9l-4.8 1.2L31 15l-1.2-4.8L25 9l4.8-1.2z" fill="var(--lamp)"/></svg></div><h3>The Question</h3><p>Under a sky full of stars, Ryan knelt with a ring and a trembling question. Crystal said yes before he could finish.</p></div>
+        <figure class="ms-photo"><div class="ph" data-photo="story3" data-art="4"></div><figcaption>She said yes</figcaption></figure>
+      </div>
+    </article>
+    <article class="ms" data-side="l" style="--top:22svh">
+      <div class="ms-stick">
+        <div class="ms-text"><div class="ms-yr">2027</div><h3>The Next Chapter</h3><p>On 17 July 2027, at K’Seena House, two paths become one. We would love you there.</p></div>
+        <figure class="ms-photo"><div class="ph" data-photo="story4" data-art="5"></div><figcaption>Forever starts here</figcaption></figure>
+      </div>
+    </article>
+    <div class="story-end"></div>
+  </section>
+
+  <section class="band paper" id="destination">
+    <div class="wrap">
+      <h2>The destination</h2>
+      <div class="bigdate" aria-label="17 July 2027"><b>17</b><i></i><b>07</b><i></i><b>2027</b></div>
+      <p>Saturday morning</p>
+      <dl class="info">
+        <div><dt>Ceremony</dt><dd><strong>K’Seena House</strong>8:00&nbsp;am, guests seated by 7:45&nbsp;am</dd></div>
+        <div><dt>Reception</dt><dd><strong>The Garden Hall</strong>K’Seena House, from 11:30&nbsp;am</dd></div>
+        <div><dt>Dress code</dt><dd><strong>Garden formal</strong>Merlot, olive, champagne or ivory<div class="dots" aria-hidden="true"><span style="background:var(--merlot)"></span><span style="background:var(--olive)"></span><span style="background:var(--champ)"></span><span style="background:var(--ivory-2)"></span></div></dd></div>
+      </dl>
+      <div class="cd" id="cd" aria-label="Countdown to the wedding"></div>
+      <p class="fine">Reception room and dress code are placeholders for the couple to confirm.</p>
     </div>
   </section>
 
-  <section class="band wine" id="rsvp">
+  <section class="band wine" id="celebration">
     <div class="wrap">
-      <h2>Will you join us?</h2>
-      <p class="lede">Kindly reply by 1 May 2027.</p>
-      <form id="f">
-        <label for="nm">Your name<input id="nm" name="nm" autocomplete="name" required placeholder="Full name"></label>
-        <fieldset><legend>Attending</legend>
-          <label class="opt" for="yes"><input type="radio" id="yes" name="att" value="yes" checked><span>Joyfully accepts</span></label>
-          <label class="opt" for="no"><input type="radio" id="no" name="att" value="no"><span>Regretfully declines</span></label>
+      <h2>The celebration</h2>
+      <p class="lede">A morning to remember, from first light to the last toast.</p>
+      <ol class="prog">
+        <li><time>7:45<small>am</small></time><div><h3>Guests arrive</h3><p>Coffee and welcome drinks in the courtyard</p></div></li>
+        <li><time>8:00<small>am</small></time><div><h3>The ceremony</h3><p>Vows beneath the garden arch</p></div></li>
+        <li><time>9:00<small>am</small></time><div><h3>Tea ceremony</h3><p>Family blessings and photographs</p></div></li>
+        <li><time>10:30<small>am</small></time><div><h3>Garden hour</h3><p>Light bites, music and lawn games</p></div></li>
+        <li><time>11:30<small>am</small></time><div><h3>Wedding lunch</h3><p>Speeches, toasts and the first dance</p></div></li>
+        <li><time>2:30<small>pm</small></time><div><h3>Farewell</h3><p>A sparkler send-off for the newlyweds</p></div></li>
+      </ol>
+      <p class="fine">Programme times are a sample for the couple to adjust.</p>
+    </div>
+  </section>
+
+  <section class="band paper" id="memories">
+    <div class="mem-wrap">
+      <div class="wrap" style="margin:0"><h2>The memories</h2><p class="lede">A few of our favourite frames so far.</p></div>
+      <div class="gal" id="gal"></div>
+    </div>
+    <dialog id="lb"><div class="ph" id="lbph"></div><form method="dialog"><button class="btn" type="submit">Close</button></form></dialog>
+  </section>
+
+  <section class="band wine rsvp" id="rsvp">
+    <div class="wrap">
+      <h2>Reserve your seat</h2>
+      <p class="lede">Kindly reply by 1 June 2027.</p>
+      <form id="f" novalidate>
+        <fieldset><legend>Will you attend?</legend>
+          <div class="opts"><label class="opt" for="yes"><input type="radio" id="yes" name="att" value="yes" checked><span>Joyfully accept</span></label>
+          <label class="opt" for="no"><input type="radio" id="no" name="att" value="no"><span>Regretfully decline</span></label></div>
         </fieldset>
-        <label for="gs">Number of guests<select id="gs" name="gs"><option>1</option><option>2</option></select></label>
-        <label for="dt">Dietary needs or a song request<textarea id="dt" name="dt" rows="3" placeholder="Optional"></textarea></label>
-        <button class="btn solid" type="submit">Send reply</button>
+        <label for="gs">How many attending, including you<select id="gs" name="gs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label for="nm">Your name<input id="nm" name="nm" autocomplete="name" required placeholder="Full name"></label>
+        <label for="em">Email<input id="em" name="em" type="email" autocomplete="email" required placeholder="name@example.com" inputmode="email"></label>
+        <label for="sg">A song, a wish or a suggestion<textarea id="sg" name="sg" rows="3" placeholder="Optional"></textarea></label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn solid" type="submit">Send my reply</button>
       </form>
-      <div class="thanks" aria-live="polite"><h3 id="ty">Thank you</h3><p id="tym">We can’t wait to celebrate with you.</p><button class="btn" id="edit" type="button">Change my reply</button></div>
     </div>
   </section>
 
   <footer>
     <svg class="rule" style="margin:0 auto 18px" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
     <div class="fn">Crystal &amp; Ryan</div>
-    <div>12 June 2027, The Olive Grove Estate</div>
+    <div>17 July 2027, K’Seena House</div>
     <button class="btn" id="replay" type="button">Tear the ticket again</button>
-    <p class="note">Sample draft. The date, venue and story are placeholders, and replies aren’t sent anywhere yet.</p>
+    <p class="note">Draft for review. Photos, story, programme, reception and contact details are placeholders.</p>
   </footer>
 </main>
 
+<div id="guest">
+  <header class="g-top">
+    <h1 id="g-title">Thank you</h1>
+    <p id="g-sub">Your reply is with Crystal &amp; Ryan. Everything you need for the day is below.</p>
+    <dl class="receipt" id="g-receipt"></dl>
+  </header>
+  <div class="band paper" style="padding-top:44px">
+    <div class="wrap">
+      <h2>Finding your way</h2>
+      <svg class="map" viewBox="0 0 400 330" role="img" aria-label="Painted map showing K’Seena House beside a river, the main road, and guest parking to its east">
+        <defs>
+          <filter id="paint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+          <filter id="wash"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" values="0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .14 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
+        </defs>
+        <rect width="400" height="330" fill="var(--ivory)"/>
+        <g filter="url(#paint)" opacity=".95">
+          <path d="M-10 40C60 20 120 70 170 50S280 10 410 30V-10H-10z" fill="color-mix(in srgb,var(--olive) 30%,var(--ivory))"/>
+          <path d="M-10 240C70 210 140 260 230 250S350 220 410 236V340H-10z" fill="color-mix(in srgb,var(--olive) 38%,var(--ivory))"/>
+          <ellipse cx="300" cy="120" rx="80" ry="46" fill="color-mix(in srgb,var(--olive) 24%,var(--ivory))"/>
+          <path d="M-10 150C50 140 80 180 130 190S210 170 250 200 330 290 360 340" fill="none" stroke="color-mix(in srgb,var(--olive) 30%,var(--champ-soft))" stroke-width="18" stroke-linecap="round"/>
+          <path d="M20 330C60 250 110 150 200 110S340 70 410 80" fill="none" stroke="var(--champ)" stroke-width="12" stroke-linecap="round"/>
+          <path d="M20 330C60 250 110 150 200 110S340 70 410 80" fill="none" stroke="var(--ivory)" stroke-width="2" stroke-dasharray="8 8"/>
+          <path d="M200 110C210 140 222 160 240 170" fill="none" stroke="var(--champ-soft)" stroke-width="7" stroke-linecap="round"/>
+          <rect x="268" y="152" width="58" height="36" rx="4" fill="color-mix(in srgb,var(--champ) 35%,var(--ivory))" stroke="var(--champ)"/>
+        </g>
+        <g id="maptrees" filter="url(#paint)"></g>
+        <g transform="translate(242 176)">
+          <ellipse cx="0" cy="16" rx="18" ry="5" fill="var(--night)" opacity=".18"/>
+          <path d="M0 14C-14 0-14-22 0-22S14 0 0 14z" fill="var(--merlot)"/>
+          <path d="M-6-8 0-14 6-8v8h-12z" fill="var(--ivory)"/>
+        </g>
+        <text class="lbl" x="226" y="170" text-anchor="end">K’Seena House</text>
+        <g transform="translate(297 170)"><circle r="10" fill="var(--olive)"/><text x="0" y="5" text-anchor="middle" style="fill:var(--ivory);font-family:var(--display);font-size:14px">P</text></g>
+        <text x="297" y="204" text-anchor="middle">Guest parking</text>
+        <text x="300" y="66" transform="rotate(-6 300 66)">Main road</text>
+        <text x="40" y="168" transform="rotate(8 40 168)" style="font-style:italic">river</text>
+        <g transform="translate(46 56)"><circle r="20" fill="none" stroke="var(--champ)"/><path d="M0-26 5 0 0 26-5 0z" fill="var(--merlot)"/><path d="M0-26 5 0H-5z" fill="var(--champ)"/><text y="-30" text-anchor="middle" style="font-family:var(--display);font-size:12px">N</text></g>
+        <rect width="400" height="330" fill="var(--ivory)" filter="url(#wash)" opacity=".5" style="mix-blend-mode:multiply"/>
+      </svg>
+      <p class="fine" style="margin-top:6px">Illustrated map, not to scale.</p>
+      <div class="btns"><a class="btn solid" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=K%27Seena+House">Open in Google Maps</a></div>
+      <div class="cards">
+        <section><h3>Parking</h3><p>Complimentary guest parking beside the house, with valet from 7:15 am. Overflow parking along the main road, a two-minute walk.</p></section>
+        <section><h3>Need a hand?</h3><p>Call or message our coordinator, Mei, on <a href="tel:+60123456789">+60 12-345 6789</a>. She’ll be at the gate from 7 am.</p></section>
+        <section><h3>Dress code reminder</h3><p>Garden formal in merlot, olive, champagne or ivory. The ceremony is on the lawn, so block heels or flats are kindest.</p></section>
+      </div>
+      <p class="fine">Parking details and the coordinator’s name and number are placeholders.</p>
+      <div class="save">
+        <h3>Keep your invitation</h3>
+        <p>Save a keepsake PDF of your ticket with your reply details on it.</p>
+        <button class="btn solid big" id="savepdf" type="button">Save invitation</button>
+        <p class="msg" id="savemsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <div class="g-foot"><a class="btn dark" href="#invite" id="back">Back to the invitation</a></div>
+</div>
+
 <script>
 {
-const $=s=>document.querySelector(s);
+/* Swap in real photos here: paste an image URL (or a path in this folder) for each slot. Empty keeps the placeholder. */
+const PHOTOS={hero:'',story0:'',story1:'',story2:'',story3:'',story4:'',gallery:['','','','','','','','']};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement,ticket=$('#ticket'),cover=$('#cover');
+root.classList.add('js');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if('scrollRestoration' in history)history.scrollRestoration='manual';
-root.classList.add('locked');
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* placeholder art, seeded per slot */
+const art=(n)=>{let s=n*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
+  const v=n%4,stars=Array.from({length:26},()=>`<circle cx="${(r()*400).toFixed(0)}" cy="${(r()*260).toFixed(0)}" r="${(r()*1.4+.3).toFixed(1)}" fill="var(--champ-soft)" opacity="${(r()*.6+.3).toFixed(2)}"/>`).join('');
+  const sky=[['var(--merlot-deep)','var(--merlot)'],['var(--night)','var(--olive-deep)'],['var(--merlot)','var(--champ)'],['var(--olive-deep)','var(--champ-soft)']][v];
+  const scene=[
+    `<circle cx="290" cy="130" r="34" fill="var(--ivory)"/><circle cx="304" cy="120" r="30" fill="${sky[0]}"/><path d="M0 380Q120 320 220 360T400 340V500H0z" fill="var(--olive-deep)"/><path d="M0 430Q160 380 400 420V500H0z" fill="var(--night)"/>`,
+    `<path d="M80 200 170 150 240 230 320 170" stroke="var(--champ)" stroke-width="1.4" fill="none"/>${[[80,200],[170,150],[240,230],[320,170]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--lamp)"/>`).join('')}<path d="M0 420Q200 360 400 410V500H0z" fill="var(--merlot-deep)"/>`,
+    `<circle cx="200" cy="330" r="90" fill="var(--lamp)" opacity=".55"/><path d="M0 340H400V500H0z" fill="var(--merlot-deep)"/><path d="M0 352H400" stroke="var(--champ-soft)" stroke-width="2" opacity=".6"/><path d="M60 380h80M240 400h110M120 430h140" stroke="var(--champ)" stroke-width="2" opacity=".5"/>`,
+    `<path d="M120 500C130 420 150 340 210 260" stroke="var(--olive-deep)" stroke-width="5" fill="none"/>${Array.from({length:9},(_,i)=>{const y=470-i*24,x=126+i*9,a=i%2?38:-38;return `<ellipse cx="${x+(i%2?18:-14)}" cy="${y}" rx="22" ry="7" transform="rotate(${a} ${x} ${y})" fill="var(--olive)"/>`}).join('')}<circle cx="300" cy="120" r="40" fill="var(--ivory)" opacity=".7"/>`][v];
+  return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="400" height="500" fill="url(#g${n})"/>${stars}${scene}</svg><span class="ph-tag">Photo placeholder</span>`;
+};
+const fill=(el,src,n,alt)=>{if(src&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(src)){el.innerHTML='';const im=new Image();im.src=src;im.alt=alt||'';im.loading='lazy';el.append(im)}else el.innerHTML=art(n)};
+$$('[data-photo]').forEach(el=>fill(el,PHOTOS[el.dataset.photo],+el.dataset.art,''));
+const gal=$('#gal');
+gal.innerHTML=PHOTOS.gallery.map((_,i)=>`<button type="button" class="g${i+1}" aria-label="Open photo ${i+1}"><div class="ph"></div></button>`).join('');
+$$('#gal .ph').forEach((el,i)=>fill(el,PHOTOS.gallery[i],i+6,'Photo '+(i+1)));
+const lb=$('#lb');
+gal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...gal.children].indexOf(b);fill($('#lbph'),PHOTOS.gallery[i],i+6,'Photo '+(i+1));try{lb.showModal()}catch(_){}});
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 /* champagne double frame that follows each piece's notched corners */
 const frame=el=>{
   const svg=el.querySelector('.frame'),cs=getComputedStyle(el),W=el.clientWidth,H=el.clientHeight;
+  if(!W)return;
   const r=k=>parseFloat(cs.getPropertyValue(k))||0;
   const path=d=>{const R=k=>r(k)+d,o=k=>Math.sqrt(R(k)**2-d**2);
     const tl=R('--tl'),tr=R('--tr'),bl=R('--bl'),br=R('--br');
@@ -332,7 +542,7 @@ const frame=el=>{
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.innerHTML=`<path d="${path(8)}" stroke-width="1.6"/><path d="${path(13)}" stroke-width=".8"/>`;
 };
-const pieces=[...document.querySelectorAll('.piece')];
+const pieces=$$('.piece');
 const fro=new ResizeObserver(()=>pieces.forEach(frame));pieces.forEach(p=>fro.observe(p));
 
 /* lock, wait, tear, scroll away */
@@ -346,46 +556,155 @@ const run=()=>{
   const at=(ms,fn)=>timers.push(setTimeout(fn,reduce?Math.min(ms,600):ms));
   at(1600,()=>ticket.classList.add('tug'));
   at(2150,()=>{ticket.classList.remove('tug');ticket.classList.add('torn');try{navigator.vibrate&&navigator.vibrate([12,30,18])}catch(e){}});
-  at(3300,()=>{cover.classList.add('gone');root.classList.remove('locked');const y=$('#story').getBoundingClientRect().top+scrollY;reduce?scrollTo(0,y):glide(y,1300)});
+  at(3300,()=>{cover.classList.add('gone');root.classList.remove('locked');const y=$('#invite').getBoundingClientRect().top+scrollY;reduce?scrollTo(0,y):glide(y,1300)});
 };
-let started=false;const start=()=>{if(started)return;started=true;run()};
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(start));
-setTimeout(start,2500);
 $('#replay').addEventListener('click',()=>{root.classList.remove('locked');reduce?scrollTo(0,0):glide(0,900);setTimeout(run,reduce?0:950)});
 
-/* seeded scatter for skies */
+/* seeded scatter */
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 $('#motes').innerHTML=Array.from({length:14},()=>`<i style="left:${(28+rnd()*44).toFixed(1)}%;top:${(25+rnd()*50).toFixed(1)}%;--dx:${((rnd()-.5)*60).toFixed(0)}px;animation-delay:${(rnd()*9).toFixed(1)}s;animation-duration:${(7+rnd()*6).toFixed(1)}s;transform:scale(${(.5+rnd()).toFixed(2)})"></i>`).join('');
-$('#bg').innerHTML=Array.from({length:70},()=>`<circle class="bgstar" cx="${(rnd()*340).toFixed(1)}" cy="${(rnd()*300).toFixed(1)}" r="${(rnd()*1.1+.3).toFixed(2)}" opacity="${(rnd()*.5+.2).toFixed(2)}"/>`).join('');
-$('#skystars').innerHTML=Array.from({length:40},()=>`<circle cx="${(rnd()*400).toFixed(1)}" cy="${(rnd()*110).toFixed(1)}" r="${(rnd()*1+.3).toFixed(2)}" fill="var(--champ-soft)" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`).join('');
 
-/* the four stars of the route */
-const pts=[[44,236,'2019','the café','start'],[128,128,'2022','the road trip','start'],[232,92,'2025','the question','start'],[296,46,'2027','forever','end']];
-const sparkle=(x,y,s)=>`<path class="star" d="M${x} ${y-s}L${x+s*.28} ${y-s*.28}L${x+s} ${y}L${x+s*.28} ${y+s*.28}L${x} ${y+s}L${x-s*.28} ${y+s*.28}L${x-s} ${y}L${x-s*.28} ${y-s*.28}Z"/>`;
-$('#stars').innerHTML=pts.map(([x,y,yr,lb,a],i)=>{const last=i===pts.length-1,dx=a==='start'?14:-14,ty=y+(i===0?-22:i===3?-28:26);
-  return `<circle class="halo" cx="${x}" cy="${y}" r="${last?16:10}"/>${last?`<circle class="ring" cx="${x}" cy="${y}" r="22"/>`:''}${sparkle(x,y,last?9:6)}<text class="yr" x="${x+dx}" y="${ty}" text-anchor="${a}">${yr}</text><text x="${x+dx}" y="${ty+17}" text-anchor="${a}">${lb}</text>`}).join('');
-const route=$('#route');route.style.setProperty('--len',Math.ceil(route.getTotalLength()));
-const cho=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){$('#chart').classList.add('drawn');cho.disconnect()}}),{threshold:.35});cho.observe($('#chart'));
+/* ---------- story: blinking sky, travelling line, photos over text ---------- */
+const story=$('#story'),cv=$('#stars'),cx=cv.getContext('2d');
+const sky=Array.from({length:170},()=>({x:rnd(),y:rnd(),r:rnd()*1.3+.3,p:rnd()*6.28,s:.6+rnd()*1.8,b:rnd()<.12}));
+let skyOn=false,skyCol='#d9c5a0',lampCol='#fff4dc';
+const sizeSky=()=>{const d=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;cx.setTransform(d,0,0,d,0,0);const cs=getComputedStyle(root);skyCol=cs.getPropertyValue('--champ-soft').trim();lampCol=cs.getPropertyValue('--lamp').trim()};
+const drawSky=t=>{if(!skyOn)return;const W=cv.clientWidth,H=cv.clientHeight,off=(scrollY*.12)%H;cx.clearRect(0,0,W,H);
+  for(const s of sky){let a=.35+.35*Math.sin(t/1000*s.s+s.p);if(s.b)a=Math.max(0,Math.sin(t/700*s.s+s.p))**6;const y=((s.y*H-off)%H+H)%H;
+    cx.globalAlpha=reduce?.55:Math.max(.08,a);cx.fillStyle=s.b?lampCol:skyCol;cx.beginPath();cx.arc(s.x*W,y,s.b?s.r+.6:s.r,0,6.283);cx.fill();
+    if(s.b&&a>.5&&!reduce){cx.globalAlpha=a*.5;cx.fillRect(s.x*W-6,y-.4,12,.8);cx.fillRect(s.x*W-.4,y-6,.8,12)}}
+  cx.globalAlpha=1;if(!reduce)requestAnimationFrame(drawSky)};
+new IntersectionObserver(es=>{const on=es[0].isIntersecting;if(on&&!skyOn){skyOn=true;sizeSky();requestAnimationFrame(drawSky)}skyOn=on}).observe(story);
 
-/* olive trees */
-const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0Q-2-14 1-24" stroke="var(--merlot-deep)" stroke-width="3" fill="none"/><ellipse cx="-8" cy="-30" rx="13" ry="10" fill="var(--olive)"/><ellipse cx="8" cy="-32" rx="14" ry="11" fill="var(--olive-deep)"/><ellipse cy="-42" rx="11" ry="9" fill="color-mix(in srgb,var(--olive) 75%,var(--ivory))"/></g>`;
-$('#trees').innerHTML=[[40,186,1.1],[92,178,.8],[124,190,1],[292,184,1.05],[336,176,.75],[372,188,1.15],[256,192,.7]].map(a=>tree(...a)).join('');
+const trail=$('#trail'),line=$('#line'),ghost=$('#ghost'),head=$('#head'),halo=$('#halo');
+const arts=$$('.ms');let lut=[],len=0,nodesY=[];
+const layoutTrail=()=>{const W=story.clientWidth,H=story.scrollHeight,vh=innerHeight,top=story.offsetTop;
+  trail.setAttribute('viewBox',`0 0 ${W} ${H}`);trail.style.height=H+'px';
+  const g=Math.max(14,Math.min(W*.06,90));
+  const pts=[[W/2,$('.story-head').offsetHeight*.92]];
+  nodesY=[];arts.forEach(a=>{const x=a.dataset.side==='l'?g:W-g,y=a.offsetTop+vh*.22;nodesY.push([x,y]);pts.push([x,y],[x,a.offsetTop+a.offsetHeight-vh*.35])});
+  pts.push([W/2,H-vh*.08]);
+  let d=`M${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];if(a===c){d+=`L${c} ${e}`;continue}const m=(e-b)*.5;d+=`C${a} ${b+m} ${c} ${e-m} ${c} ${e}`}
+  line.setAttribute('d',d);ghost.setAttribute('d',d);len=line.getTotalLength();line.style.strokeDasharray=len;
+  lut=[];for(let l=0;l<=len;l+=len/400){const p=line.getPointAtLength(l);lut.push([l,p.y,p.x])}
+  $('#nodes').innerHTML=nodesY.map(([x,y],i)=>`<circle class="node" data-i="${i}" cx="${x}" cy="${y}" r="${i===nodesY.length-1?8:5.5}"/>`).join('');
+  arts.forEach(a=>{const t=a.querySelector('.ms-text'),ph=a.querySelector('.ms-photo');const tw=t.offsetWidth,pw=ph.offsetWidth,L=t.offsetLeft,R=a.clientWidth-(t.offsetLeft+tw);
+    a._sx=a.dataset.side==='l'?Math.min(tw+40,a.clientWidth-L-.42*pw):Math.max(-(tw+40),.42*pw-(a.clientWidth-R));});
+  tick();
+};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const seg=(p,a,b)=>clamp((p-a)/(b-a));
+const smooth=t=>t*t*(3-2*t);
+const tick=()=>{if(!lut.length)return;const vh=innerHeight,sy=scrollY;
+  const yIn=sy+vh*.62-story.offsetTop;let i=lut.findIndex(r=>r[1]>yIn);if(i<0)i=lut.length-1;const [l,y,x]=lut[Math.max(0,i)];
+  line.style.strokeDashoffset=len-l;head.setAttribute('cx',x);head.setAttribute('cy',y);halo.setAttribute('cx',x);halo.setAttribute('cy',y);
+  $$('#nodes .node').forEach((n,k)=>n.classList.toggle('lit',nodesY[k][1]<yIn));
+  arts.forEach(a=>{const r=a.getBoundingClientRect(),span=a.offsetHeight-vh,p=clamp(-r.top/span);
+    if(r.bottom<-50||r.top>vh+50)return;
+    const t=a.querySelector('.ms-text'),ph=a.querySelector('.ms-photo'),side=a.dataset.side==='l'?1:-1;
+    const tin=reduce?1:smooth(seg(p,0,.12)),cover=reduce?0:smooth(seg(p,.58,.86));
+    t.style.opacity=(tin*(1-cover)).toFixed(3);t.style.transform=`translateY(${((1-tin)*24-cover*18).toFixed(1)}px)`;
+    const pin=reduce?1:smooth(seg(p,.04,.2));
+    const x=a._sx*(1-cover)+side*(1-pin)*90,rot=side*(7*(1-cover)-2*cover);
+    ph.style.opacity=pin.toFixed(3);ph.style.transform=`translate(${x.toFixed(1)}px,${((1-cover)*26).toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;});
+};
+let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tick()})},{passive:true});
+const ro=new ResizeObserver(()=>{layoutTrail();if(skyOn)sizeSky()});ro.observe(story);
 
-/* countdown to 12 June 2027, 4pm local */
-const target=new Date(2027,5,12,16,0,0),cd=$('#count');
-const tick=()=>{let s=Math.max(0,Math.floor((target-new Date())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
-  cd.innerHTML=[[d,'days'],[h,'hours'],[m,'minutes'],[s,'seconds']].map(([v,l])=>`<div><b>${String(v).padStart(2,'0')}</b><small>${l}</small></div>`).join('')};
-tick();setInterval(tick,1000);
+/* ---------- countdown with rolling digits ---------- */
+const target=new Date(2027,6,17,8,0,0),cd=$('#cd');
+const units=[['days',3],['hours',2],['minutes',2],['seconds',2]];
+cd.innerHTML=units.map(([l,n])=>`<div><span class="digits">${'<span class="dg"><i>0</i></span>'.repeat(n)}</span><small>${l}</small></div>`).join('');
+const slots=[...cd.children].map(c=>[...c.querySelectorAll('.dg')]);
+const setDigit=(dg,v)=>{const cur=dg.lastElementChild;if(cur.textContent===v)return;
+  if(reduce||!dg._ready){cur.textContent=v;dg._ready=true;return}
+  const n=document.createElement('i');n.className='in';n.textContent=v;cur.className='out';dg.append(n);setTimeout(()=>cur.remove(),600)};
+const count=()=>{let s=Math.max(0,Math.floor((target-new Date())/1000));const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+  v.forEach((x,k)=>{const str=String(x).padStart(units[k][1],'0').slice(-units[k][1]);slots[k].forEach((dg,j)=>setDigit(dg,str[j]))})};
+count();setInterval(count,1000);
 
-/* RSVP, local only for this draft */
-const f=$('#f'),rs=$('#rsvp');
-f.addEventListener('submit',e=>{e.preventDefault();const nm=$('#nm').value.trim().split(/\s+/)[0]||'friend';const yes=f.att.value==='yes';
-  $('#ty').textContent=yes?`See you there, ${nm}`:`We’ll miss you, ${nm}`;
-  $('#tym').textContent=yes?'We can’t wait to celebrate with you.':'Thank you for letting us know. You’ll be with us in spirit.';
-  rs.classList.add('done')});
-$('#edit').addEventListener('click',()=>rs.classList.remove('done'));
+/* ---------- RSVP and guest page ---------- */
+const f=$('#f'),gs=$('#gs');
+const KEY='atlas-of-us-rsvp';let rsvp=null;
+try{rsvp=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+$$('input[name=att]').forEach(r=>r.addEventListener('change',()=>{gs.disabled=f.att.value==='no'}));
+f.addEventListener('submit',e=>{e.preventDefault();const nm=$('#nm'),em=$('#em');
+  if(!nm.value.trim()){$('#err').textContent='Please add your name.';nm.focus();return}
+  if(!em.checkValidity()||!em.value.trim()){$('#err').textContent='Please add an email we can reach you on.';em.focus();return}
+  $('#err').textContent='';
+  const yes=f.att.value==='yes';
+  rsvp={name:nm.value.trim(),email:em.value.trim(),attending:yes,guests:yes?+gs.value:0,note:$('#sg').value.trim(),at:new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
+  try{localStorage.setItem(KEY,JSON.stringify(rsvp))}catch(e){}
+  location.hash='guest'});
+const showGuest=()=>{
+  const first=rsvp.name.split(/\s+/)[0];
+  $('#g-title').textContent=rsvp.attending?`See you there, ${first}`:`We’ll miss you, ${first}`;
+  $('#g-sub').textContent=rsvp.attending?'Your seat is saved. Everything you need for the day is below.':'Thank you for letting us know. You’ll be with us in spirit, and the details are here if plans change.';
+  const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],...(rsvp.attending?[['Attending',rsvp.guests+(rsvp.guests>1?' guests':' guest')]]:[]),['Name',rsvp.name],['Email',rsvp.email]];
+  $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+};
+const route=first=>{const g=location.hash==='#guest'&&rsvp;
+  if(g){timers.forEach(clearTimeout);root.classList.remove('locked');document.body.classList.add('on-guest');showGuest();scrollTo(0,0);return}
+  const was=document.body.classList.contains('on-guest');document.body.classList.remove('on-guest');
+  if(first){let started=false;const go=()=>{if(started)return;started=true;run()};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(go));setTimeout(go,2500);return}
+  if(was){requestAnimationFrame(()=>{layoutTrail();const t=document.getElementById(location.hash.slice(1))||$('#invite');scrollTo(0,t.getBoundingClientRect().top+scrollY)})}};
+addEventListener('hashchange',()=>route(false));
+route(true);
+
+/* map trees */
+let ms=5;const mr=()=>(ms=ms*16807%2147483647)/2147483647;
+$('#maptrees').innerHTML=Array.from({length:34},()=>{const x=mr()*400,y=mr()*330;if(Math.hypot(x-242,y-176)<48||Math.hypot(x-297,y-170)<40)return '';const r=5+mr()*6;return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="var(--olive)" opacity="${(.55+mr()*.4).toFixed(2)}"/>`}).join('');
+
+/* ---------- keepsake PDF ---------- */
+let pdfLib=null;
+const loadPdf=()=>pdfLib||(pdfLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>ok(window.jspdf.jsPDF);s.onerror=()=>{pdfLib=null;no(new Error('load'))};document.head.append(s)}));
+const hex=v=>{const h=getComputedStyle(root).getPropertyValue(v).trim().replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const buildPdf=JsPDF=>{
+  const doc=new JsPDF({unit:'mm',format:'a5'}),W=148,H=210;
+  const M=hex('--merlot'),MD=hex('--merlot-deep'),O=hex('--olive'),I=hex('--ivory'),C=hex('--champ'),K=hex('--ink'),KS=hex('--ink-soft');
+  doc.setFillColor(...MD);doc.rect(0,0,W,H,'F');
+  const x=12,y=12,w=W-24,mainH=128,stubY=y+mainH,stubH=58;
+  doc.setFillColor(...I);doc.rect(x,y,w,mainH,'F');doc.rect(x,stubY,w,stubH,'F');
+  doc.setFillColor(...MD);[[x,y,7],[x+w,y,7],[x,stubY,4.5],[x+w,stubY,4.5],[x,stubY+stubH,7],[x+w,stubY+stubH,7]].forEach(([a,b,r])=>doc.circle(a,b,r,'F'));
+  doc.setDrawColor(...C);doc.setLineWidth(.5);doc.rect(x+8,y+8,w-16,mainH-12);doc.setLineWidth(.2);doc.rect(x+9.6,y+9.6,w-19.2,mainH-15.2);
+  doc.setLineWidth(.5);doc.rect(x+8,stubY+4,w-16,stubH-12);
+  doc.setFillColor(...M);for(let i=x+8;i<x+w-6;i+=3)doc.circle(i,stubY,.55,'F');
+  const cxm=W/2;doc.setTextColor(...O);doc.setFont('times','italic');doc.setFontSize(11);doc.text('A journey written in the stars',cxm,y+22,{align:'center'});
+  doc.setTextColor(...M);doc.setFont('times','normal');doc.setFontSize(19);doc.text('THE ATLAS OF US',cxm,y+32,{align:'center'});
+  doc.setFontSize(34);doc.text('CRYSTAL',cxm,y+50,{align:'center'});doc.setFontSize(18);doc.text('&',cxm,y+59,{align:'center'});doc.setFontSize(34);doc.text('RYAN',cxm,y+73,{align:'center'});doc.setCharSpace(0);
+  const leaf=(lx,ly,a,flip)=>{doc.setFillColor(...O);for(let k=0;k<5;k++){const yy=ly-k*5;doc.ellipse(lx+(k%2?3:-3)*flip,yy,3.4,1.1,'F')}doc.setDrawColor(...O);doc.setLineWidth(.3);doc.line(lx,ly+3,lx,ly-22)};
+  leaf(x+18,y+66,0,1);leaf(x+w-18,y+66,0,-1);
+  doc.setFillColor(...M);doc.rect(x+12,y+80,w-24,1,'F');
+  doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(x+12,y+102,x+w-12,y+102);doc.line(x+46,y+82,x+46,y+102);doc.line(x+w-46,y+82,x+w-46,y+102);
+  doc.setTextColor(...K);doc.setFont('times','italic');doc.setFontSize(11);doc.text(['Saturday','at eight o’clock'],x+29,y+90,{align:'center'});
+  doc.setTextColor(...M);doc.setFont('times','normal');doc.setFontSize(30);doc.text('17',cxm,y+97,{align:'center'});
+  doc.setFontSize(12);doc.text(['JULY','2027'],x+w-29,y+90,{align:'center'});
+  doc.setFontSize(15);doc.text('K’Seena House',cxm,y+112,{align:'center'});
+  doc.setTextColor(...KS);doc.setFontSize(10);doc.text('Ceremony 8:00 am. Reception in the Garden Hall from 11:30 am.',cxm,y+118,{align:'center'});
+  doc.setDrawColor(...C);doc.setLineWidth(.4);doc.circle(x+24,stubY+23,10);doc.setLineWidth(.2);doc.circle(x+24,stubY+23,11.5);
+  doc.setTextColor(...M);doc.setFontSize(13);doc.text('C&R',x+24,stubY+25,{align:'center'});
+  const sx=x+42;doc.setFontSize(15);doc.setCharSpace(.5);
+  doc.text(rsvp.attending?`ADMIT ${rsvp.guests}`:'WITH LOVE',sx,stubY+15);doc.setCharSpace(0);
+  doc.setTextColor(...K);doc.setFontSize(11);doc.text(`Reserved for ${rsvp.name}`,sx,stubY+22,{maxWidth:w-56});
+  doc.setTextColor(...KS);doc.setFontSize(9.5);
+  const lines=[rsvp.attending?`Joyfully accepts, ${rsvp.guests} attending`:'Regretfully declines',rsvp.email,`Replied ${rsvp.at}`];
+  doc.text(lines,sx,stubY+28,{maxWidth:w-56,lineHeightFactor:1.35});
+  if(rsvp.note){doc.setFont('times','italic');doc.text(doc.splitTextToSize(`“${rsvp.note}”`,w-56).slice(0,2),sx,stubY+43)}
+  doc.setTextColor(...C);doc.setFont('times','italic');doc.setFontSize(10);doc.text('Dress code: garden formal in merlot, olive, champagne or ivory.',cxm,H-8,{align:'center'});
+  return doc;
+};
+let dl=null;
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
+$('#savepdf').addEventListener('click',async()=>{const msg=$('#savemsg'),btn=$('#savepdf');if(!rsvp)return;
+  btn.disabled=true;msg.textContent='Preparing your keepsake…';
+  try{const JsPDF=await loadPdf();const doc=buildPdf(JsPDF);const name=`Crystal-and-Ryan-invitation-${rsvp.name.replace(/[^\w]+/g,'-')}.pdf`;
+    if(dl){await dl.save({filename:name,data:doc.output('blob')});msg.textContent='Saved. See you under the stars.'}
+    else{doc.save(name);msg.textContent='Your PDF is downloading.'}}
+  catch(e){msg.textContent=e&&e.code==='declined'?'No problem, you can save it any time.':'Sorry, the PDF couldn’t be saved here. Try opening this page in your browser.'}
+  btn.disabled=false});
 }
 </script>
-<noscript><style>.cue{opacity:1}.chart .route{stroke-dashoffset:0}</style></noscript>
+<noscript><style>.cue{opacity:1}</style></noscript>
 </body>
 </html>
