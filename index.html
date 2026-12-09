@@ -144,9 +144,9 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
 .sky-bg{position:sticky;top:0;height:100svh;margin-bottom:-100svh;overflow:hidden}
 .sky-bg canvas{display:block;width:100%;height:100%}
 .sky-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 120% 80% at 50% 0%,color-mix(in srgb,var(--merlot) 55%,transparent),transparent 70%)}
-.story-head{position:relative;z-index:2;text-align:center;padding:clamp(80px,16vw,128px) 24px 8svh}
+.story-head{position:relative;z-index:2;padding:clamp(80px,16vw,128px) 24px 8svh max(10vw,38px)}
+@media (min-width:900px){.story-head{padding-left:calc(50% - 400px)}}
 .story-head h2{color:var(--on-dark)}
-.story-head .lede{margin-inline:auto}
 .trail{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
 .trail .ghost{fill:none;stroke:color-mix(in srgb,var(--champ) 22%,transparent);stroke-width:1;stroke-dasharray:2 6}
 .trail .line{fill:none;stroke:var(--champ);stroke-width:1.6;stroke-linecap:round}
@@ -156,12 +156,16 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
 .trail .halo{fill:var(--champ);opacity:.25}
 .ms{position:relative;z-index:2;height:240svh}
 .ms-stick{position:sticky;top:0;height:100svh;overflow:hidden}
-.ms-text{position:absolute;top:var(--top);width:min(60vw,360px);left:max(8vw,22px);will-change:transform,opacity}
+.ms{--top:24svh}
+.ms-text{position:absolute;top:var(--top);width:min(62vw,360px);left:max(10vw,38px);will-change:transform,opacity}
+.mk{position:absolute;top:.62em;left:var(--mk,-24px);width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--night);border:1.5px solid var(--champ);transition:background-color .4s,box-shadow .4s}
+.mk.lit{background:var(--champ);box-shadow:0 0 0 5px color-mix(in srgb,var(--champ) 22%,transparent),0 0 18px var(--champ)}
+.ms-yr{position:relative}
 .ms[data-side=r] .ms-text{left:auto;right:max(8vw,22px)}
 .ms-yr{font-family:var(--display);color:var(--champ);font-size:1.1rem}
 .ms-text h3{font-size:clamp(1.9rem,7.6vw,2.4rem);line-height:1.1;letter-spacing:-.01em;margin:4px 0 12px;color:var(--on-dark)}
 .ms-text p{color:var(--on-dark-soft);margin:0}
-.ms-photo{position:absolute;top:calc(var(--top) - 18px);left:max(8vw,22px);width:min(70vw,400px);aspect-ratio:4/5;will-change:transform,opacity}
+.ms-photo{position:absolute;top:calc(var(--top) - 18px);left:max(10vw,38px);width:min(70vw,400px);aspect-ratio:4/5;will-change:transform,opacity}
 .ms[data-side=r] .ms-photo{left:auto;right:max(8vw,22px)}
 .ms-photo .ph{position:absolute;inset:0;border:8px solid var(--ivory);border-bottom-width:34px;box-shadow:0 24px 40px color-mix(in srgb,var(--night) 80%,transparent);background:var(--ivory)}
 .ms-photo figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:italic;color:var(--ink-soft);font-size:1rem}
@@ -276,9 +280,9 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .btn.dark{border-color:var(--merlot);color:var(--merlot)}
 
 @media (min-width:900px){
-  .ms-text{left:12vw}
+  .ms-text{left:calc(50% - 400px)}
   .ms[data-side=r] .ms-text{right:12vw}
-  .ms-photo{left:12vw;width:min(34vw,420px)}
+  .ms-photo{left:calc(50% - 400px);width:min(34vw,420px)}
   .ms[data-side=r] .ms-photo{right:12vw}
   .gal{gap:14px}
 }
@@ -341,33 +345,33 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
       <h2>Our story</h2>
       <p class="lede">Five stars, one line between them.</p>
     </header>
-    <article class="ms" data-side="l" style="--top:20svh">
+    <article class="ms" data-side="l">
       <div class="ms-stick">
-        <div class="ms-text"><div class="ms-yr">2019</div><h3>The Beginning</h3><p>Two strangers, one crowded room, and a conversation neither of us wanted to end.</p></div>
+        <div class="ms-text"><div class="ms-yr"><i class="mk"></i>2019</div><h3>The Beginning</h3><p>Two strangers, one crowded room, and a conversation neither of us wanted to end.</p></div>
         <figure class="ms-photo"><div class="ph" data-photo="story0" data-art="1"></div><figcaption>Where it started</figcaption></figure>
       </div>
     </article>
-    <article class="ms" data-side="r" style="--top:30svh">
+    <article class="ms" data-side="l">
       <div class="ms-stick">
-        <div class="ms-text"><div class="ms-yr">2021</div><h3>The Journey</h3><p>Late-night drives, new cities and the quiet habit of choosing each other, again and again.</p></div>
+        <div class="ms-text"><div class="ms-yr"><i class="mk"></i>2021</div><h3>The Journey</h3><p>Late-night drives, new cities and the quiet habit of choosing each other, again and again.</p></div>
         <figure class="ms-photo"><div class="ph" data-photo="story1" data-art="2"></div><figcaption>Somewhere on the road</figcaption></figure>
       </div>
     </article>
-    <article class="ms" data-side="l" style="--top:16svh">
+    <article class="ms" data-side="l">
       <div class="ms-stick">
-        <div class="ms-text"><div class="ms-yr">2023</div><h3>The Turning Point</h3><p>Somewhere between ordinary days, home stopped being a place and became a person.</p></div>
+        <div class="ms-text"><div class="ms-yr"><i class="mk"></i>2023</div><h3>The Turning Point</h3><p>Somewhere between ordinary days, home stopped being a place and became a person.</p></div>
         <figure class="ms-photo"><div class="ph" data-photo="story2" data-art="3"></div><figcaption>Home</figcaption></figure>
       </div>
     </article>
-    <article class="ms" data-side="r" style="--top:26svh">
+    <article class="ms" data-side="l">
       <div class="ms-stick">
-        <div class="ms-text"><div class="ms-yr">2025 <svg class="ring" viewBox="0 0 46 46" aria-label="Ring"><circle cx="20" cy="28" r="12" fill="none" stroke="var(--champ)" stroke-width="3"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--lamp)" stroke-width="1" stroke-dasharray="6 70" opacity=".8"/><path d="M14 14l6-6 6 6-6 6z" fill="var(--ivory)" stroke="var(--champ)" stroke-width="1.2"/><path class="spark" d="M31 3l1.2 4.8L37 9l-4.8 1.2L31 15l-1.2-4.8L25 9l4.8-1.2z" fill="var(--lamp)"/></svg></div><h3>The Question</h3><p>Under a sky full of stars, Ryan knelt with a ring and a trembling question. Crystal said yes before he could finish.</p></div>
+        <div class="ms-text"><div class="ms-yr"><i class="mk"></i>2025 <svg class="ring" viewBox="0 0 46 46" aria-label="Ring"><circle cx="20" cy="28" r="12" fill="none" stroke="var(--champ)" stroke-width="3"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--lamp)" stroke-width="1" stroke-dasharray="6 70" opacity=".8"/><path d="M14 14l6-6 6 6-6 6z" fill="var(--ivory)" stroke="var(--champ)" stroke-width="1.2"/><path class="spark" d="M31 3l1.2 4.8L37 9l-4.8 1.2L31 15l-1.2-4.8L25 9l4.8-1.2z" fill="var(--lamp)"/></svg></div><h3>The Question</h3><p>Under a sky full of stars, Ryan knelt with a ring and a trembling question. Crystal said yes before he could finish.</p></div>
         <figure class="ms-photo"><div class="ph" data-photo="story3" data-art="4"></div><figcaption>She said yes</figcaption></figure>
       </div>
     </article>
-    <article class="ms" data-side="l" style="--top:22svh">
+    <article class="ms" data-side="l">
       <div class="ms-stick">
-        <div class="ms-text"><div class="ms-yr">2027</div><h3>The Next Chapter</h3><p>On 17 July 2027, at K’Seena House, two paths become one. We would love you there.</p></div>
+        <div class="ms-text"><div class="ms-yr"><i class="mk"></i>2027</div><h3>The Next Chapter</h3><p>On 17 July 2027, at K’Seena House, two paths become one. We would love you there.</p></div>
         <figure class="ms-photo"><div class="ph" data-photo="story4" data-art="5"></div><figcaption>Forever starts here</figcaption></figure>
       </div>
     </article>
@@ -580,12 +584,9 @@ const trail=$('#trail'),line=$('#line'),ghost=$('#ghost'),head=$('#head'),halo=$
 const arts=$$('.ms');let lut=[],len=0,nodesY=[];
 const layoutTrail=()=>{const W=story.clientWidth,H=story.scrollHeight,vh=innerHeight,top=story.offsetTop;
   trail.setAttribute('viewBox',`0 0 ${W} ${H}`);trail.style.height=H+'px';
-  const g=Math.max(14,Math.min(W*.06,90));
-  const pts=[[W/2,$('.story-head').offsetHeight*.92]];
-  nodesY=[];arts.forEach(a=>{const x=a.dataset.side==='l'?g:W-g,y=a.offsetTop+vh*.22;nodesY.push([x,y]);pts.push([x,y],[x,a.offsetTop+a.offsetHeight-vh*.35])});
-  pts.push([W/2,H-vh*.08]);
-  let d=`M${pts[0][0]} ${pts[0][1]}`;
-  for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];if(a===c){d+=`L${c} ${e}`;continue}const m=(e-b)*.5;d+=`C${a} ${b+m} ${c} ${e-m} ${c} ${e}`}
+  const X=W>=900?W/2-440:16;
+  nodesY=[];arts.forEach(a=>{const t=a.querySelector('.ms-text');t.style.setProperty('--mk',(X-t.offsetLeft)+'px')});
+  const d=`M${X} ${$('.story-head').offsetHeight*.35}V${H-vh*.08}`;
   line.setAttribute('d',d);ghost.setAttribute('d',d);len=line.getTotalLength();line.style.strokeDasharray=len;
   lut=[];for(let l=0;l<=len;l+=len/400){const p=line.getPointAtLength(l);lut.push([l,p.y,p.x])}
   $('#nodes').innerHTML=nodesY.map(([x,y],i)=>`<circle class="node" data-i="${i}" cx="${x}" cy="${y}" r="${i===nodesY.length-1?8:5.5}"/>`).join('');
@@ -599,11 +600,11 @@ const smooth=t=>t*t*(3-2*t);
 const tick=()=>{if(!lut.length)return;const vh=innerHeight,sy=scrollY;
   const yIn=sy+vh*.62-story.offsetTop;let i=lut.findIndex(r=>r[1]>yIn);if(i<0)i=lut.length-1;const [l,y,x]=lut[Math.max(0,i)];
   line.style.strokeDashoffset=len-l;head.setAttribute('cx',x);head.setAttribute('cy',y);halo.setAttribute('cx',x);halo.setAttribute('cy',y);
-  $$('#nodes .node').forEach((n,k)=>n.classList.toggle('lit',nodesY[k][1]<yIn));
   arts.forEach(a=>{const r=a.getBoundingClientRect(),span=a.offsetHeight-vh,p=clamp(-r.top/span);
     if(r.bottom<-50||r.top>vh+50)return;
     const t=a.querySelector('.ms-text'),ph=a.querySelector('.ms-photo'),side=a.dataset.side==='l'?1:-1;
     const tin=reduce?1:smooth(seg(p,0,.12)),cover=reduce?0:smooth(seg(p,.58,.86));
+    t.querySelector('.mk').classList.toggle('lit',p>.02&&p<.86);
     t.style.opacity=(tin*(1-cover)).toFixed(3);t.style.transform=`translateY(${((1-tin)*24-cover*18).toFixed(1)}px)`;
     const pin=reduce?1:smooth(seg(p,.04,.2));
     const x=a._sx*(1-cover)+side*(1-pin)*90,rot=side*(7*(1-cover)-2*cover);
