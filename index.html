@@ -135,6 +135,7 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
 .invite{text-align:center;padding-top:clamp(72px,16vw,120px)}
 .arch{position:relative;width:min(72vw,340px);aspect-ratio:3/4;margin:0 auto;border-radius:999px 999px 6px 6px;overflow:hidden;border:1px solid var(--champ);box-shadow:0 0 0 6px var(--merlot),0 0 0 7px color-mix(in srgb,var(--champ) 60%,transparent),0 30px 50px color-mix(in srgb,var(--night) 60%,transparent)}
 .arch>svg,.arch>img,.ph>svg,.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.arch>img{object-position:50% 100%}
 .arch-sprig{display:block;width:150px;height:36px;margin:-18px auto 0;position:relative}
 .opening{font-style:italic;font-size:clamp(1.45rem,5.6vw,1.8rem);line-height:1.35;color:var(--on-dark);max-width:22em;margin:34px auto 0;text-wrap:balance}
 .inv-body{font-size:1.2rem;color:var(--on-dark-soft);max-width:26em;margin:18px auto 0;text-wrap:balance}
@@ -389,7 +390,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 <main>
   <section class="band wine invite" id="invite">
     <div class="wrap">
-      <div class="arch ph" data-photo="hero" data-art="0"></div>
+      <div class="arch ph" data-photo="hero" data-art="0" data-alt="Crystal and Ryan laughing together in front of a dark wooden gate"></div>
       <svg class="arch-sprig" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
       <p class="opening">Some journeys are written in the stars. Ours led to each other.</p>
       <p class="inv-body">With joyful hearts, Crystal &amp; Ryan invite you to celebrate the beginning of their forever.</p>
@@ -592,7 +593,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 <script>
 {
 /* Swap in real photos here: paste an image URL (or a path in this folder) for each slot. Empty keeps the placeholder. */
-const PHOTOS={hero:'',story0:'',story1:'',story2:'',story3:'',story4:'',gallery:['','','','','','','','']};
+const PHOTOS={hero:'photos/hero.jpg',story0:'',story1:'',story2:'',story3:'',story4:'',gallery:['','','','','','','','']};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement,ticket=$('#ticket'),cover=$('#cover');
@@ -613,7 +614,7 @@ const art=(n)=>{let s=n*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
   return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="400" height="500" fill="url(#g${n})"/>${stars}${scene}</svg><span class="ph-tag">Photo placeholder</span>`;
 };
 const fill=(el,src,n,alt)=>{if(src&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(src)){el.innerHTML='';const im=new Image();im.src=src;im.alt=alt||'';im.loading='lazy';el.append(im)}else el.innerHTML=art(n)};
-$$('[data-photo]').forEach(el=>fill(el,PHOTOS[el.dataset.photo],+el.dataset.art,''));
+$$('[data-photo]').forEach(el=>fill(el,PHOTOS[el.dataset.photo],+el.dataset.art,el.dataset.alt||''));
 const gal=$('#gal');
 gal.innerHTML=PHOTOS.gallery.map((_,i)=>`<button type="button" class="g${i+1}" aria-label="Open photo ${i+1}"><div class="ph"></div></button>`).join('');
 $$('#gal .ph').forEach((el,i)=>fill(el,PHOTOS.gallery[i],i+6,'Photo '+(i+1)));
