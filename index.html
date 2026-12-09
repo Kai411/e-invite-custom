@@ -650,7 +650,7 @@ const layoutTrail=()=>{const W=story.clientWidth,H=story.scrollHeight,vh=innerHe
   const X=W>=900?W/2-440:16;
   let my=0;arts.forEach(a=>{const t=a.querySelector('.ms-text'),yr=t.querySelector('.ms-yr');my=t.offsetTop+yr.offsetTop+yr.offsetHeight/2;const m=a.querySelector('.mk');m.style.setProperty('--mx',X+'px');m.style.setProperty('--my',my+'px')});
   markY=my;comet.style.top=my+'px';$('#litline').style.setProperty('--my',my+'px');
-  y0=$('.story-head').offsetHeight*.35;y1=fin.offsetTop+vh*.25;comet.style.setProperty('--cx',X+'px');
+  y0=$('.story-head').offsetHeight*.35;y1=fin.offsetTop+vh*.25;comet.parentNode.style.setProperty('--cx',X+'px');
   const d=`M${X} ${y0}V${y1}`;
   line.setAttribute('d',d);ghost.setAttribute('d',d);len=line.getTotalLength();line.style.strokeDasharray=len;
   $('#nodes').innerHTML=nodesY.map(([x,y],i)=>`<circle class="node" data-i="${i}" cx="${x}" cy="${y}" r="${i===nodesY.length-1?8:5.5}"/>`).join('');
