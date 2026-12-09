@@ -188,7 +188,7 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
 .dawn{position:absolute;inset:0;z-index:1;opacity:0;background:linear-gradient(180deg,color-mix(in srgb,var(--merlot) 14%,var(--ivory)) 0%,var(--ivory) 45%,color-mix(in srgb,var(--champ) 45%,var(--ivory)) 100%)}
 .finale{position:relative;z-index:2;height:125svh;display:flex;flex-direction:column;justify-content:flex-end}
 .fin-line{position:sticky;top:18svh;margin:0 auto auto;text-align:center;font-style:italic;font-size:clamp(1.4rem,5.5vw,1.9rem);color:var(--merlot);opacity:0;padding:0 24px;text-wrap:balance}
-.garden-wrap{position:relative;height:min(64svh,560px);overflow:hidden}
+.garden-wrap{position:relative;height:min(52.5vw,72svh,620px);overflow:hidden}
 @media (max-width:600px){.garden-wrap{height:58svh}}
 .garden{position:absolute;inset:0;width:100%;height:100%;display:block}
 .garden .p{transform-box:fill-box;transform-origin:50% 100%;animation:sway var(--dur,2.8s) ease-in-out var(--del,0s) infinite alternate}
@@ -277,13 +277,15 @@ html:not(.js) .ms-photo{margin-top:24px}
 
 /* memories */
 .mem-wrap{max-width:1000px;margin:0 auto}
-.gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(64px,14vw,120px);gap:10px;margin-top:30px;grid-auto-flow:dense}
-.gal button{position:relative;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:zoom-in;background:var(--merlot-deep)}
+.gal{display:grid;gap:8px;margin-top:30px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));aspect-ratio:4/7;
+  grid-template-areas:"a a a b" "a a a b" "a a a c" "d d e e" "d d e e" "f g g g" "h g g g"}
+.gal button{position:relative;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:zoom-in;background:var(--merlot-deep);container-type:size;font:inherit}
 .gal button .ph{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .gal button:hover .ph{transform:scale(1.04)}
-.g1{grid-column:span 4;grid-row:span 3}.g2{grid-column:span 2;grid-row:span 2}.g3{grid-column:span 2;grid-row:span 2}
-.g4{grid-column:span 3;grid-row:span 2}.g5{grid-column:span 3;grid-row:span 3}.g6{grid-column:span 3;grid-row:span 1}
-.g7{grid-column:span 2;grid-row:span 2}.g8{grid-column:span 4;grid-row:span 2}
+@container (max-width:150px){.gal .ph-tag{display:none}}
+.g1{grid-area:a}.g2{grid-area:b}.g3{grid-area:c}.g4{grid-area:d}.g5{grid-area:e}.g6{grid-area:f}.g7{grid-area:g}.g8{grid-area:h}
+@media (min-width:640px){.gal{gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));aspect-ratio:3/2;
+  grid-template-areas:"a a a b c c" "a a a d c c" "e e f d g g" "e e f h h h"}}
 dialog{padding:0;border:0;background:transparent;max-width:min(92vw,720px);width:100%}
 dialog::backdrop{background:color-mix(in srgb,var(--night) 88%,transparent)}
 dialog .ph{aspect-ratio:4/5;max-height:80svh;margin:0 auto;border:8px solid var(--ivory)}
@@ -343,7 +345,6 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
   .ms[data-side=r] .ms-text{right:12vw}
   .ms-photo{left:calc(50% - 400px);width:min(34vw,420px)}
   .ms[data-side=r] .ms-photo{right:12vw}
-  .gal{gap:14px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -700,7 +701,7 @@ const tick=()=>{if(!len)return;const vh=innerHeight,sy=scrollY;
 
 /* ---------- garden finale ---------- */
 {
-const G=$('#garden');const fitG=()=>G.setAttribute('viewBox',innerWidth<600?'130 140 540 280':'0 0 800 420');fitG();addEventListener('resize',fitG);let gs=23;const gr=()=>(gs=gs*16807%2147483647)/2147483647;
+const G=$('#garden');const fitG=()=>{const m=innerWidth<600;G.setAttribute('viewBox',m?'130 140 540 280':'0 0 800 420');G.setAttribute('preserveAspectRatio',m?'xMidYMax slice':'xMidYMax meet')};fitG();addEventListener('resize',fitG);let gs=23;const gr=()=>(gs=gs*16807%2147483647)/2147483647;
 const skins=['#f1d3bd','#d9a882','#a8724f','#e8c1a0','#7d5038'];
 const hair=['#2b1b14','#4a2e1f','#1b1312','#6b4630','#3a2a20'];
 const outfit=['var(--merlot)','var(--olive)','var(--champ)','var(--ivory-2)','var(--olive-deep)','color-mix(in srgb,var(--merlot) 60%,var(--ivory))','var(--merlot-deep)'];
@@ -723,9 +724,9 @@ const groom=person(414,330,1.3,{skin:'#d9a882',hair:'#1b1312',c:'var(--night)',d
 G.innerHTML=`
 <defs><radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--lamp)"/><stop offset=".55" stop-color="color-mix(in srgb,var(--champ) 50%,var(--lamp))" stop-opacity=".6"/><stop offset="1" stop-color="var(--champ)" stop-opacity="0"/></radialGradient></defs>
 <circle id="sunc" cx="540" cy="262" r="96" fill="url(#sun)"/>
-<path d="M0 262Q120 220 260 246T520 236 800 248V420H0z" fill="color-mix(in srgb,var(--olive) 38%,var(--ivory))"/>
-${tree(70,262,1.1)}${tree(118,256,.8)}${tree(700,252,1.05)}${tree(748,260,.85)}${tree(650,258,.7)}
-<path d="M0 300Q160 268 330 290T620 284 800 292V420H0z" fill="color-mix(in srgb,var(--olive) 70%,var(--ivory))"/>
+<path d="M-1600 250C-900 250 -120 304 0 262Q120 220 260 246T520 236 800 248C960 296 1700 252 2400 252V420H-1600z" fill="color-mix(in srgb,var(--olive) 38%,var(--ivory))"/>
+${tree(-260,286,1)}${tree(-150,292,.8)}${tree(-40,286,.95)}${tree(860,280,1)}${tree(950,288,.8)}${tree(1060,284,.95)}${tree(70,262,1.1)}${tree(118,256,.8)}${tree(700,252,1.05)}${tree(748,260,.85)}${tree(650,258,.7)}
+<path d="M-1600 296C-900 296 -160 332 0 300Q160 268 330 290T620 284 800 292C860 328 1700 298 2400 298V420H-1600z" fill="color-mix(in srgb,var(--olive) 70%,var(--ivory))"/>
 <path d="M120 150Q400 240 680 150" fill="none" stroke="color-mix(in srgb,var(--night) 50%,transparent)" stroke-width="1"/>
 <path d="M120 150V300M680 150V300" stroke="var(--merlot-deep)" stroke-width="3"/>
 ${bulbs}
@@ -733,10 +734,10 @@ ${bulbs}
 ${flowers}
 <ellipse cx="400" cy="332" rx="70" ry="7" fill="color-mix(in srgb,var(--olive-deep) 60%,transparent)"/>
 ${bride}${groom}
-<path d="M0 340Q200 318 400 334T800 330V420H0z" fill="var(--olive)"/>
+<path d="M-1600 336C-900 336 -200 362 0 340Q200 318 400 334T800 330C1000 310 1700 338 2400 338V420H-1600z" fill="var(--olive)"/>
 ${back}
-<path d="M0 372Q200 352 420 368T800 362V420H0z" fill="var(--olive-deep)"/>
-${bush(40,388,1.3)}${bush(760,384,1.2)}${bush(330,404,.9)}${bush(470,406,.95)}
+<path d="M-1600 368C-900 368 -200 392 0 372Q200 352 420 368T800 362C960 340 1700 370 2400 370V420H-1600z" fill="var(--olive-deep)"/>
+${bush(-170,386,1.2)}${bush(-60,392,1)}${bush(860,390,1)}${bush(970,386,1.2)}${bush(40,388,1.3)}${bush(760,384,1.2)}${bush(330,404,.9)}${bush(470,406,.95)}
 ${front}`;
 const sprite=c=>`<svg viewBox="0 0 20 20"><g fill="${c}">${[0,72,144,216,288].map(a=>`<ellipse cx="10" cy="5" rx="3.4" ry="5" transform="rotate(${a} 10 10)"/>`).join('')}</g><circle cx="10" cy="10" r="2.6" fill="var(--champ)"/></svg>`;
 const petal=c=>`<svg viewBox="0 0 20 20"><path d="M10 1C15 6 15 14 10 19C5 14 5 6 10 1Z" fill="${c}"/></svg>`;
