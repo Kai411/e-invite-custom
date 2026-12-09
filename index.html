@@ -699,7 +699,8 @@ if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{dl=
 $('#savepdf').addEventListener('click',async()=>{const msg=$('#savemsg'),btn=$('#savepdf');if(!rsvp)return;
   btn.disabled=true;msg.textContent='Preparing your keepsake…';
   try{const JsPDF=await loadPdf();const doc=buildPdf(JsPDF);const name=`Crystal-and-Ryan-invitation-${rsvp.name.replace(/[^\w]+/g,'-')}.pdf`;
-    if(dl){await dl.save({filename:name,data:doc.output('blob')});msg.textContent='Saved. See you under the stars.'}
+    const d=dl||(window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]):null);
+    if(d){await d.save({filename:name,data:doc.output('blob')});msg.textContent='Saved. See you under the stars.'}
     else{doc.save(name);msg.textContent='Your PDF is downloading.'}}
   catch(e){msg.textContent=e&&e.code==='declined'?'No problem, you can save it any time.':'Sorry, the PDF couldn’t be saved here. Try opening this page in your browser.'}
   btn.disabled=false});
