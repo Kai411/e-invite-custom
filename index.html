@@ -319,6 +319,9 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .map{display:block;width:100%;height:auto;border:1px solid var(--champ);box-shadow:0 0 0 5px var(--ivory),0 0 0 6px color-mix(in srgb,var(--champ) 50%,transparent);margin:26px 0 10px;background:var(--ivory)}
 .map text{font-family:var(--text);font-size:13px;fill:var(--ink)}
 .map .lbl{font-family:var(--display);font-size:15px;fill:var(--merlot)}
+.map .lbl,.map .road text,.map .poi{paint-order:stroke;stroke:var(--ivory);stroke-width:3.5px;stroke-linejoin:round}
+.map .road text{font-size:11.5px;fill:var(--ink-soft);font-style:italic}
+.map .poi{font-size:12px}
 .cards{display:grid;gap:0;margin-top:30px}
 .cards section{padding:20px 0;border-top:1px solid var(--champ)}
 .cards section:last-child{border-bottom:1px solid var(--champ)}
@@ -517,37 +520,56 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
   <div class="band paper" style="padding-top:44px">
     <div class="wrap">
       <h2>Finding your way</h2>
-      <svg class="map" viewBox="0 0 400 330" role="img" aria-label="Painted map showing K’Seena House beside a river, the main road, and guest parking to its east">
+      <svg class="map" viewBox="0 0 400 280" role="img" aria-label="Painted map: from Jalan Kuang, turn onto Lorong Teratai and follow it east past Lorong Tempinis. K’Seena House is on the left, just before the musolla, with guest parking beside it.">
         <defs>
-          <filter id="paint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+          <filter id="paint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
           <filter id="wash"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="8" result="n"/><feColorMatrix in="n" values="0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .14 0" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
         </defs>
-        <rect width="400" height="330" fill="var(--ivory)"/>
-        <g filter="url(#paint)" opacity=".95">
-          <path d="M-10 40C60 20 120 70 170 50S280 10 410 30V-10H-10z" fill="color-mix(in srgb,var(--olive) 30%,var(--ivory))"/>
-          <path d="M-10 240C70 210 140 260 230 250S350 220 410 236V340H-10z" fill="color-mix(in srgb,var(--olive) 38%,var(--ivory))"/>
-          <ellipse cx="300" cy="120" rx="80" ry="46" fill="color-mix(in srgb,var(--olive) 24%,var(--ivory))"/>
-          <path d="M-10 150C50 140 80 180 130 190S210 170 250 200 330 290 360 340" fill="none" stroke="color-mix(in srgb,var(--olive) 30%,var(--champ-soft))" stroke-width="18" stroke-linecap="round"/>
-          <path d="M20 330C60 250 110 150 200 110S340 70 410 80" fill="none" stroke="var(--champ)" stroke-width="12" stroke-linecap="round"/>
-          <path d="M20 330C60 250 110 150 200 110S340 70 410 80" fill="none" stroke="var(--ivory)" stroke-width="2" stroke-dasharray="8 8"/>
-          <path d="M200 110C210 140 222 160 240 170" fill="none" stroke="var(--champ-soft)" stroke-width="7" stroke-linecap="round"/>
-          <rect x="268" y="152" width="58" height="36" rx="4" fill="color-mix(in srgb,var(--champ) 35%,var(--ivory))" stroke="var(--champ)"/>
+        <rect width="400" height="280" fill="color-mix(in srgb,var(--champ) 14%,var(--ivory))"/>
+        <g filter="url(#paint)">
+          <path d="M282 30C300 0 360-8 404 6L414 70 394 126C380 160 352 176 330 170 302 156 284 124 288 96 290 72 270 56 282 30z" fill="color-mix(in srgb,var(--olive) 42%,var(--ivory))"/>
+          <path d="M66 46C90 30 140 40 158 62S140 92 112 84 56 66 66 46z" fill="color-mix(in srgb,var(--olive) 30%,var(--ivory))"/>
+          <path d="M186 150C206 140 236 152 238 176S214 206 196 196 172 160 186 150z" fill="color-mix(in srgb,var(--olive) 32%,var(--ivory))"/>
+          <path d="M322 214C346 206 380 220 386 246S356 286 334 276 300 226 322 214z" fill="color-mix(in srgb,var(--olive) 30%,var(--ivory))"/>
+          <path d="M150 214C170 206 196 222 194 246S166 282 150 270 132 224 150 214z" fill="color-mix(in srgb,var(--olive) 26%,var(--ivory))"/>
         </g>
-        <g id="maptrees" filter="url(#paint)"></g>
-        <g transform="translate(242 176)">
-          <ellipse cx="0" cy="16" rx="18" ry="5" fill="var(--night)" opacity=".18"/>
-          <path d="M0 14C-14 0-14-22 0-22S14 0 0 14z" fill="var(--merlot)"/>
-          <path d="M-6-8 0-14 6-8v8h-12z" fill="var(--ivory)"/>
+        <g id="mapdots" filter="url(#paint)"></g>
+        <g filter="url(#paint)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <g stroke="var(--champ)" stroke-width="6"><path d="M120-5 175 15 236 42"/><path d="M-10 126 90 170 168 200"/></g>
+          <g stroke="var(--champ)" stroke-width="8"><path d="M264-10 228 55 202 123 142 290"/><path d="M452-10 390 130 312 290"/><path d="M296-10 360 12 420 40"/></g>
+          <path d="M68 56 125 85 200 122 250 143 325 180 375 212 430 250" stroke="var(--champ)" stroke-width="11"/>
+          <path d="M94-10 66 60 28 130-12 222" stroke="var(--champ)" stroke-width="14"/>
+          <g stroke="var(--ivory)" stroke-width="3"><path d="M120-5 175 15 236 42"/><path d="M-10 126 90 170 168 200"/></g>
+          <g stroke="var(--ivory)" stroke-width="4.5"><path d="M264-10 228 55 202 123 142 290"/><path d="M452-10 390 130 312 290"/><path d="M296-10 360 12 420 40"/></g>
+          <path d="M68 56 125 85 200 122 250 143 325 180 375 212 430 250" stroke="var(--ivory)" stroke-width="7"/>
+          <path d="M94-10 66 60 28 130-12 222" stroke="color-mix(in srgb,var(--champ) 45%,var(--ivory))" stroke-width="9"/>
+          <path d="M94-10 66 60 28 130-12 222" stroke="var(--ivory)" stroke-width="1.6" stroke-dasharray="6 7"/>
         </g>
-        <text class="lbl" x="226" y="170" text-anchor="end">K’Seena House</text>
-        <g transform="translate(297 170)"><circle r="10" fill="var(--olive)"/><text x="0" y="5" text-anchor="middle" style="fill:var(--ivory);font-family:var(--display);font-size:14px">P</text></g>
-        <text x="297" y="204" text-anchor="middle">Guest parking</text>
-        <text x="300" y="66" transform="rotate(-6 300 66)">Main road</text>
-        <text x="40" y="168" transform="rotate(8 40 168)" style="font-style:italic">river</text>
-        <g transform="translate(46 56)"><circle r="20" fill="none" stroke="var(--champ)"/><path d="M0-26 5 0 0 26-5 0z" fill="var(--merlot)"/><path d="M0-26 5 0H-5z" fill="var(--champ)"/><text y="-30" text-anchor="middle" style="font-family:var(--display);font-size:12px">N</text></g>
-        <rect width="400" height="330" fill="var(--ivory)" filter="url(#wash)" opacity=".5" style="mix-blend-mode:multiply"/>
+        <path d="M71 58 125 85 200 122 244 140" fill="none" stroke="var(--merlot)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".1 7"/>
+        <path d="M140 87l8 5.4-9.4 1.6" fill="none" stroke="var(--merlot)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="road" text-anchor="middle">
+          <text transform="translate(52 94) rotate(-61.5)">Jalan Kuang (B25)</text>
+          <text transform="translate(160 111) rotate(26.4)">Lorong Teratai</text>
+          <text transform="translate(183 214) rotate(-70.3)">Lorong Tempinis</text>
+          <text transform="translate(371 151) rotate(-66)">Lrg Haji Rahmat</text>
+          <text transform="translate(354 29) rotate(22)">Lorong Melati</text>
+          <text transform="translate(110 176) rotate(23.7)">Lorong Cempaka</text>
+        </g>
+        <g transform="translate(37 133)"><circle r="4" fill="var(--olive)"/></g>
+        <text class="poi" x="45" y="137">Petronas Kuang</text>
+        <g transform="translate(289 181)"><path d="M-5 4V0a5 5 0 0 1 10 0v4z" fill="var(--olive)"/><path d="M0-7v2" stroke="var(--olive)" stroke-width="1.2"/></g>
+        <text class="poi" x="297" y="190">Musolla</text>
+        <g transform="translate(276 132)"><circle r="8" fill="var(--olive)"/><text x="0" y="4.5" text-anchor="middle" style="fill:var(--ivory);font-family:var(--display);font-size:12px">P</text></g>
+        <g transform="translate(250 138)">
+          <ellipse cx="0" cy="2" rx="9" ry="3" fill="var(--night)" opacity=".2"/>
+          <path d="M0 0C-12-12-12-30 0-30S12-12 0 0z" fill="var(--merlot)"/>
+          <path d="M-5-17 0-22 5-17v6h-10z" fill="var(--ivory)"/>
+        </g>
+        <text class="lbl" x="262" y="106">K’Seena House</text>
+        <g transform="translate(34 246)"><circle r="17" fill="none" stroke="var(--champ)"/><path d="M0-22 4.5 0 0 22-4.5 0z" fill="var(--merlot)"/><path d="M0-22 4.5 0H-4.5z" fill="var(--champ)"/><text y="-26" text-anchor="middle" style="font-family:var(--display);font-size:11px">N</text></g>
+        <rect width="400" height="280" fill="var(--ivory)" filter="url(#wash)" opacity=".5" style="mix-blend-mode:multiply"/>
       </svg>
-      <p class="fine" style="margin-top:6px">Illustrated map, not to scale.</p>
+      <p class="fine" style="margin-top:6px">Painted from the street map around K’Seena House. Follow the dotted line from Jalan Kuang.</p>
       <div class="btns"><a class="btn solid" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=K%27Seena+House">Open in Google Maps</a></div>
       <div class="cards">
         <section><h3>Parking</h3><p>Complimentary guest parking beside the house, with valet from 7:15 am. Overflow parking along the main road, a two-minute walk.</p></section>
@@ -777,9 +799,20 @@ const route=first=>{const g=location.hash==='#guest'&&rsvp;
 addEventListener('hashchange',()=>route(false));
 route(true);
 
-/* map trees */
-let ms=5;const mr=()=>(ms=ms*16807%2147483647)/2147483647;
-$('#maptrees').innerHTML=Array.from({length:34},()=>{const x=mr()*400,y=mr()*330;if(Math.hypot(x-242,y-176)<48||Math.hypot(x-297,y-170)<40)return '';const r=5+mr()*6;return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="var(--olive)" opacity="${(.55+mr()*.4).toFixed(2)}"/>`}).join('');
+/* map: houses along the lanes, trees in the green patches */
+{let ms=5;const mr=()=>(ms=ms*16807%2147483647)/2147483647;
+const roads=[[[94,-10],[66,60],[28,130],[-12,222],7],[[68,56],[125,85],[200,122],[250,143],[325,180],[375,212],[430,250],5.5],[[264,-10],[228,55],[202,123],[142,290],4],[[452,-10],[390,130],[312,290],4],[[296,-10],[360,12],[420,40],4],[[120,-5],[175,15],[236,42],3],[[-10,126],[90,170],[168,200],3]];
+const green=[[345,85,62,78],[110,62,46,22],[210,175,26,24],[352,244,34,32],[164,244,26,30]];
+const keep=[[250,128,22],[276,132,12],[289,181,12],[34,246,26],[37,133,8],[316,102,58,10],[88,133,50,7]];
+const near=(x,y)=>{let best=[1e9,0];for(const r of roads){const w=r[r.length-1];for(let i=0;i<r.length-2;i++){const [ax,ay]=r[i],[bx,by]=r[i+1],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))),d=Math.hypot(x-ax-t*dx,y-ay-t*dy)-w;if(d<best[0])best=[d,Math.atan2(dy,dx)*57.3]}}return best};
+const inG=(x,y)=>green.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<1);
+const blocked=(x,y)=>keep.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/(ry||rx))**2<1);
+const roofs=['color-mix(in srgb,var(--merlot) 62%,var(--ivory))','color-mix(in srgb,var(--champ) 70%,var(--ivory))','color-mix(in srgb,var(--merlot) 40%,var(--champ))'];
+let out='';for(let i=0;i<900;i++){const x=mr()*400,y=mr()*280,[d,ang]=near(x,y);if(d<2.5||blocked(x,y))continue;
+  if(inG(x,y)){if(mr()<.5)out+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(3+mr()*3).toFixed(1)}" fill="var(--olive)" opacity="${(.5+mr()*.4).toFixed(2)}"/>`}
+  else if(d<10&&mr()<.55)out+=`<rect x="-3.5" y="-2.5" width="7" height="5" rx=".6" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${ang.toFixed(0)})" fill="${roofs[i%3]}"/>`;
+  else if(d>16&&mr()<.07)out+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(2.5+mr()*2).toFixed(1)}" fill="var(--olive)" opacity=".55"/>`}
+$('#mapdots').innerHTML=out}
 
 /* ---------- keepsake PDF ---------- */
 let pdfLib=null;
