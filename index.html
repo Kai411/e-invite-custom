@@ -181,6 +181,13 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
 .ms-text p{color:var(--on-dark-soft);margin:0}
 .ms-photo{position:absolute;top:calc(var(--top) - 18px);left:max(10vw,38px);width:min(70vw,400px);aspect-ratio:4/5;will-change:transform,opacity}
 .ms[data-side=r] .ms-photo{left:auto;right:max(8vw,22px)}
+.js .ms-text{transition:opacity .7s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.js .ms-photo{transition:opacity .6s ease,transform 1.1s cubic-bezier(.22,1,.36,1)}
+.js .ms[data-st="0"] .ms-text{opacity:0;transform:translateY(24px)}
+.js .ms[data-st="2"] .ms-text{opacity:0;transform:translateY(-18px);transition-duration:.5s,.7s}
+.js .ms[data-st="0"] .ms-photo{opacity:0;transform:translate(calc(var(--sx,0px) + var(--side,1)*90px),26px) rotate(calc(var(--side,1)*7deg))}
+.js .ms[data-st="1"] .ms-photo{transform:translate(var(--sx,0px),26px) rotate(calc(var(--side,1)*7deg))}
+.js .ms[data-st="2"] .ms-photo{transform:translate(0,0) rotate(calc(var(--side,1)*-2deg))}
 .ms-photo .ph{position:absolute;inset:0;border:8px solid var(--ivory);border-bottom-width:34px;box-shadow:0 24px 40px color-mix(in srgb,var(--night) 80%,transparent);background:var(--ivory)}
 .ms-photo figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:italic;color:var(--ink-soft);font-size:1rem}
 .ring{display:inline-block;width:40px;height:40px;vertical-align:-12px;margin-left:4px}
@@ -271,8 +278,8 @@ html:not(.js) .ms-photo{margin-top:24px}
 .prog::before{content:"";position:absolute;left:5.9rem;top:12px;bottom:12px;width:1px;background:color-mix(in srgb,var(--champ) 50%,transparent)}
 .prog li{position:relative;display:grid;grid-template-columns:5rem minmax(0,1fr);gap:2rem;padding:14px 0}
 .prog li::before{content:"";position:absolute;left:calc(5.9rem - 5px);top:24px;width:11px;height:11px;transform:rotate(45deg);background:var(--champ)}
-.prog time{font:400 1.7rem/1.1 var(--display);color:var(--champ);text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
-.prog time small{display:block;font-family:var(--text);font-size:.9rem;color:var(--on-dark-soft)}
+.prog time{font:400 1.2rem/1.2 var(--display);letter-spacing:.02em;padding-top:2px;color:var(--champ);text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prog time small{display:block;font-family:var(--text);font-size:.8125rem;letter-spacing:0;color:var(--on-dark-soft)}
 .prog h3{color:var(--on-dark)}
 .prog p{margin:4px 0 0;color:var(--on-dark-soft)}
 
@@ -679,7 +686,8 @@ const layoutTrail=()=>{const W=story.clientWidth,H=story.scrollHeight,vh=innerHe
   line.setAttribute('d',d);ghost.setAttribute('d',d);len=line.getTotalLength();line.style.strokeDasharray=len;
   $('#nodes').innerHTML=nodesY.map(([x,y],i)=>`<circle class="node" data-i="${i}" cx="${x}" cy="${y}" r="${i===nodesY.length-1?8:5.5}"/>`).join('');
   arts.forEach(a=>{const t=a.querySelector('.ms-text'),ph=a.querySelector('.ms-photo');const tw=t.offsetWidth,pw=ph.offsetWidth,L=t.offsetLeft,R=a.clientWidth-(t.offsetLeft+tw);
-    a._sx=a.dataset.side==='l'?Math.min(tw+40,a.clientWidth-L-.42*pw):Math.max(-(tw+40),.42*pw-(a.clientWidth-R));});
+    a._sx=a.dataset.side==='l'?Math.min(tw+40,a.clientWidth-L-.42*pw):Math.max(-(tw+40),.42*pw-(a.clientWidth-R));
+    a.style.setProperty('--sx',a._sx.toFixed(1)+'px');a.style.setProperty('--side',a.dataset.side==='l'?1:-1);if(!a.dataset.st)a.dataset.st=0;});
   tick();
 };
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -692,12 +700,7 @@ const tick=()=>{if(!len)return;const vh=innerHeight,sy=scrollY;
   comet.classList.toggle('on',yIn>y0&&yIn<y1&&!pinned);
   arts.forEach(a=>{const r=a.getBoundingClientRect(),span=a.offsetHeight-vh,p=clamp(-r.top/span);
     if(r.bottom<-50||r.top>vh+50)return;
-    const t=a.querySelector('.ms-text'),ph=a.querySelector('.ms-photo'),side=a.dataset.side==='l'?1:-1;
-    const tin=reduce?1:smooth(seg(p,0,.12)),cover=reduce?0:smooth(seg(p,.58,.86));
-    t.style.opacity=(tin*(1-cover)).toFixed(3);t.style.transform=`translateY(${((1-tin)*24-cover*18).toFixed(1)}px)`;
-    const pin=reduce?1:smooth(seg(p,.04,.2));
-    const x=a._sx*(1-cover)+side*(1-pin)*90,rot=side*(7*(1-cover)-2*cover);
-    ph.style.opacity=pin.toFixed(3);ph.style.transform=`translate(${x.toFixed(1)}px,${((1-cover)*26).toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;});
+    const st=reduce?1:r.top>vh*.35?0:p<.6?1:2;if(a.dataset.st!=st)a.dataset.st=st;});
 };
 
 /* ---------- garden finale ---------- */
