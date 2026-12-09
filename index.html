@@ -285,13 +285,13 @@ html:not(.js) .ms-photo{margin-top:24px}
 
 /* memories */
 .mem-wrap{max-width:1000px;margin:0 auto}
-.gal{display:flex;align-items:flex-start;gap:8px;margin-top:30px}
-.gal-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
-.gal button{position:relative;display:block;width:100%;aspect-ratio:var(--ar,1);padding:0;border:0;border-radius:4px;overflow:hidden;cursor:zoom-in;background:var(--merlot-deep);container-type:inline-size;font:inherit}
+.gal{display:flex;flex-direction:column;gap:8px;margin-top:30px}
+.gal-row{display:flex;gap:8px}
+.gal button{position:relative;display:block;flex:var(--ar,1) 1 0;min-width:0;aspect-ratio:var(--ar,1);padding:0;border:0;border-radius:4px;overflow:hidden;cursor:zoom-in;background:var(--merlot-deep);container-type:inline-size;font:inherit}
 .gal button .ph{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .gal button:hover .ph{transform:scale(1.04)}
 @container (max-width:150px){.gal .ph-tag{font-size:.6875rem;padding:4px 6px;left:5px;bottom:5px}}
-@media (min-width:640px){.gal,.gal-col{gap:12px}}
+@media (min-width:640px){.gal,.gal-row{gap:12px}}
 dialog{padding:0;border:0;background:transparent;max-width:min(92vw,720px);width:100%}
 dialog::backdrop{background:color-mix(in srgb,var(--night) 88%,transparent)}
 dialog{max-height:100svh;overflow:visible}
@@ -647,12 +647,16 @@ const tiles=PHOTOS.gallery.map((src,i)=>{const b=document.createElement('button'
   const ph=document.createElement('div');ph.className='ph';b.append(ph);fill(ph,src,i+6,'Photo '+(i+1),'Gallery '+(i+1));
   const im=ph.querySelector('img');if(im){const set=()=>{if(im.naturalWidth){b.style.setProperty('--ar',(im.naturalWidth/im.naturalHeight).toFixed(4));layoutGal(true)}};im.loading='eager';im.complete?queueMicrotask(set):im.addEventListener('load',set)}
   return b});
-let galCols=0;
-const layoutGal=force=>{const n=innerWidth<640?2:3;if(n===galCols&&!force)return;galCols=n;
-  const cols=Array.from({length:n},()=>{const c=document.createElement('div');c.className='gal-col';return c}),h=cols.map(()=>0);
-  tiles.forEach(b=>{const k=h.indexOf(Math.min(...h));cols[k].append(b);h[k]+=1/parseFloat(b.style.getPropertyValue('--ar'))});
-  gal.replaceChildren(...cols)};
-layoutGal(true);addEventListener('resize',()=>layoutGal(false));
+/* justified rows: each row's photos share one height and fill the width exactly, so the whole gallery is a clean rectangle */
+let galW=0;
+const layoutGal=force=>{const W=gal.clientWidth;if(!W||(W===galW&&!force))return;galW=W;
+  const g=W>=600?12:8,target=W>=600?250:Math.max(120,W*.42),ar=tiles.map(b=>parseFloat(b.style.getPropertyValue('--ar'))||1),n=ar.length;
+  const best=[0],cut=[0];
+  for(let i=1;i<=n;i++){best[i]=Infinity;let sum=0;
+    for(let j=i-1;j>=0&&i-j<=4;j--){sum+=ar[j];const h=(W-g*(i-j-1))/sum,c=best[j]+(h-target)**2;if(c<best[i]){best[i]=c;cut[i]=j}}}
+  const rows=[];for(let i=n;i>0;i=cut[i])rows.unshift([cut[i],i]);
+  gal.replaceChildren(...rows.map(([j,i])=>{const r=document.createElement('div');r.className='gal-row';r.append(...tiles.slice(j,i));return r}))};
+layoutGal(true);new ResizeObserver(()=>layoutGal(false)).observe(gal);
 
 const lb=$('#lb');
 gal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;$('#lbph').style.setProperty('--ar',b.style.getPropertyValue('--ar'));fill($('#lbph'),PHOTOS.gallery[i],i+6,'Photo '+(i+1),'Gallery '+(i+1));try{lb.showModal()}catch(_){}});
