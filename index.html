@@ -290,7 +290,7 @@ html:not(.js) .ms-photo{margin-top:24px}
 .gal button{position:relative;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:zoom-in;background:var(--merlot-deep);container-type:size;font:inherit}
 .gal button .ph{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .gal button:hover .ph{transform:scale(1.04)}
-@container (max-width:150px){.gal .ph-tag{display:none}}
+@container (max-width:150px){.gal .ph-tag{font-size:.6875rem;padding:4px 6px;left:5px;bottom:5px}}
 .g1{grid-area:a}.g2{grid-area:b}.g3{grid-area:c}.g4{grid-area:d}.g5{grid-area:e}.g6{grid-area:f}.g7{grid-area:g}.g8{grid-area:h}
 @media (min-width:640px){.gal{gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));aspect-ratio:3/2;
   grid-template-areas:"a a a b c c" "a a a d c c" "e e f d g g" "e e f h h h"}}
@@ -355,10 +355,27 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
   .ms-photo{left:calc(50% - 400px);width:min(34vw,420px)}
   .ms[data-side=r] .ms-photo{right:12vw}
 }
+/* loader */
+.loader{display:none}
+.js .loader{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--grain),radial-gradient(ellipse 70% 50% at 50% 45%,var(--merlot),var(--merlot-deep) 60%,var(--night));color:var(--on-dark);transition:opacity .7s ease,visibility 0s linear .7s}
+.loader.done{opacity:0;visibility:hidden}
+.ld-star{width:34px;height:34px;color:var(--champ);animation:ldpulse 1.8s ease-in-out infinite alternate}
+.ld-name{font:400 1.5rem/1.2 var(--display);color:var(--ivory);margin:0}
+.ld-bar{width:150px;height:1px;background:color-mix(in srgb,var(--champ) 30%,transparent);overflow:hidden}
+.ld-bar i{display:block;height:100%;background:var(--champ);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .4s ease}
+.ld-note{margin:0;font-size:.9375rem;color:var(--on-dark-soft)}
+@keyframes ldpulse{from{transform:scale(.86) rotate(-8deg);opacity:.6}to{transform:scale(1.06) rotate(8deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <svg class="ld-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 7.3 7.7.2-6.1 4.7 2.2 7.4L12 16.7l-6.4 4.4 2.2-7.4L1.7 9l7.7-.2z" fill="currentColor"/></svg>
+  <p class="ld-name">The Atlas of Us</p>
+  <div class="ld-bar" aria-hidden="true"><i id="ldbar"></i></div>
+  <p class="ld-note">Preparing your invitation</p>
+</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="branch" viewBox="0 0 44 96"><path d="M30 94C22 70 18 44 24 4" fill="none" stroke="var(--olive)" stroke-width="1.3"/><g fill="var(--olive)"><ellipse cx="17" cy="78" rx="9" ry="3" transform="rotate(-30 17 78)"/><ellipse cx="31" cy="66" rx="9" ry="3" transform="rotate(35 31 66)"/><ellipse cx="14" cy="52" rx="9" ry="3" transform="rotate(-38 14 52)"/><ellipse cx="29" cy="40" rx="8.5" ry="2.8" transform="rotate(32 29 40)"/><ellipse cx="15" cy="28" rx="8" ry="2.7" transform="rotate(-42 15 28)"/><ellipse cx="28" cy="15" rx="7" ry="2.5" transform="rotate(28 28 15)"/></g><circle cx="22" cy="60" r="2.6" fill="var(--merlot)"/><circle cx="21" cy="34" r="2.2" fill="var(--merlot)"/></symbol>
   <symbol id="sprig" viewBox="0 0 120 28"><path d="M4 18Q60 2 116 18" fill="none" stroke="var(--olive)" stroke-width="1.2"/><g fill="var(--olive)"><ellipse cx="22" cy="12" rx="7" ry="2.4" transform="rotate(-28 22 12)"/><ellipse cx="38" cy="8" rx="7" ry="2.4" transform="rotate(-14 38 8)"/><ellipse cx="82" cy="8" rx="7" ry="2.4" transform="rotate(14 82 8)"/><ellipse cx="98" cy="12" rx="7" ry="2.4" transform="rotate(28 98 12)"/></g><circle cx="60" cy="9" r="3.2" fill="var(--champ)"/></symbol>
@@ -418,31 +435,31 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
     <article class="ms" data-side="l">
       <div class="ms-stick"><i class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 16l-5.9 3.6 1.7-6.7-5.3-4.4 6.9-.5z"/></svg></i>
         <div class="ms-text"><div class="ms-yr">2019</div><h3>The Beginning</h3><p>Two strangers, one crowded room, and a conversation neither of us wanted to end.</p></div>
-        <figure class="ms-photo"><div class="ph" data-photo="story0" data-art="1"></div><figcaption>Where it started</figcaption></figure>
+        <figure class="ms-photo"><div class="ph" data-photo="story0" data-art="1" data-tag="Story 1: The Beginning"></div><figcaption>Where it started</figcaption></figure>
       </div>
     </article>
     <article class="ms" data-side="l">
       <div class="ms-stick"><i class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 16l-5.9 3.6 1.7-6.7-5.3-4.4 6.9-.5z"/></svg></i>
         <div class="ms-text"><div class="ms-yr">2021</div><h3>The Journey</h3><p>Late-night drives, new cities and the quiet habit of choosing each other, again and again.</p></div>
-        <figure class="ms-photo"><div class="ph" data-photo="story1" data-art="2"></div><figcaption>Somewhere on the road</figcaption></figure>
+        <figure class="ms-photo"><div class="ph" data-photo="story1" data-art="2" data-tag="Story 2: The Journey"></div><figcaption>Somewhere on the road</figcaption></figure>
       </div>
     </article>
     <article class="ms" data-side="l">
       <div class="ms-stick"><i class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 16l-5.9 3.6 1.7-6.7-5.3-4.4 6.9-.5z"/></svg></i>
         <div class="ms-text"><div class="ms-yr">2023</div><h3>The Turning Point</h3><p>Somewhere between ordinary days, home stopped being a place and became a person.</p></div>
-        <figure class="ms-photo"><div class="ph" data-photo="story2" data-art="3"></div><figcaption>Home</figcaption></figure>
+        <figure class="ms-photo"><div class="ph" data-photo="story2" data-art="3" data-tag="Story 3: The Turning Point"></div><figcaption>Home</figcaption></figure>
       </div>
     </article>
     <article class="ms" data-side="l">
       <div class="ms-stick"><i class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 16l-5.9 3.6 1.7-6.7-5.3-4.4 6.9-.5z"/></svg></i>
         <div class="ms-text"><div class="ms-yr">2025 <svg class="ring" viewBox="0 0 46 46" aria-label="Ring"><circle cx="20" cy="28" r="12" fill="none" stroke="var(--champ)" stroke-width="3"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--lamp)" stroke-width="1" stroke-dasharray="6 70" opacity=".8"/><path d="M14 14l6-6 6 6-6 6z" fill="var(--ivory)" stroke="var(--champ)" stroke-width="1.2"/><path class="spark" d="M31 3l1.2 4.8L37 9l-4.8 1.2L31 15l-1.2-4.8L25 9l4.8-1.2z" fill="var(--lamp)"/></svg></div><h3>The Question</h3><p>Under a sky full of stars, Ryan knelt with a ring and a trembling question. Crystal said yes before he could finish.</p></div>
-        <figure class="ms-photo"><div class="ph" data-photo="story3" data-art="4"></div><figcaption>She said yes</figcaption></figure>
+        <figure class="ms-photo"><div class="ph" data-photo="story3" data-art="4" data-tag="Story 4: The Question"></div><figcaption>She said yes</figcaption></figure>
       </div>
     </article>
     <article class="ms" data-side="l">
       <div class="ms-stick"><i class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.6l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 16l-5.9 3.6 1.7-6.7-5.3-4.4 6.9-.5z"/></svg></i>
         <div class="ms-text"><div class="ms-yr">2027</div><h3>The Next Chapter</h3><p>On 17 July 2027, at K’Seena House, two paths become one. We would love you there.</p></div>
-        <figure class="ms-photo"><div class="ph" data-photo="story4" data-art="5"></div><figcaption>Forever starts here</figcaption></figure>
+        <figure class="ms-photo"><div class="ph" data-photo="story4" data-art="5" data-tag="Story 5: The Next Chapter"></div><figcaption>Forever starts here</figcaption></figure>
       </div>
     </article>
     <div class="finale" id="finale">
@@ -608,10 +625,12 @@ const root=document.documentElement,ticket=$('#ticket'),cover=$('#cover');
 root.classList.add('js');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if('scrollRestoration' in history)history.scrollRestoration='manual';
+if(location.hash&&location.hash!=='#guest')history.replaceState(null,'',location.pathname+location.search);
+scrollTo(0,0);addEventListener('beforeunload',()=>scrollTo(0,0));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* placeholder art, seeded per slot */
-const art=(n)=>{let s=n*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
+const art=(n,tag='Photo placeholder')=>{let s=n*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
   const v=n%4,stars=Array.from({length:26},()=>`<circle cx="${(r()*400).toFixed(0)}" cy="${(r()*260).toFixed(0)}" r="${(r()*1.4+.3).toFixed(1)}" fill="var(--champ-soft)" opacity="${(r()*.6+.3).toFixed(2)}"/>`).join('');
   const sky=[['var(--merlot-deep)','var(--merlot)'],['var(--night)','var(--olive-deep)'],['var(--merlot)','var(--champ)'],['var(--olive-deep)','var(--champ-soft)']][v];
   const scene=[
@@ -619,15 +638,15 @@ const art=(n)=>{let s=n*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
     `<path d="M80 200 170 150 240 230 320 170" stroke="var(--champ)" stroke-width="1.4" fill="none"/>${[[80,200],[170,150],[240,230],[320,170]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--lamp)"/>`).join('')}<path d="M0 420Q200 360 400 410V500H0z" fill="var(--merlot-deep)"/>`,
     `<circle cx="200" cy="330" r="90" fill="var(--lamp)" opacity=".55"/><path d="M0 340H400V500H0z" fill="var(--merlot-deep)"/><path d="M0 352H400" stroke="var(--champ-soft)" stroke-width="2" opacity=".6"/><path d="M60 380h80M240 400h110M120 430h140" stroke="var(--champ)" stroke-width="2" opacity=".5"/>`,
     `<path d="M120 500C130 420 150 340 210 260" stroke="var(--olive-deep)" stroke-width="5" fill="none"/>${Array.from({length:9},(_,i)=>{const y=470-i*24,x=126+i*9,a=i%2?38:-38;return `<ellipse cx="${x+(i%2?18:-14)}" cy="${y}" rx="22" ry="7" transform="rotate(${a} ${x} ${y})" fill="var(--olive)"/>`}).join('')}<circle cx="300" cy="120" r="40" fill="var(--ivory)" opacity=".7"/>`][v];
-  return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="400" height="500" fill="url(#g${n})"/>${stars}${scene}</svg><span class="ph-tag">Photo placeholder</span>`;
+  return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="400" height="500" fill="url(#g${n})"/>${stars}${scene}</svg><span class="ph-tag">${tag}</span>`;
 };
-const fill=(el,src,n,alt)=>{if(src&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(src)){el.innerHTML='';const im=new Image();im.src=src;im.alt=alt||'';im.loading='lazy';el.append(im)}else el.innerHTML=art(n)};
-$$('[data-photo]').forEach(el=>fill(el,PHOTOS[el.dataset.photo],+el.dataset.art,el.dataset.alt||''));
+const fill=(el,src,n,alt,tag)=>{if(src&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(src)){el.innerHTML='';const im=new Image();im.src=src;im.alt=alt||'';im.loading='lazy';el.append(im)}else el.innerHTML=art(n,tag)};
+$$('[data-photo]').forEach(el=>fill(el,PHOTOS[el.dataset.photo],+el.dataset.art,el.dataset.alt||'',el.dataset.tag));
 const gal=$('#gal');
 gal.innerHTML=PHOTOS.gallery.map((_,i)=>`<button type="button" class="g${i+1}" aria-label="Open photo ${i+1}"><div class="ph"></div></button>`).join('');
-$$('#gal .ph').forEach((el,i)=>fill(el,PHOTOS.gallery[i],i+6,'Photo '+(i+1)));
+$$('#gal .ph').forEach((el,i)=>fill(el,PHOTOS.gallery[i],i+6,'Photo '+(i+1),'Gallery '+(i+1)));
 const lb=$('#lb');
-gal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...gal.children].indexOf(b);fill($('#lbph'),PHOTOS.gallery[i],i+6,'Photo '+(i+1));try{lb.showModal()}catch(_){}});
+gal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...gal.children].indexOf(b);fill($('#lbph'),PHOTOS.gallery[i],i+6,'Photo '+(i+1),'Gallery '+(i+1));try{lb.showModal()}catch(_){}});
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
@@ -799,12 +818,21 @@ const showGuest=()=>{
   const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],...(rsvp.attending?[['Attending',rsvp.guests+(rsvp.guests>1?' guests':' guest')]]:[]),['Name',rsvp.name],['Email',rsvp.email]];
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 };
+const isImg=v=>v&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(v);
+const loaded=(()=>{const list=[PHOTOS.hero,PHOTOS.story0,PHOTOS.story1,PHOTOS.story2,PHOTOS.story3,PHOTOS.story4,...PHOTOS.gallery].filter(isImg);
+  const jobs=list.map(src=>new Promise(ok=>{const im=new Image();im.onload=()=>(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(ok);im.onerror=ok;im.src=src}));
+  if(document.fonts&&document.fonts.ready)jobs.push(document.fonts.ready.catch(()=>{}));
+  let n=0;const bar=$('#ldbar'),tot=jobs.length||1;jobs.forEach(j=>j.then(()=>{n++;bar&&bar.style.setProperty('--p',(n/tot).toFixed(3))}));
+  const t0=performance.now();
+  return Promise.race([Promise.all(jobs),new Promise(ok=>setTimeout(ok,12000))]).then(()=>new Promise(ok=>setTimeout(ok,Math.max(0,700-(performance.now()-t0))))).then(()=>{bar&&bar.style.setProperty('--p',1);const L=$('#loader');if(L){setTimeout(()=>L.classList.add('done'),250)}});
+})();
 const route=first=>{const g=location.hash==='#guest'&&rsvp;
   if(g){timers.forEach(clearTimeout);root.classList.remove('locked');document.body.classList.add('on-guest');showGuest();scrollTo(0,0);return}
   const was=document.body.classList.contains('on-guest');document.body.classList.remove('on-guest');
-  if(first){let started=false;const go=()=>{if(started)return;started=true;run()};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(go));setTimeout(go,2500);return}
+  if(first){root.classList.add('locked');scrollTo(0,0);loaded.then(()=>setTimeout(()=>requestAnimationFrame(run),450));return}
   if(was){requestAnimationFrame(()=>{layoutTrail();const t=document.getElementById(location.hash.slice(1))||$('#invite');scrollTo(0,t.getBoundingClientRect().top+scrollY)})}};
 addEventListener('hashchange',()=>route(false));
+addEventListener('pageshow',e=>{if(e.persisted&&location.hash!=='#guest')run()});
 route(true);
 
 /* map: houses along the lanes, trees in the green patches */
