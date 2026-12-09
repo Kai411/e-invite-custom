@@ -150,11 +150,12 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
 @media (min-width:900px){.story-head{padding-left:calc(50% - 400px)}}
 .story-head h2{color:var(--on-dark)}
 .rail{position:sticky;top:0;height:100svh;margin-bottom:-100svh;z-index:2;pointer-events:none}
+.litline{position:absolute;top:0;left:var(--cx,16px);width:1.6px;margin-left:-.8px;height:var(--my,30svh);background:var(--champ);border-radius:1px;clip-path:inset(0 0 100% 0)}
 .comet{position:absolute;top:30%;left:var(--cx,16px);width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 5px color-mix(in srgb,var(--champ) 28%,transparent),0 0 20px 4px color-mix(in srgb,var(--champ) 70%,transparent);opacity:0;transition:opacity .3s}
 .comet.on{opacity:1}
 .trail{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
 .trail .ghost{fill:none;stroke:color-mix(in srgb,var(--champ) 22%,transparent);stroke-width:1;stroke-dasharray:2 6}
-.trail .line{fill:none;stroke:var(--champ);stroke-width:1.6;stroke-linecap:round}
+.trail .line{display:none}
 .trail .node{fill:var(--night);stroke:var(--champ);stroke-width:1.4}
 .trail .node.lit{fill:var(--champ)}
 .trail .head{fill:var(--lamp)}
@@ -184,7 +185,28 @@ footer .btn{margin-top:18px;color:var(--on-dark)}
 .ring{display:inline-block;width:40px;height:40px;vertical-align:-12px;margin-left:4px}
 .ring .spark{transform-origin:31px 9px;animation:spark 2.4s ease-in-out infinite}
 @keyframes spark{0%,100%{transform:scale(.4);opacity:.2}50%{transform:scale(1);opacity:1}}
-.story-end{position:relative;z-index:2;height:30svh}
+.dawn{position:absolute;inset:0;z-index:1;opacity:0;background:linear-gradient(180deg,color-mix(in srgb,var(--merlot) 14%,var(--ivory)) 0%,var(--ivory) 45%,color-mix(in srgb,var(--champ) 45%,var(--ivory)) 100%)}
+.finale{position:relative;z-index:2;height:125svh;display:flex;flex-direction:column;justify-content:flex-end}
+.fin-line{position:sticky;top:18svh;margin:0 auto auto;text-align:center;font-style:italic;font-size:clamp(1.4rem,5.5vw,1.9rem);color:var(--merlot);opacity:0;padding:0 24px;text-wrap:balance}
+.garden-wrap{position:relative;height:min(64svh,560px);overflow:hidden}
+@media (max-width:600px){.garden-wrap{height:58svh}}
+.garden{position:absolute;inset:0;width:100%;height:100%;display:block}
+.garden .p{transform-box:fill-box;transform-origin:50% 100%;animation:sway var(--dur,2.8s) ease-in-out var(--del,0s) infinite alternate}
+.garden .wave{transform-box:fill-box;transform-origin:0 0;animation:wave .7s ease-in-out var(--del,0s) infinite alternate}
+.garden .bulb{animation:twinkle 2.4s ease-in-out var(--del,0s) infinite alternate}
+.garden .veil{transform-box:fill-box;transform-origin:0 0;animation:veil 3.2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg) translateY(-1.5px)}}
+@keyframes wave{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+@keyframes veil{from{transform:skewX(-4deg)}to{transform:skewX(5deg)}}
+.petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.petals span{position:absolute;bottom:18%;width:0;height:0;animation:px var(--t,3.6s) linear var(--del,0s) infinite}
+.petals i{position:absolute;display:block;width:var(--sz,14px);height:var(--sz,14px);animation:py var(--t,3.6s) cubic-bezier(.3,.6,.6,1) var(--del,0s) infinite}
+.petals svg{display:block;width:100%;height:100%;animation:spin var(--t,3.6s) linear var(--del,0s) infinite}
+.petals .l{left:-20px}.petals .r{right:-20px}
+@keyframes px{0%{transform:translateX(0);opacity:0}6%{opacity:1}85%{opacity:1}100%{transform:translateX(var(--dx,50vw));opacity:0}}
+@keyframes py{0%{transform:translateY(0)}45%{transform:translateY(var(--up,-38svh))}100%{transform:translateY(-6svh)}}
+@keyframes spin{to{transform:rotate(var(--rot,540deg))}}
 html:not(.js) .ms{height:auto}
 html:not(.js) .ms-stick{position:relative;height:auto;padding:8vh 8vw}
 html:not(.js) .ms-text,html:not(.js) .ms-photo{position:relative;top:0;left:0;right:0}
@@ -373,8 +395,8 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
   </section>
 
   <section class="sky" id="story">
-    <div class="sky-bg" aria-hidden="true"><canvas id="stars"></canvas></div>
-    <div class="rail" aria-hidden="true"><i class="comet" id="comet"></i></div>
+    <div class="sky-bg" aria-hidden="true"><canvas id="stars"></canvas><i class="dawn" id="dawn"></i></div>
+    <div class="rail" aria-hidden="true"><i class="litline" id="litline"></i><i class="comet" id="comet"></i></div>
     <svg class="trail" id="trail" aria-hidden="true"><path class="ghost" id="ghost"/><path class="line" id="line"/><g id="nodes"></g></svg>
     <header class="story-head">
       <h2>Our story</h2>
@@ -410,7 +432,13 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
         <figure class="ms-photo"><div class="ph" data-photo="story4" data-art="5"></div><figcaption>Forever starts here</figcaption></figure>
       </div>
     </article>
-    <div class="story-end"></div>
+    <div class="finale" id="finale">
+      <p class="fin-line" id="finline">And so, under open skies, the next chapter begins.</p>
+      <div class="garden-wrap">
+        <svg class="garden" id="garden" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration of a garden wedding: the couple under a flower arch, guests celebrating, and petals in the air"></svg>
+        <div class="petals" id="petals" aria-hidden="true"></div>
+      </div>
+    </div>
   </section>
 
   <section class="band paper" id="destination">
@@ -615,14 +643,14 @@ const drawSky=t=>{if(!skyOn)return;const W=cv.clientWidth,H=cv.clientHeight,off=
   cx.globalAlpha=1;if(!reduce)requestAnimationFrame(drawSky)};
 new IntersectionObserver(es=>{const on=es[0].isIntersecting;if(on&&!skyOn){skyOn=true;sizeSky();requestAnimationFrame(drawSky)}skyOn=on}).observe(story);
 
-const trail=$('#trail'),line=$('#line'),ghost=$('#ghost'),comet=$('#comet');let y0=0,y1=0,markY=0;
+const trail=$('#trail'),line=$('#line'),ghost=$('#ghost'),comet=$('#comet'),litline=$('#litline');let y0=0,y1=0,markY=0;
 const arts=$$('.ms');let lut=[],len=0,nodesY=[];
 const layoutTrail=()=>{const W=story.clientWidth,H=story.scrollHeight,vh=innerHeight,top=story.offsetTop;
   trail.setAttribute('viewBox',`0 0 ${W} ${H}`);trail.style.height=H+'px';
   const X=W>=900?W/2-440:16;
   let my=0;arts.forEach(a=>{const t=a.querySelector('.ms-text'),yr=t.querySelector('.ms-yr');my=t.offsetTop+yr.offsetTop+yr.offsetHeight/2;const m=a.querySelector('.mk');m.style.setProperty('--mx',X+'px');m.style.setProperty('--my',my+'px')});
-  markY=my;comet.style.top=my+'px';
-  y0=$('.story-head').offsetHeight*.35;y1=H-vh*.08;comet.style.setProperty('--cx',X+'px');
+  markY=my;comet.style.top=my+'px';$('#litline').style.setProperty('--my',my+'px');
+  y0=$('.story-head').offsetHeight*.35;y1=fin.offsetTop+vh*.25;comet.style.setProperty('--cx',X+'px');
   const d=`M${X} ${y0}V${y1}`;
   line.setAttribute('d',d);ghost.setAttribute('d',d);len=line.getTotalLength();line.style.strokeDasharray=len;
   $('#nodes').innerHTML=nodesY.map(([x,y],i)=>`<circle class="node" data-i="${i}" cx="${x}" cy="${y}" r="${i===nodesY.length-1?8:5.5}"/>`).join('');
@@ -634,7 +662,8 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const seg=(p,a,b)=>clamp((p-a)/(b-a));
 const smooth=t=>t*t*(3-2*t);
 const tick=()=>{if(!len)return;const vh=innerHeight,sy=scrollY;
-  const yIn=sy+markY-story.offsetTop;line.style.strokeDashoffset=len-clamp(yIn-y0,0,len);
+  const yIn=sy+markY-story.offsetTop,st=story.getBoundingClientRect().top,lt=clamp(st+y0,0,markY),lb=clamp(st+y1,0,markY);
+  litline.style.clipPath=`inset(${lt.toFixed(1)}px 0 ${(markY-lb).toFixed(1)}px 0)`;
   let pinned=false;arts.forEach(a=>{const r=a.getBoundingClientRect();const lit=r.top<=1;a.querySelector('.mk').classList.toggle('lit',lit);if(lit&&r.bottom>vh)pinned=true});
   comet.classList.toggle('on',yIn>y0&&yIn<y1&&!pinned);
   arts.forEach(a=>{const r=a.getBoundingClientRect(),span=a.offsetHeight-vh,p=clamp(-r.top/span);
@@ -646,7 +675,57 @@ const tick=()=>{if(!len)return;const vh=innerHeight,sy=scrollY;
     const x=a._sx*(1-cover)+side*(1-pin)*90,rot=side*(7*(1-cover)-2*cover);
     ph.style.opacity=pin.toFixed(3);ph.style.transform=`translate(${x.toFixed(1)}px,${((1-cover)*26).toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;});
 };
-let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tick()})},{passive:true});
+
+/* ---------- garden finale ---------- */
+{
+const G=$('#garden');const fitG=()=>G.setAttribute('viewBox',innerWidth<600?'130 140 540 280':'0 0 800 420');fitG();addEventListener('resize',fitG);let gs=23;const gr=()=>(gs=gs*16807%2147483647)/2147483647;
+const skins=['#f1d3bd','#d9a882','#a8724f','#e8c1a0','#7d5038'];
+const hair=['#2b1b14','#4a2e1f','#1b1312','#6b4630','#3a2a20'];
+const outfit=['var(--merlot)','var(--olive)','var(--champ)','var(--ivory-2)','var(--olive-deep)','color-mix(in srgb,var(--merlot) 60%,var(--ivory))','var(--merlot-deep)'];
+const pick=a=>a[Math.floor(gr()*a.length)];
+const person=(x,y,sc,o={})=>{const sk=o.skin||pick(skins),h=o.hair||pick(hair),c=o.c||pick(outfit),dress=o.dress??gr()<.5,cheer=o.cheer??gr()<.3;
+  const dur=(2.2+gr()*1.6).toFixed(2),del=(-gr()*3).toFixed(2);
+  const body=dress?`<path d="M-9 0L-5.5-25Q0-28 5.5-25L9 0Z" fill="${c}"/>`:`<path d="M-6.5 0V-24Q0-28 6.5-24V0Z" fill="${c}"/><path d="M-6.5 0V-9M6.5 0V-9" stroke="var(--night)" stroke-width="0"/><path d="M0-24V-14" stroke="color-mix(in srgb,${c} 60%,black)" stroke-width="1.2"/>`;
+  const arms=cheer?`<path class="wave" style="--del:${del}s" d="M-5-23L-12-34" stroke="${sk}" stroke-width="2.6" stroke-linecap="round" fill="none"/><path class="wave" style="--del:${(+del-.35).toFixed(2)}s" d="M5-23L12-34" stroke="${sk}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`
+    :`<path d="M-5.5-23L-8-12M5.5-23L8-12" stroke="${sk}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+  const hairP=gr()<.5?`<path d="M-6.4-33a6.4 6.4 0 0 1 12.8 0q-6.4-4-12.8 0z" fill="${h}"/>`:`<path d="M-6.6-32a6.6 6.6 0 0 1 13.2 0v8q-1.5-6-1.6-8q-5-3.5-10 0q0 2-1.6 8z" fill="${h}"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${sc})"><g class="p" style="--dur:${dur}s;--del:${del}s">${o.extra||''}${body}${arms}<circle cy="-32" r="6" fill="${sk}"/>${hairP}</g></g>`};
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V-26" stroke="var(--merlot-deep)" stroke-width="3"/><circle cx="-9" cy="-30" r="12" fill="var(--olive-deep)"/><circle cx="9" cy="-32" r="13" fill="var(--olive)"/><circle cy="-44" r="11" fill="color-mix(in srgb,var(--olive) 70%,var(--ivory))"/></g>`;
+const bush=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="26" ry="14" fill="var(--olive-deep)"/>${[[-14,-6,'var(--merlot)'],[-2,-10,'var(--ivory)'],[10,-5,'color-mix(in srgb,var(--merlot) 55%,var(--ivory))'],[18,-9,'var(--ivory)'],[-20,-1,'var(--champ)'],[4,-2,'var(--merlot)']].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="4" fill="${c}"/>`).join('')}</g>`;
+let bulbs='';for(let i=0;i<=16;i++){const t=i/16,x=120+560*t,y=150+Math.sin(t*Math.PI)*46;bulbs+=`<circle class="bulb" style="--del:${(-gr()*2.4).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${(y+4).toFixed(1)}" r="3.2" fill="var(--lamp)"/>`}
+const flowers=Array.from({length:22},(_,i)=>{const a=Math.PI*(i/21),x=400-Math.cos(a)*46,y=318-Math.sin(a)*58;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4+gr()*2.5).toFixed(1)}" fill="${['var(--merlot)','var(--ivory)','color-mix(in srgb,var(--merlot) 50%,var(--ivory))','var(--champ)'][i%4]}"/><ellipse cx="${(x+(i%2?5:-5)).toFixed(1)}" cy="${(y+3).toFixed(1)}" rx="5" ry="2" fill="var(--olive)" transform="rotate(${i%2?30:-30} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}).join('');
+const back=[[150,352,.9],[190,356,.95],[230,350,.9],[268,357,.95],[310,352,.9],[490,352,.9],[530,357,.95],[572,350,.9],[612,356,.95],[650,352,.9]].map(([x,y,s])=>person(x,y,s)).join('');
+const front=[[175,412,1.55,{cheer:true}],[262,418,1.6],[540,418,1.6,{cheer:true}],[628,412,1.55]].map(([x,y,s,o])=>person(x,y,s,o||{})).join('');
+const bride=person(386,330,1.3,{skin:'#e8c1a0',hair:'#3a2a20',c:'var(--ivory)',dress:true,cheer:false,extra:'<path class="veil" d="M-4-36Q-14-20-12 0L-6 0Q-8-20-2-34Z" fill="var(--ivory)" opacity=".75"/>'});
+const groom=person(414,330,1.3,{skin:'#d9a882',hair:'#1b1312',c:'var(--night)',dress:false,cheer:false,extra:'<circle cx="3" cy="-21" r="1.8" fill="var(--merlot)"/>'});
+G.innerHTML=`
+<defs><radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--lamp)"/><stop offset=".55" stop-color="color-mix(in srgb,var(--champ) 50%,var(--lamp))" stop-opacity=".6"/><stop offset="1" stop-color="var(--champ)" stop-opacity="0"/></radialGradient></defs>
+<circle id="sunc" cx="540" cy="262" r="96" fill="url(#sun)"/>
+<path d="M0 262Q120 220 260 246T520 236 800 248V420H0z" fill="color-mix(in srgb,var(--olive) 38%,var(--ivory))"/>
+${tree(70,262,1.1)}${tree(118,256,.8)}${tree(700,252,1.05)}${tree(748,260,.85)}${tree(650,258,.7)}
+<path d="M0 300Q160 268 330 290T620 284 800 292V420H0z" fill="color-mix(in srgb,var(--olive) 70%,var(--ivory))"/>
+<path d="M120 150Q400 240 680 150" fill="none" stroke="color-mix(in srgb,var(--night) 50%,transparent)" stroke-width="1"/>
+<path d="M120 150V300M680 150V300" stroke="var(--merlot-deep)" stroke-width="3"/>
+${bulbs}
+<path d="M354 330V300A46 58 0 0 1 446 300V330" fill="none" stroke="var(--champ)" stroke-width="4"/>
+${flowers}
+<ellipse cx="400" cy="332" rx="70" ry="7" fill="color-mix(in srgb,var(--olive-deep) 60%,transparent)"/>
+${bride}${groom}
+<path d="M0 340Q200 318 400 334T800 330V420H0z" fill="var(--olive)"/>
+${back}
+<path d="M0 372Q200 352 420 368T800 362V420H0z" fill="var(--olive-deep)"/>
+${bush(40,388,1.3)}${bush(760,384,1.2)}${bush(330,404,.9)}${bush(470,406,.95)}
+${front}`;
+const sprite=c=>`<svg viewBox="0 0 20 20"><g fill="${c}">${[0,72,144,216,288].map(a=>`<ellipse cx="10" cy="5" rx="3.4" ry="5" transform="rotate(${a} 10 10)"/>`).join('')}</g><circle cx="10" cy="10" r="2.6" fill="var(--champ)"/></svg>`;
+const petal=c=>`<svg viewBox="0 0 20 20"><path d="M10 1C15 6 15 14 10 19C5 14 5 6 10 1Z" fill="${c}"/></svg>`;
+const cols=['var(--merlot)','var(--ivory)','color-mix(in srgb,var(--merlot) 45%,var(--ivory))','var(--champ-soft)'];
+$('#petals').innerHTML=Array.from({length:22},(_,i)=>{const side=i%2?'r':'l',t=(3.2+gr()*2).toFixed(2),del=(-gr()*5).toFixed(2),dx=((side==='l'?1:-1)*(35+gr()*40)).toFixed(0),up=(-(24+gr()*24)).toFixed(0),sz=(10+gr()*10).toFixed(0),rot=((gr()<.5?-1:1)*(360+gr()*540)).toFixed(0),c=cols[i%4];
+  return `<span class="${side}" style="--t:${t}s;--del:${del}s;--dx:${dx}vw;bottom:${(10+gr()*25).toFixed(0)}%"><i style="--t:${t}s;--del:${del}s;--up:${up}svh;--sz:${sz}px"><svg style="display:none"></svg>${(i%3===0?sprite:petal)(c).replace('<svg ',`<svg style="--t:${t}s;--del:${del}s;--rot:${rot}deg" `)}</i></span>`}).join('');
+}
+const dawn=$('#dawn'),fin=$('#finale'),finline=$('#finline');
+const dawnTick=()=>{const r=fin.getBoundingClientRect(),vh=innerHeight;const p=clamp((vh*.9-r.top)/(r.height*.55));
+  dawn.style.opacity=p.toFixed(3);cv.style.opacity=(1-p).toFixed(3);finline.style.opacity=clamp((p-.55)/.3).toFixed(3)};
+let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tick();dawnTick()})},{passive:true});
 const ro=new ResizeObserver(()=>{layoutTrail();if(skyOn)sizeSky()});ro.observe(story);
 
 /* ---------- flip-clock countdown ---------- */
