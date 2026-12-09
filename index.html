@@ -718,7 +718,8 @@ const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0
 const bush=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="26" ry="14" fill="var(--olive-deep)"/>${[[-14,-6,'var(--merlot)'],[-2,-10,'var(--ivory)'],[10,-5,'color-mix(in srgb,var(--merlot) 55%,var(--ivory))'],[18,-9,'var(--ivory)'],[-20,-1,'var(--champ)'],[4,-2,'var(--merlot)']].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="4" fill="${c}"/>`).join('')}</g>`;
 let bulbs='';for(let i=0;i<=16;i++){const t=i/16,x=120+560*t,y=150+Math.sin(t*Math.PI)*46;bulbs+=`<circle class="bulb" style="--del:${(-gr()*2.4).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${(y+4).toFixed(1)}" r="3.2" fill="var(--lamp)"/>`}
 const flowers=Array.from({length:22},(_,i)=>{const a=Math.PI*(i/21),x=400-Math.cos(a)*46,y=318-Math.sin(a)*58;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4+gr()*2.5).toFixed(1)}" fill="${['var(--merlot)','var(--ivory)','color-mix(in srgb,var(--merlot) 50%,var(--ivory))','var(--champ)'][i%4]}"/><ellipse cx="${(x+(i%2?5:-5)).toFixed(1)}" cy="${(y+3).toFixed(1)}" rx="5" ry="2" fill="var(--olive)" transform="rotate(${i%2?30:-30} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}).join('');
-const back=[[150,352,.9],[190,356,.95],[230,350,.9],[268,357,.95],[310,352,.9],[490,352,.9],[530,357,.95],[572,350,.9],[612,356,.95],[650,352,.9]].map(([x,y,s])=>person(x,y,s)).join('');
+const back=[[150,352,.9],[190,356,.95],[230,350,.9],[268,357,.95],[310,352,.9],[342,356,.92],[458,356,.92],[490,352,.9],[530,357,.95],[572,350,.9],[612,356,.95],[650,352,.9]].map(([x,y,s])=>person(x,y,s)).join('');
+const mid=[[296,390,1.3,{cheer:true}],[338,394,1.32],[372,388,1.25,{cheer:true}],[430,389,1.25],[464,394,1.32,{cheer:true}],[506,390,1.3]].map(([x,y,sc,o])=>person(x,y,sc,o||{})).join('');
 const front=[[175,412,1.55,{cheer:true}],[262,418,1.6],[540,418,1.6,{cheer:true}],[628,412,1.55]].map(([x,y,s,o])=>person(x,y,s,o||{})).join('');
 const bride=person(386,330,1.3,{skin:'#e8c1a0',hair:'#3a2a20',c:'var(--ivory)',dress:true,cheer:false,extra:'<path class="veil" d="M-4-36Q-14-20-12 0L-6 0Q-8-20-2-34Z" fill="var(--ivory)" opacity=".75"/>'});
 const groom=person(414,330,1.3,{skin:'#d9a882',hair:'#1b1312',c:'var(--night)',dress:false,cheer:false,extra:'<circle cx="3" cy="-21" r="1.8" fill="var(--merlot)"/>'});
@@ -726,7 +727,7 @@ G.innerHTML=`
 <defs><radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="var(--lamp)"/><stop offset=".55" stop-color="color-mix(in srgb,var(--champ) 50%,var(--lamp))" stop-opacity=".6"/><stop offset="1" stop-color="var(--champ)" stop-opacity="0"/></radialGradient></defs>
 <circle id="sunc" cx="540" cy="262" r="96" fill="url(#sun)"/>
 <path d="M-1600 250C-900 250 -120 304 0 262Q120 220 260 246T520 236 800 248C960 296 1700 252 2400 252V420H-1600z" fill="color-mix(in srgb,var(--olive) 38%,var(--ivory))"/>
-${tree(-260,286,1)}${tree(-150,292,.8)}${tree(-40,286,.95)}${tree(860,280,1)}${tree(950,288,.8)}${tree(1060,284,.95)}${tree(70,262,1.1)}${tree(118,256,.8)}${tree(700,252,1.05)}${tree(748,260,.85)}${tree(650,258,.7)}
+${tree(-260,286,1)}${tree(-150,292,.8)}${tree(-40,286,.95)}${tree(860,280,1)}${tree(950,288,.8)}${tree(1060,284,.95)}${tree(262,250,.62)}${tree(300,246,.5)}${tree(330,244,.42)}${tree(478,240,.45)}${tree(512,242,.55)}${tree(560,246,.62)}${tree(70,262,1.1)}${tree(118,256,.8)}${tree(700,252,1.05)}${tree(748,260,.85)}${tree(650,258,.7)}
 <path d="M-1600 296C-900 296 -160 332 0 300Q160 268 330 290T620 284 800 292C860 328 1700 298 2400 298V420H-1600z" fill="color-mix(in srgb,var(--olive) 70%,var(--ivory))"/>
 <path d="M120 150Q400 240 680 150" fill="none" stroke="color-mix(in srgb,var(--night) 50%,transparent)" stroke-width="1"/>
 <path d="M120 150V300M680 150V300" stroke="var(--merlot-deep)" stroke-width="3"/>
@@ -738,7 +739,7 @@ ${bride}${groom}
 <path d="M-1600 336C-900 336 -200 362 0 340Q200 318 400 334T800 330C1000 310 1700 338 2400 338V420H-1600z" fill="var(--olive)"/>
 ${back}
 <path d="M-1600 368C-900 368 -200 392 0 372Q200 352 420 368T800 362C960 340 1700 370 2400 370V420H-1600z" fill="var(--olive-deep)"/>
-${bush(-170,386,1.2)}${bush(-60,392,1)}${bush(860,390,1)}${bush(970,386,1.2)}${bush(40,388,1.3)}${bush(760,384,1.2)}${bush(330,404,.9)}${bush(470,406,.95)}
+${mid}${bush(-170,386,1.2)}${bush(-60,392,1)}${bush(860,390,1)}${bush(970,386,1.2)}${bush(40,388,1.3)}${bush(760,384,1.2)}${bush(330,404,.9)}${bush(470,406,.95)}
 ${front}`;
 const sprite=c=>`<svg viewBox="0 0 20 20"><g fill="${c}">${[0,72,144,216,288].map(a=>`<ellipse cx="10" cy="5" rx="3.4" ry="5" transform="rotate(${a} 10 10)"/>`).join('')}</g><circle cx="10" cy="10" r="2.6" fill="var(--champ)"/></svg>`;
 const petal=c=>`<svg viewBox="0 0 20 20"><path d="M10 1C15 6 15 14 10 19C5 14 5 6 10 1Z" fill="${c}"/></svg>`;
