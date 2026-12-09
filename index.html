@@ -296,7 +296,8 @@ html:not(.js) .ms-photo{margin-top:24px}
   grid-template-areas:"a a a b c c" "a a a d c c" "e e f d g g" "e e f h h h"}}
 dialog{padding:0;border:0;background:transparent;max-width:min(92vw,720px);width:100%}
 dialog::backdrop{background:color-mix(in srgb,var(--night) 88%,transparent)}
-dialog .ph{aspect-ratio:4/5;max-height:80svh;margin:0 auto;border:8px solid var(--ivory)}
+dialog{max-height:100svh;overflow:visible}
+dialog .ph{position:relative;aspect-ratio:4/5;height:min(calc(min(92vw,720px)*1.25),calc(100svh - 120px));width:auto;max-width:100%;margin:0 auto;border:8px solid var(--ivory)}
 dialog form{display:flex;justify-content:center;margin-top:14px}
 dialog .btn{color:var(--on-dark)}
 
@@ -627,6 +628,7 @@ gal.innerHTML=PHOTOS.gallery.map((_,i)=>`<button type="button" class="g${i+1}" a
 $$('#gal .ph').forEach((el,i)=>fill(el,PHOTOS.gallery[i],i+6,'Photo '+(i+1)));
 const lb=$('#lb');
 gal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...gal.children].indexOf(b);fill($('#lbph'),PHOTOS.gallery[i],i+6,'Photo '+(i+1));try{lb.showModal()}catch(_){}});
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 /* champagne double frame that follows each piece's notched corners */
