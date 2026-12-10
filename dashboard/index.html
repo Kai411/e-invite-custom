@@ -61,8 +61,11 @@ td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
 td.link{font:400 .875rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;min-width:16em;color:var(--merlot-deep)}
 td .mini{font:inherit;font-size:.875rem;padding:5px 10px}
 tr:last-child td{border-bottom:0}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stat small{display:block;font-size:.875rem;color:var(--ink-soft);margin-top:2px}
+.tally{margin:12px 0 0;color:var(--ink-soft);font-size:.9375rem;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:first-child{grid-column:span 2}}
 .stat{padding:12px 14px;border-radius:4px;background:var(--ivory);border:1px solid color-mix(in srgb,var(--champ) 50%,transparent)}
 .stat b{display:block;font:500 1.9rem/1.1 var(--text);color:var(--merlot);font-variant-numeric:tabular-nums}
 .stat span{font-size:.9375rem;color:var(--ink-soft)}
@@ -134,20 +137,22 @@ td.num,td.st{white-space:nowrap}
   <section class="card" id="list" aria-labelledby="list-h" hidden>
     <h2 id="list-h">Replies</h2>
     <div class="stats">
-      <div class="stat"><b id="s-inv">0</b><span>Invitations</span></div>
-      <div class="stat"><b id="s-guests">0</b><span>Guests attending</span></div>
-      <div class="stat"><b id="s-wait">0</b><span>No response</span></div>
-      <div class="stat"><b id="s-no">0</b><span>Not attending</span></div>
+      <div class="stat"><b id="s-pax">0</b><span>Pax invited</span><small id="s-inv"></small></div>
+      <div class="stat"><b id="s-att">0</b><span>Attending</span><small>pax</small></div>
+      <div class="stat"><b id="s-not">0</b><span>Not attending</span><small>pax, from accepted invitations</small></div>
+      <div class="stat"><b id="s-rej">0</b><span>Rejected</span><small id="s-rej-pax"></small></div>
+      <div class="stat"><b id="s-wait">0</b><span>No response</span><small id="s-wait-pax"></small></div>
     </div>
+    <p class="tally" id="tally"></p>
     <div class="tabs" role="tablist" id="filters">
       <button role="tab" type="button" data-f="" aria-selected="true">All</button>
       <button role="tab" type="button" data-f="No Response" aria-selected="false">No response</button>
       <button role="tab" type="button" data-f="Attending" aria-selected="false">Attending</button>
-      <button role="tab" type="button" data-f="Not Attending" aria-selected="false">Not attending</button>
+      <button role="tab" type="button" data-f="Not Attending" aria-selected="false">Rejected</button>
     </div>
     <div class="btns"><button class="btn" type="button" id="r-refresh">Refresh</button><button class="btn" type="button" id="r-csv">Download CSV</button></div>
     <p class="msg" id="r-msg" role="status"></p>
-    <div class="tablewrap"><table><thead><tr><th>Guest</th><th>Status</th><th class="num">Pax</th><th>Replied as</th><th>Email</th><th>Suggestion</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Guest</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Email</th><th>Suggestion</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
   </section>
 </main>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
@@ -218,9 +223,19 @@ $('#b-csv').addEventListener('click',()=>download('invitation-links.csv',[['Gues
 let rows=[],filter='';
 const when=v=>v?new Date(v).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
 const statusCls={'Attending':'yes','Not Attending':'no','No Response':'wait'};
-const draw=()=>{const att=rows.filter(r=>r.status==='Attending');
-  $('#s-inv').textContent=rows.length;$('#s-guests').textContent=att.reduce((t,r)=>t+(r.pax||0),0);
-  $('#s-wait').textContent=rows.filter(r=>r.status==='No Response').length;$('#s-no').textContent=rows.filter(r=>r.status==='Not Attending').length;
+/* Attending: seats the guest confirmed. Not attending: the rest of the seats on an accepted invitation.
+   Rejected: invitations declined outright. No response: invitations not answered yet. */
+const label=st=>({'Not Attending':'Rejected','No Response':'No response'})[st]||st;
+const split=r=>r.status==='Attending'?{att:r.pax||0,not:Math.max(0,r.max_pax-(r.pax||0))}:{att:null,not:null};
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
+  const acc=rows.filter(r=>r.status==='Attending'),rej=rows.filter(r=>r.status==='Not Attending'),wait=rows.filter(r=>r.status==='No Response');
+  const pax=sum(rows,r=>r.max_pax),att=sum(acc,r=>split(r).att),not=sum(acc,r=>split(r).not),rejPax=sum(rej,r=>r.max_pax),waitPax=sum(wait,r=>r.max_pax);
+  $('#s-pax').textContent=pax;$('#s-inv').textContent=plural(rows.length,'invitation');
+  $('#s-att').textContent=att;$('#s-not').textContent=not;
+  $('#s-rej').textContent=rej.length;$('#s-rej-pax').textContent=`invitations, ${plural(rejPax,'seat')}`;
+  $('#s-wait').textContent=wait.length;$('#s-wait-pax').textContent=`invitations, ${plural(waitPax,'seat')}`;
+  $('#tally').textContent=rows.length?`${pax} pax invited = ${att} attending + ${not} not attending + ${rejPax} on rejected invitations + ${waitPax} awaiting a reply.`:'';
   const shown=filter?rows.filter(r=>r.status===filter):rows;
   $('#r-rows').replaceChildren(...shown.map(r=>{
     const link=el('td',{className:'link'});
@@ -230,10 +245,12 @@ const draw=()=>{const att=rows.filter(r=>r.status==='Attending');
       del.disabled=true;try{await api('DELETE','/api/invites?id='+encodeURIComponent(r.id));rows=rows.filter(x=>x.id!==r.id);draw()}catch(err){flash($('#r-msg'),err.message,true);del.disabled=false}});
     return el('tr',{},
       el('td',{},el('span',{textContent:r.guest_name}),el('small',{textContent:`Invited ${when(r.created_at)}`})),
-      el('td',{className:'st '+(statusCls[r.status]||'')},el('span',{textContent:r.status}),el('small',{textContent:r.responded_at?when(r.responded_at):''})),
-      el('td',{className:'num',textContent:r.status==='Attending'?`${r.pax} of ${r.max_pax}`:r.status==='No Response'?`up to ${r.max_pax}`:`0 of ${r.max_pax}`}),
+      el('td',{className:'st '+(statusCls[r.status]||'')},el('span',{textContent:label(r.status)}),el('small',{textContent:r.responded_at?when(r.responded_at):''})),
+      el('td',{className:'num',textContent:r.max_pax}),
+      el('td',{className:'num',textContent:r.status==='Attending'?split(r).att:r.status==='Not Attending'?0:'–'}),
+      el('td',{className:'num',textContent:r.status==='Attending'?split(r).not:'–'}),
       el('td',{textContent:r.name||''}),el('td',{textContent:r.email||''}),el('td',{className:'note',textContent:r.suggestion||''}),link,el('td',{},del))}));
-  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:8,className:'empty',textContent:rows.length?'No guests with this status.':'No guests yet. Create a link above to start the list.'})))};
+  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:10,className:'empty',textContent:rows.length?'No guests with this status.':'No guests yet. Create a link above to start the list.'})))};
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
   try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
@@ -243,7 +260,7 @@ $('#login').addEventListener('submit',async e=>{e.preventDefault();const b=$('#l
     $('#gate').hidden=true;$('#gen').hidden=$('#list').hidden=false;rows=body.submissions||[];draw();flash($('#r-msg'),`Links point to ${body.base}.`)}
   catch(err){flash($('#gate-msg'),err.message,true)}finally{b.disabled=false}});
 $('#r-refresh').addEventListener('click',()=>load());
-$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Max pax','Status','Pax','Replied as','Email','Suggestion','Link','Invited','Replied'],...rows.map(r=>[r.guest_name,r.max_pax,r.status,r.status==='Attending'?r.pax:'',r.name,r.email,r.suggestion,r.url,r.created_at,r.responded_at])]));
+$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Invited pax','Status','Attending','Not attending','Replied as','Email','Suggestion','Link','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.max_pax,label(r.status),r.status==='Attending'?split(r).att:r.status==='Not Attending'?0:'',r.status==='Attending'?split(r).not:'',r.name,r.email,r.suggestion,r.url,r.created_at,r.responded_at])]));
 if(pw.value)$('#login').requestSubmit();
 }
 </script>
