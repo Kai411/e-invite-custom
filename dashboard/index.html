@@ -243,8 +243,8 @@ $('#b-csv').addEventListener('click',()=>download('invitation-links.csv',[['Gues
 let rows=[],filter='';
 const when=v=>v?new Date(v).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
 const statusCls={'Attending':'yes','Not Attending':'no','No Response':'wait'};
-/* The RSVP form only asks for a name and a contact number, so an attending reply starts with pax "to confirm".
-   After calling the guest, type the number in the Attending column and save it.
+/* An attending reply carries the number of guests from the form (capped at the invitation's max).
+   If it changes after you speak to the guest, edit it in the Attending column and save. Older replies without a number show "to confirm".
    Attending: seats confirmed. Not attending: the rest of the seats on an accepted invitation, once confirmed.
    Rejected: invitations declined outright. No response: invitations not answered yet. */
 const label=st=>({'Not Attending':'Rejected','No Response':'No response'})[st]||st;

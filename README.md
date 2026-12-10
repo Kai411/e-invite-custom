@@ -9,7 +9,7 @@ The page opens on a painted garden gate wrapped in flowering vines. After a mome
 3. Where the journey blooms: date, venue, reception, dress code and a live countdown
 4. The celebration: the programme
 5. The memories: asymmetric photo gallery
-6. Save your place along the path: the RSVP asks only for a name and contact number (the couple follow up on guest numbers and dietary needs), and leads to a guest page (`#guest`) with a painted map, Google Maps link, parking, contact, dress code and a "Save invitation" button that builds a PDF keepsake with the guest's reply
+6. Save your place along the path: the RSVP asks for a name, a contact number and how many are attending (up to the max on the personal link), and leads to a guest page (`#guest`) with a painted map, Google Maps link, parking, contact, dress code and a "Save invitation" button that builds a PDF keepsake with the guest's reply
 
 It is a single `index.html` with no build step.
 
@@ -21,13 +21,13 @@ Put image files in `photos/` and list them in the `PHOTOS` object near the top o
 
 Make each guest's link on the dashboard (`/dashboard/`, see below). A link carries three values:
 
-- `sta`: the most guests this invitation admits (1 to 20), written as a 4-digit hex code such as `5ecb` for 4 guests. The code includes a check, so an edited code falls back to 1 guest. The RSVP form no longer asks for numbers, so this is the seat count the dashboard uses for that invitation, and confirmed numbers can never go above it.
-- `stb`: the guest's name, with underscores for spaces. It is shown exactly as typed ("Kai and Family" stays "Kai and Family"), in the greeting ("Hi Kai and Family! We're inviting you…") and on the plaque across the gate. An all-lowercase name is capitalised.
+- `sta`: the most guests this invitation admits (1 to 20), written as a 4-digit hex code such as `5ecb` for 4 guests. The code includes a check, so an edited code falls back to 1 guest. The form offers 1 up to this number, and the server caps each reply at the number saved for that guest, so editing the link can never raise it.
+- `stb`: the guest's name, with underscores for spaces. It is shown exactly as typed ("Kai and Family" stays "Kai and Family"), on the loading screen ("Dear Kai and Family"), in the greeting ("Hi Kai and Family! We're inviting you…"), on the plaque across the gate and in the RSVP tag ("Reserved for Kai and Family, up to 4 seats"). An all-lowercase name is capitalised.
 - `stc`: the guest's record in the guest list (10 characters) plus a 4-character seal made from that record and the max guests. If `sta` and the seal disagree, or `sta` is removed, the invitation treats the link as edited: it shows 1 guest, then loads the saved number from the guest list. Older links without the seal still work.
 
 Example: `https://ryan-crystal-invitation.netlify.app/?sta=5ecb&stb=Kai_and_Family&stc=4frcqmwn4e0a82`
 
-The plain link with no values still works: the reply is added to the list as a new row with 5 seats.
+The plain link with no values still works: guests pick up to 5, and their reply is added to the list as a new row.
 
 ## Dashboard and guest list (Turso)
 
@@ -35,7 +35,7 @@ The plain link with no values still works: the reply is added to the list as a n
 
 - **Create guest**: type a guest name and max pax and press Create guest. The guest is saved to the list as **No response** with their personal link. "Create many guests" takes one guest per line (`Kai and Family, 4`) and creates them all at once, with Copy all and CSV.
 - **Invitation lock**: set the invitation password and lock or unlock the invitation at any time. It starts unlocked. When locked, guests opening their personal link go straight in (and their device is remembered); anyone using the plain link sees a password page. Saving a new password asks everyone to enter it again. Changes apply within 15 seconds. The password is stored hashed (PBKDF2), never as text.
-- **Replies**: totals (pax invited, attending, not attending, rejected, no response with seats allocated), filters, and each guest's status, pax, name, contact number and link, with a CSV download. An attending reply arrives with its pax "to confirm": after calling the guest, type the number in the Attending column and press Confirm. Attending and not-attending totals count confirmed replies only, and the line under the totals shows the seats still to confirm.
+- **Replies**: totals (pax invited, attending, not attending, rejected, no response with seats allocated), filters, and each guest's status, pax, name, contact number and link, with a CSV download. An attending reply arrives with the number of guests from the form; if it changes, edit it in the Attending column and press Save.
 
 Data lives in Turso: the `submissions` table and a small `settings` table for the lock (see `db/schema.sql`). The browser never talks to Turso: the dashboard calls `/api/invites` and `/api/settings` (password required), the RSVP form calls `/api/rsvp`, and the lock is enforced by the edge function in `netlify/edge-functions/gate.js`, which also guards the photos.
 

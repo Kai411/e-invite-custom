@@ -397,6 +397,11 @@ footer .btn{color:var(--ivory)}
 @keyframes nod{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
 .ms-kick{font-family:var(--display);font-size:1.15rem;color:var(--merlot);margin:2px 0 8px}
 .rsvp-note{font-size:.95rem;color:var(--ink-soft);margin:-2px 0 4px}
+.ld-hi{margin:0;font:400 clamp(1.7rem,7vw,2.3rem)/1.15 var(--display);color:var(--merlot);text-align:center;max-width:16em;padding:0 20px;text-wrap:balance;overflow-wrap:break-word;animation:ldhi 1.1s cubic-bezier(.2,.8,.2,1) .15s both}
+.ld-hi:not([hidden])+.ld-name{font-size:1.1rem;color:var(--olive-deep);font-style:italic;font-family:var(--text)}
+@keyframes ldhi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rsvp-for{display:inline-block;margin:14px 0 2px;padding:8px 16px 9px;border-radius:999px;background:var(--ivory);color:var(--merlot);font:400 1.05rem/1.3 var(--display);box-shadow:0 0 0 2px var(--ivory),0 0 0 3px color-mix(in srgb,var(--ink) 35%,transparent);outline:1.2px dashed color-mix(in srgb,var(--champ) 90%,transparent);outline-offset:-5px}
+.rsvp-for[hidden]{display:none}
 /* daylight countdown: ivory flip cards in a sage frame */
 :root{--card-a:#fbf7ee;--card-b:#f1e9da;--card-c:#ece3d2;--card-d:#f5eee2;--card-e:#fffaf0;--card-gap:color-mix(in srgb,var(--olive) 35%,var(--ivory));--card-hinge:color-mix(in srgb,var(--champ) 70%,var(--ivory))}
 .clock{background:linear-gradient(160deg,var(--ivory),color-mix(in srgb,var(--champ) 35%,var(--ivory)));box-shadow:0 18px 36px color-mix(in srgb,var(--olive) 22%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--champ) 70%,transparent)}
@@ -433,9 +438,10 @@ footer .btn{color:var(--ivory)}
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
   <svg class="ld-star" viewBox="0 0 40 40" aria-hidden="true"><use href="#df-daisy" width="40" height="40" style="--pc:var(--blush)"/></svg>
+  <p class="ld-hi" id="ldhi" hidden></p>
   <p class="ld-name">A Journey in Bloom</p>
   <div class="ld-bar" aria-hidden="true"><i id="ldbar"></i></div>
-  <p class="ld-note">Preparing your invitation</p>
+  <p class="ld-note" id="ldnote">Preparing your invitation</p>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="branch" viewBox="0 0 44 96"><path d="M30 94C22 70 18 44 24 4" fill="none" stroke="var(--olive)" stroke-width="1.3"/><g fill="var(--olive)"><ellipse cx="17" cy="78" rx="9" ry="3" transform="rotate(-30 17 78)"/><ellipse cx="31" cy="66" rx="9" ry="3" transform="rotate(35 31 66)"/><ellipse cx="14" cy="52" rx="9" ry="3" transform="rotate(-38 14 52)"/><ellipse cx="29" cy="40" rx="8.5" ry="2.8" transform="rotate(32 29 40)"/><ellipse cx="15" cy="28" rx="8" ry="2.7" transform="rotate(-42 15 28)"/><ellipse cx="28" cy="15" rx="7" ry="2.5" transform="rotate(28 28 15)"/></g><circle cx="22" cy="60" r="2.6" fill="var(--merlot)"/><circle cx="21" cy="34" r="2.2" fill="var(--merlot)"/></symbol>
@@ -582,6 +588,7 @@ footer .btn{color:var(--ivory)}
     <div class="rays" aria-hidden="true"><i></i><i></i></div>
     <div class="wrap">
       <h2>Save your place along the path</h2>
+      <p class="rsvp-for" id="rsvpfor" hidden></p>
       <p class="lede">Your presence would mean so much to us. Kindly let us know if you’ll be joining our celebration.</p>
       <form id="f" novalidate>
         <p class="hp" aria-hidden="true"><label>Leave this empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -591,7 +598,8 @@ footer .btn{color:var(--ivory)}
         </fieldset>
         <label for="nm">Your name<input id="nm" name="nm" autocomplete="name" required placeholder="Full name"></label>
         <label for="ph" id="phwrap">Contact number<input id="ph" name="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="+60 12-345 6789" maxlength="24" required></label>
-        <p class="rsvp-note" id="rsvpnote">We’ll reach out to you personally to confirm the number of guests and any dietary needs.</p>
+        <label for="gs" id="gswrap"><span id="gslbl">Guests attending, including you</span><select id="gs" name="gs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <p class="rsvp-note" id="rsvpnote">We’ll reach out to you personally about any dietary needs.</p>
         <p class="err" id="err" role="alert"></p>
         <button class="btn solid" type="submit">Send my reply</button>
       </form>
@@ -718,8 +726,12 @@ const INVITE=(()=>{const q=new URLSearchParams(location.search);
   const small=new Set(['and','of','the','&','n']);
   const guest=raw&&raw===raw.toLocaleLowerCase()?raw.split(' ').map((w,i)=>i&&small.has(w)?w:w.replace(/(^|[-'’])(\p{L})/gu,(m,x,y)=>x+y.toLocaleUpperCase())).join(' '):raw;
   /* the RSVP no longer asks for numbers (the couple confirm them personally); max is kept for the guest list */
-  const setMax=n=>{if(n)max=n};
-  const setGuest=g=>{if(!g)return;$('#invbody').textContent=`Hi ${g}! We’re inviting you to celebrate the beginning of our forever.`;$('#plaque').textContent=g};
+  const setMax=n=>{if(!n)return;max=n;$('#gs').replaceChildren(...Array.from({length:n},(_,i)=>{const o=document.createElement('option');o.textContent=i+1;return o}));
+    $('#gslbl').textContent=n>1?`Guests attending, including you (up to ${n})`:'Guests attending';tag()};
+  /* "Reserved for Kai and Family, up to 4 seats" above the RSVP form */
+  let who='';const tag=()=>{const t=$('#rsvpfor');if(!who){t.hidden=true;return}t.hidden=false;t.textContent=`Reserved for ${who}`+(max?`, up to ${max} ${max>1?'seats':'seat'}`:'')};
+  const setGuest=g=>{if(!g)return;who=g;$('#invbody').textContent=`Hi ${g}! We’re inviting you to celebrate the beginning of our forever.`;$('#plaque').textContent=g;
+    const hi=$('#ldhi');if(hi){hi.textContent=`Dear ${g}`;hi.hidden=false;$('#ldnote').textContent='Your invitation is opening'}tag()};
   setMax(max);setGuest(guest);
   const inv={get max(){return max},guest,id,ok};
   if(id&&!ok)fetch('/api/rsvp?stc='+encodeURIComponent(id),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.max_pax){setMax(d.max_pax);if(d.guest_name&&d.guest_name!==guest){inv.guest=d.guest_name;setGuest(d.guest_name)}}}).catch(()=>{});
@@ -989,17 +1001,17 @@ count();setInterval(count,1000);
 const f=$('#f');
 const KEY='atlas-of-us-rsvp';let rsvp=null;
 try{rsvp=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-$$('input[name=att]').forEach(r=>r.addEventListener('change',()=>{const no=f.att.value==='no';$('#rsvpnote').textContent=no?'Thank you for letting us know. A number is optional if you’re not able to join us.':'We’ll reach out to you personally to confirm the number of guests and any dietary needs.'}));
+$$('input[name=att]').forEach(r=>r.addEventListener('change',()=>{const no=f.att.value==='no';$('#gswrap').hidden=no;$('#rsvpnote').textContent=no?'Thank you for letting us know. A number is optional if you’re not able to join us.':'We’ll reach out to you personally about any dietary needs.'}));
 /* a contact number: digits with optional +, spaces, dashes or brackets */
 const phoneOk=v=>/^\+?[\d\s()\-]{7,24}$/.test(v)&&(v.match(/\d/g)||[]).length>=7;
 f.addEventListener('submit',e=>{e.preventDefault();const nm=$('#nm'),ph=$('#ph'),yes=f.att.value==='yes',phone=ph.value.trim();
   if(!nm.value.trim()){$('#err').textContent='Please add your name.';nm.focus();return}
   if((yes||phone)&&!phoneOk(phone)){$('#err').textContent='Please add a contact number we can reach you on.';ph.focus();return}
   $('#err').textContent='';
-  rsvp={name:nm.value.trim(),phone,attending:yes,at:new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
+  rsvp={name:nm.value.trim(),phone,attending:yes,pax:yes?Math.min(+$('#gs').value||1,INVITE.max||5):0,at:new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
   const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
   sendRsvp().finally(()=>{btn.disabled=false;btn.textContent='Send my reply';location.hash='guest'})});
-const sendRsvp=()=>{const body={id:INVITE.id,att:rsvp.attending?'yes':'no',nm:rsvp.name,ph:rsvp.phone||'',guest:INVITE.guest||'',max:INVITE.max||'',hp:f['bot-field'].value};
+const sendRsvp=()=>{const body={id:INVITE.id,att:rsvp.attending?'yes':'no',nm:rsvp.name,ph:rsvp.phone||'',gs:rsvp.attending?(rsvp.pax||1):0,guest:INVITE.guest||'',max:INVITE.max||'',hp:f['bot-field'].value};
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
   return fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal})
     .then(r=>{rsvp.sent=r.ok}).catch(()=>{rsvp.sent=false}).finally(()=>{clearTimeout(t);try{localStorage.setItem(KEY,JSON.stringify(rsvp))}catch(e){}const u=$('#g-unsent');if(u)u.hidden=rsvp.sent!==false})};
@@ -1007,8 +1019,8 @@ $('#resend').addEventListener('click',e=>{const b=e.currentTarget;b.disabled=tru
 const showGuest=()=>{
   const first=rsvp.name.split(/\s+/)[0];
   $('#g-title').textContent=rsvp.attending?`See you there, ${first}`:`We’ll miss you, ${first}`;
-  $('#g-sub').textContent=rsvp.attending?'Your place is saved. We’ll be in touch about numbers and dietary needs, and everything you need for the day is below.':'Thank you for letting us know. You’ll be with us in spirit, and the details are here if plans change.';
-  const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],['Name',rsvp.name],...(rsvp.phone?[['Contact number',rsvp.phone]]:[])];
+  $('#g-sub').textContent=rsvp.attending?`Your place is saved${rsvp.pax>1?` for ${rsvp.pax}`:''}. We’ll be in touch about any dietary needs, and everything you need for the day is below.`:'Thank you for letting us know. You’ll be with us in spirit, and the details are here if plans change.';
+  const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],['Name',rsvp.name],...(rsvp.attending&&rsvp.pax?[['Guests',`${rsvp.pax} attending`]]:[]),...(rsvp.phone?[['Contact number',rsvp.phone]]:[])];
   $('#g-unsent').hidden=rsvp.sent!==false;
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 };
@@ -1018,7 +1030,7 @@ const loaded=(()=>{const list=[PHOTOS.hero,PHOTOS.story0,PHOTOS.story1,PHOTOS.st
   if(document.fonts&&document.fonts.ready)jobs.push(document.fonts.ready.catch(()=>{}));
   let n=0;const bar=$('#ldbar'),tot=jobs.length||1;jobs.forEach(j=>j.then(()=>{n++;bar&&bar.style.setProperty('--p',(n/tot).toFixed(3))}));
   const t0=performance.now();
-  return Promise.race([Promise.all(jobs),new Promise(ok=>setTimeout(ok,12000))]).then(()=>new Promise(ok=>setTimeout(ok,Math.max(0,700-(performance.now()-t0))))).then(()=>{bar&&bar.style.setProperty('--p',1);const L=$('#loader');if(L){setTimeout(()=>L.classList.add('done'),250)}});
+  return Promise.race([Promise.all(jobs),new Promise(ok=>setTimeout(ok,12000))]).then(()=>new Promise(ok=>setTimeout(ok,Math.max(0,(INVITE.guest?2600:1200)-(performance.now()-t0))))).then(()=>{bar&&bar.style.setProperty('--p',1);const L=$('#loader');if(L){setTimeout(()=>L.classList.add('done'),250)}});
 })();
 const route=first=>{const g=location.hash==='#guest'&&rsvp;
   if(g){timers.forEach(clearTimeout);root.classList.remove('locked');document.body.classList.add('on-guest');showGuest();scrollTo(0,0);return}
@@ -1088,7 +1100,7 @@ const buildPdf=JsPDF=>{
   doc.text(rsvp.attending?'ATTENDING':'WITH LOVE',sx,stubY+15);doc.setCharSpace(0);
   doc.setTextColor(...K);doc.setFontSize(11);doc.text(`Reserved for ${rsvp.name}`,sx,stubY+22,{maxWidth:w-56});
   doc.setTextColor(...KS);doc.setFontSize(9.5);
-  const lines=[rsvp.attending?'Joyfully accepts':'Regretfully declines',...(rsvp.phone?[rsvp.phone]:[]),`Replied ${rsvp.at}`];
+  const lines=[rsvp.attending?`Joyfully accepts${rsvp.pax?`, ${rsvp.pax} attending`:''}`:'Regretfully declines',...(rsvp.phone?[rsvp.phone]:[]),`Replied ${rsvp.at}`];
   doc.text(lines,sx,stubY+28,{maxWidth:w-56,lineHeightFactor:1.35});
   doc.setTextColor(...C);doc.setFont('times','italic');doc.setFontSize(10);doc.text('Dress code: garden formal in merlot, olive, champagne or ivory.',cxm,H-8,{align:'center'});
   return doc;

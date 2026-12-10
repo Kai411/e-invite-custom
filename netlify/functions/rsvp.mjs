@@ -1,7 +1,7 @@
 // Public: the invitation's RSVP form posts here.
 // With a known ?stc= code it updates that guest's record; without one (the plain link) it adds a new row.
-// The form only asks for a name and a contact number: the couple confirm the number of guests and dietary needs
-// personally, so an attending reply saves pax as NULL ("to confirm") and the dashboard fills it in later.
+// The form asks for a name, a contact number and, when attending, how many are coming (up to the max on the link).
+// The number is capped at the max saved for that guest, so editing the link can't raise it.
 import { json, configured, db, cleanName, paxOf, newId, parseStc, seal } from '../lib/db.mjs';
 
 const text = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
@@ -46,7 +46,7 @@ export default async (req) => {
       if (rows.length) {
         // the saved max always wins; a seal that doesn't match the saved max means the link was edited
         if (ref.seal && ref.seal !== seal(id, rows[0].max_pax)) console.warn('rsvp: edited link for', id);
-        const pax = attending ? (paxOf(b.gs) ? Math.min(paxOf(b.gs), rows[0].max_pax) : null) : 0;
+        const pax = attending ? Math.min(paxOf(b.gs) || 1, rows[0].max_pax) : 0;
         await db([
           'UPDATE submissions SET status = ?, pax = ?, name = ?, email = ?, phone = ?, suggestion = ?, responded_at = ? WHERE id = ?',
           [status, pax, name, email, phone, suggestion, now, id],
@@ -56,7 +56,7 @@ export default async (req) => {
     }
     // plain link, or a code that isn't in the list: keep the reply as a new row
     const max = paxOf(b.max) || 5;
-    const pax = attending ? (paxOf(b.gs) ? Math.min(paxOf(b.gs), max) : null) : 0;
+    const pax = attending ? Math.min(paxOf(b.gs) || 1, max) : 0;
     await db([
       'INSERT INTO submissions (id, guest_name, max_pax, url, status, pax, name, email, phone, suggestion, responded_at) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)',
       [newId(), cleanName(b.guest) || cleanName(name) || 'Guest', max, status, pax, name, email, phone, suggestion, now],
