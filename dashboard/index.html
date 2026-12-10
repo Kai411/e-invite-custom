@@ -64,6 +64,8 @@ tr:last-child td{border-bottom:0}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
 @media (max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .stat small{display:block;font-size:.875rem;color:var(--ink-soft);margin-top:2px}
+.stat .seats{display:block;font-style:normal;margin-top:8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--champ) 45%,transparent);font-size:.9375rem;color:var(--ink)}
+.stat .seats b{display:inline;font:500 1.15rem/1 var(--text);color:var(--merlot)}
 .tally{margin:12px 0 0;color:var(--ink-soft);font-size:.9375rem;font-variant-numeric:tabular-nums}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:first-child{grid-column:span 2}}
 .stat{padding:12px 14px;border-radius:4px;background:var(--ivory);border:1px solid color-mix(in srgb,var(--champ) 50%,transparent)}
@@ -142,7 +144,7 @@ td.num,td.st{white-space:nowrap}
       <div class="stat"><b id="s-att">0</b><span>Attending</span><small>pax</small></div>
       <div class="stat"><b id="s-not">0</b><span>Not attending</span><small>pax, from accepted invitations</small></div>
       <div class="stat"><b id="s-rej">0</b><span>Rejected</span><small id="s-rej-pax"></small></div>
-      <div class="stat"><b id="s-wait">0</b><span>No response</span><small id="s-wait-pax"></small></div>
+      <div class="stat"><b id="s-wait">0</b><span>No response</span><small id="s-wait-inv"></small><em class="seats"><b id="s-wait-pax">0</b> seats allocated</em></div>
     </div>
     <p class="tally" id="tally"></p>
     <div class="tabs" role="tablist" id="filters">
@@ -235,7 +237,7 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
   $('#s-pax').textContent=pax;$('#s-inv').textContent=plural(rows.length,'invitation');
   $('#s-att').textContent=att;$('#s-not').textContent=not;
   $('#s-rej').textContent=rej.length;$('#s-rej-pax').textContent=`invitations, ${plural(rejPax,'seat')}`;
-  $('#s-wait').textContent=wait.length;$('#s-wait-pax').textContent=`invitations, ${plural(waitPax,'seat')}`;
+  $('#s-wait').textContent=wait.length;$('#s-wait-inv').textContent=wait.length===1?'invitation':'invitations';$('#s-wait-pax').textContent=waitPax;$('#s-wait-pax').parentNode.lastChild.textContent=waitPax===1?' seat allocated':' seats allocated';
   $('#tally').textContent=rows.length?`${pax} pax invited = ${att} attending + ${not} not attending + ${rejPax} on rejected invitations + ${waitPax} awaiting a reply.`:'';
   const shown=filter?rows.filter(r=>r.status===filter):rows;
   $('#r-rows').replaceChildren(...shown.map(r=>{
