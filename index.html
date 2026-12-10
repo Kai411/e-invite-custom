@@ -100,10 +100,13 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 /* tear */
 .stub{transform-origin:12% 0}
 .tug .stub{animation:tug .45s ease-in-out}
-.torn .stub{animation:fall 1.25s cubic-bezier(.55,.05,.75,.3) forwards}
+.stub{--land:translate(10px,20px) rotate(-5deg)}
+.torn .stub{transform-origin:50% 0}
+.torn .stub{transform:var(--land);animation:land 1.15s linear}
 .torn .main{animation:recoil .6s ease-out}
 @keyframes tug{25%{transform:translateY(3px) rotate(.8deg)}55%{transform:translateY(-1px) rotate(-.6deg)}80%{transform:translateY(2px) rotate(.4deg)}}
-@keyframes fall{0%{transform:none}18%{transform:translate(4px,8px) rotate(4deg)}100%{transform:translate(70px,110vh) rotate(28deg);opacity:.9}}
+/* the stub tears, drops onto the table beside the ticket, gives one small bounce and stays there */
+@keyframes land{0%{transform:none;animation-timing-function:cubic-bezier(.3,0,.6,1)}16%{transform:translate(3px,6px) rotate(2.5deg);animation-timing-function:cubic-bezier(.5,0,.9,.5)}62%{transform:var(--land) translateY(6px) rotate(1deg);animation-timing-function:cubic-bezier(.2,.6,.4,1)}78%{transform:var(--land) translateY(-3px) rotate(-.4deg);animation-timing-function:cubic-bezier(.5,0,.5,1)}100%{transform:var(--land)}}
 @keyframes recoil{30%{transform:translateY(-7px)}100%{transform:none}}
 .cue{z-index:3;position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:var(--on-dark-soft);font-size:1rem;opacity:0;transition:opacity .6s}
 .gone .cue{opacity:1}
@@ -112,12 +115,10 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
   .stub::after{background:radial-gradient(ellipse 120% 90% at 0% 50%,color-mix(in srgb,var(--lamp) 25%,transparent),transparent 70%),linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--merlot-deep) 14%,transparent))}
   .ticket{grid-template-rows:none;grid-template-columns:minmax(0,1fr) 210px;width:min(80vw,780px)}
   .main{--tl:24px;--bl:24px;--tr:12px;--br:12px;padding:36px 40px 30px}
-  .stub{--tl:12px;--bl:12px;--tr:24px;--br:24px;grid-template-columns:none;justify-items:center;text-align:center;align-content:center;padding:28px 22px;transform-origin:0 12%}
+  .stub{--tl:12px;--bl:12px;--tr:24px;--br:24px;grid-template-columns:none;justify-items:center;text-align:center;align-content:center;padding:28px 22px;transform-origin:0 12%!important;--land:translate(min(6vw,64px),36px) rotate(9deg)}
   .main .perf{inset:14px -3px 14px auto;width:6px;height:auto;background-size:6px 10px;background-repeat:repeat-y}
   .stub .perf{inset:14px auto 14px -3px;width:6px;height:auto;background-size:6px 10px;background-repeat:repeat-y}
-  .torn .stub{animation-name:fallside}
 }
-@keyframes fallside{0%{transform:none}18%{transform:translate(10px,4px) rotate(3deg)}100%{transform:translate(120px,110vh) rotate(24deg);opacity:.9}}
 
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font:500 1.05rem var(--text);text-decoration:none;border:1px solid var(--champ);color:inherit;background:transparent;cursor:pointer;transition:background-color .2s,color .2s}
@@ -636,20 +637,29 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const INVITE=(()=>{const q=new URLSearchParams(location.search);
   const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
   /* sta is a 4-digit hex code, not the plain number: max guests in the high byte, a check byte in the low byte, then masked.
-     An edited or garbled code fails the check and the form falls back to 1 guest. Keep in step with encodeMax in dashboard/index.html. */
+     An edited or garbled code fails the check and the form falls back to 1 guest. Keep in step with netlify/lib/db.mjs. */
   const decodeMax=v=>{if(!/^[0-9a-f]{4}$/i.test(v||''))return null;const x=parseInt(v,16)^0x5A3C,n=x>>8;return n>=1&&n<=20&&(x&255)===((n*167+91)&255)?n:null};
-  const max=q.has('sta')?decodeMax(q.get('sta'))||1:null;
-  /* stc is the guest's record in the guest list, so their reply updates the right row */
-  const id=/^[a-z0-9]{6,24}$/i.test(q.get('stc')||'')?q.get('stc'):'';
+  /* stc = the guest's record id (10 characters) + a 4-hex seal made from that id and the max guests.
+     If sta and the seal disagree, someone edited the link: start at 1 guest and ask the guest list for the saved number. */
+  const seal=(id,n)=>{let h=0x811c9dc5;for(const c of id+':'+n){h^=c.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return (h&0xffff).toString(16).padStart(4,'0')};
+  const stc=q.get('stc')||'';const id=/^[a-z0-9]{6,24}$/i.test(stc)?stc:'';
+  const sealed=/^[a-z0-9]{10}[0-9a-f]{4}$/i.test(id);
+  const urlMax=q.has('sta')?decodeMax(q.get('sta')):null;
+  const ok=q.has('sta')?Boolean(urlMax&&(!sealed||seal(id.slice(0,10),urlMax)===id.slice(10).toLowerCase())):!id;
+  let max=q.has('sta')||id?(ok?urlMax:1):null;
   const raw=(q.get('stb')||'').replace(/_/g,' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,48);
   const small=new Set(['and','of','the','&','n']);
   const guest=raw&&raw===raw.toLocaleLowerCase()?raw.split(' ').map((w,i)=>i&&small.has(w)?w:w.replace(/(^|[-'’])(\p{L})/gu,(m,x,y)=>x+y.toLocaleUpperCase())).join(' '):raw;
-  if(max){const sel=$('#gs');sel.replaceChildren(...Array.from({length:max},(_,i)=>{const o=document.createElement('option');o.textContent=i+1;return o}));
-    $('#gslbl').textContent=max>1?`How many attending, including you (up to ${max})`:'Attending';
-    $('#admit').textContent='Admit '+(words[max]||max);
-    const t=$('#ticket');t.setAttribute('aria-label',t.getAttribute('aria-label').replace(/Admit two\./,`Admit ${words[max]||max}.`))}
-  if(guest){$('#invbody').textContent=`Hi ${guest}! We’re inviting you to celebrate the beginning of our forever.`;$('#seat').textContent='Reserved for '+guest}
-  return {max,guest,id}})();
+  const t=$('#ticket'),label=t.getAttribute('aria-label');
+  const setMax=n=>{if(!n)return;max=n;const sel=$('#gs');sel.replaceChildren(...Array.from({length:n},(_,i)=>{const o=document.createElement('option');o.textContent=i+1;return o}));
+    $('#gslbl').textContent=n>1?`How many attending, including you (up to ${n})`:'Attending';
+    $('#admit').textContent='Admit '+(words[n]||n);
+    t.setAttribute('aria-label',label.replace(/Admit two\./,`Admit ${words[n]||n}.`))};
+  const setGuest=g=>{if(!g)return;$('#invbody').textContent=`Hi ${g}! We’re inviting you to celebrate the beginning of our forever.`;$('#seat').textContent='Reserved for '+g};
+  setMax(max);setGuest(guest);
+  const inv={get max(){return max},guest,id,ok};
+  if(id&&!ok)fetch('/api/rsvp?stc='+encodeURIComponent(id),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.max_pax){setMax(d.max_pax);if(d.guest_name&&d.guest_name!==guest){inv.guest=d.guest_name;setGuest(d.guest_name)}}}).catch(()=>{});
+  return inv})();
 
 /* placeholder art, seeded per slot */
 const art=(n,tag='Photo placeholder')=>{let s=n*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
@@ -712,7 +722,7 @@ const run=()=>{
   const at=(ms,fn)=>timers.push(setTimeout(fn,reduce?Math.min(ms,600):ms));
   at(1600,()=>ticket.classList.add('tug'));
   at(2150,()=>{ticket.classList.remove('tug');ticket.classList.add('torn');try{navigator.vibrate&&navigator.vibrate([12,30,18])}catch(e){}});
-  at(3300,()=>{cover.classList.add('gone');root.classList.remove('locked');const y=$('#invite').getBoundingClientRect().top+scrollY;reduce?scrollTo(0,y):glide(y,1300)});
+  at(3650,()=>{cover.classList.add('gone');root.classList.remove('locked');const y=$('#invite').getBoundingClientRect().top+scrollY;reduce?scrollTo(0,y):glide(y,1300)});
 };
 $('#replay').addEventListener('click',()=>{root.classList.remove('locked');reduce?scrollTo(0,0):glide(0,900);setTimeout(run,reduce?0:950)});
 

@@ -1,13 +1,26 @@
 // Public: the invitation's RSVP form posts here.
 // With a known ?stc= code it updates that guest's record; without one (the plain link) it adds a new row.
 // The number of guests is capped at the max stored for that guest, so editing the link can't raise it.
-import { json, configured, db, cleanName, paxOf, newId } from '../lib/db.mjs';
+import { json, configured, db, cleanName, paxOf, newId, parseStc, seal } from '../lib/db.mjs';
 
 const text = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 
 export default async (req) => {
-  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!configured()) return json({ error: 'not_configured' }, 500);
+
+  // GET ?stc=...: the saved max guests and name, used when the invitation spots an edited link
+  if (req.method === 'GET') {
+    const ref = parseStc(new URL(req.url).searchParams.get('stc'));
+    if (!ref) return json({ error: 'bad_request' }, 400);
+    try {
+      const [{ rows }] = await db(['SELECT guest_name, max_pax FROM submissions WHERE id = ?', [ref.id]]);
+      return rows.length ? json(rows[0]) : json({ error: 'not_found' }, 404);
+    } catch (e) {
+      console.error(e);
+      return json({ error: 'database' }, 502);
+    }
+  }
+  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   const b = await req.json().catch(() => null);
   if (!b) return json({ error: 'bad_request' }, 400);
   if (b.hp) return json({ ok: true }); // honeypot filled: quietly ignore bots
@@ -21,10 +34,13 @@ export default async (req) => {
   const now = new Date().toISOString();
 
   try {
-    const id = /^[a-z0-9]{6,24}$/i.test(b.id || '') ? b.id : '';
+    const ref = parseStc(b.id);
+    const id = ref?.id || '';
     if (id) {
       const [{ rows }] = await db(['SELECT max_pax FROM submissions WHERE id = ?', [id]]);
       if (rows.length) {
+        // the saved max always wins; a seal that doesn't match the saved max means the link was edited
+        if (ref.seal && ref.seal !== seal(id, rows[0].max_pax)) console.warn('rsvp: edited link for', id);
         const pax = attending ? Math.min(Math.max(paxOf(b.gs) || 1, 1), rows[0].max_pax) : 0;
         await db([
           'UPDATE submissions SET status = ?, pax = ?, name = ?, email = ?, suggestion = ?, responded_at = ? WHERE id = ?',

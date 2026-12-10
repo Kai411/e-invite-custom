@@ -84,7 +84,22 @@ export const baseUrl = (req) => {
   try { return new URL(env || new URL(req.url).origin).origin; } catch { return new URL(req.url).origin; }
 };
 
+// stc = record id + a 4-hex seal of (id, max guests). The invitation checks the seal against sta,
+// so an edited sta is spotted before the guest replies. Keep in step with seal() in index.html.
+export const seal = (id, n) => {
+  let h = 0x811c9dc5;
+  for (const c of `${id}:${n}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return (h & 0xffff).toString(16).padStart(4, '0');
+};
+
+// Accepts a sealed stc (14 characters) or an older unsealed one (the bare id).
+export const parseStc = (v) => {
+  const s = String(v || '');
+  if (!/^[a-z0-9]{6,24}$/i.test(s)) return null;
+  return /^[a-z0-9]{10}[0-9a-f]{4}$/i.test(s) ? { id: s.slice(0, 10), seal: s.slice(10).toLowerCase() } : { id: s, seal: null };
+};
+
 export const inviteUrl = (base, id, name, pax) => {
-  const q = new URLSearchParams({ sta: encodeMax(pax), stb: name.replace(/ /g, '_'), stc: id });
+  const q = new URLSearchParams({ sta: encodeMax(pax), stb: name.replace(/ /g, '_'), stc: id + seal(id, pax) });
   return `${base}/?${q}`;
 };
