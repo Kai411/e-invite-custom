@@ -21,6 +21,7 @@
 
 [functions]
   directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 # The dashboard is for the couple only: keep it out of search engines and caches.
 [[headers]]
