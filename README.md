@@ -1,6 +1,6 @@
 # The Atlas of Us
 
-Mobile-first wedding e-invitation for Crystal & Ryan (17 July 2027, K'Seena House), in a Merlot, Olive, Ivory and Champagne palette.
+Mobile-first wedding e-invitation for Ryan & Crystal (17 July 2027, K'Seena House), in a Merlot, Olive, Ivory and Champagne palette.
 
 The page opens on a spotlit movie ticket whose stub tears off by itself, then scrolls through:
 
