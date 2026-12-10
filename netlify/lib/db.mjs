@@ -61,11 +61,17 @@ export const run = async (...stmts) => {
 // Keep in step with db/schema.sql.
 let ready = null;
 const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS submissions ( id TEXT PRIMARY KEY, guest_name TEXT NOT NULL, max_pax INTEGER NOT NULL CHECK (max_pax BETWEEN 1 AND 20), url TEXT, status TEXT NOT NULL DEFAULT 'No Response' CHECK (status IN ('No Response', 'Attending', 'Not Attending')), pax INTEGER, name TEXT, email TEXT, suggestion TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), responded_at TEXT )`,
+  `CREATE TABLE IF NOT EXISTS submissions ( id TEXT PRIMARY KEY, guest_name TEXT NOT NULL, max_pax INTEGER NOT NULL CHECK (max_pax BETWEEN 1 AND 20), url TEXT, status TEXT NOT NULL DEFAULT 'No Response' CHECK (status IN ('No Response', 'Attending', 'Not Attending')), pax INTEGER, name TEXT, email TEXT, phone TEXT, suggestion TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), responded_at TEXT )`,
   `CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status)`,
 ];
+// Columns added after launch: add them to older tables, ignoring "already there".
+const MIGRATIONS = ['ALTER TABLE submissions ADD COLUMN phone TEXT'];
+const setup = async () => {
+  await run(...SCHEMA.map((s) => [s]));
+  for (const m of MIGRATIONS) await run([m]).catch((e) => { if (!/duplicate column/i.test(e.message)) throw e; });
+};
 export const db = async (...stmts) => {
-  ready ||= run(...SCHEMA.map((s) => [s])).catch((e) => { ready = null; throw e; });
+  ready ||= setup().catch((e) => { ready = null; throw e; });
   await ready;
   return run(...stmts);
 };

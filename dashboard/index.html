@@ -75,6 +75,7 @@ tr:last-child td{border-bottom:0}
 td small{display:block;font-size:.875rem;color:var(--ink-soft)}
 td.wait{color:var(--ink-soft)}
 td.note{max-width:22em;overflow-wrap:anywhere}
+td.tel{white-space:nowrap;font-variant-numeric:tabular-nums}
 td.empty{text-align:center;color:var(--ink-soft);padding:22px}
 .btn.ghost{border-color:color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn)}
 .btn.ghost:hover{background:var(--warn);color:var(--on-dark)}
@@ -152,7 +153,7 @@ td.num,td.st{white-space:nowrap}
     </div>
     <div class="btns"><button class="btn" type="button" id="r-refresh">Refresh</button><button class="btn" type="button" id="r-csv">Download CSV</button></div>
     <p class="msg" id="r-msg" role="status"></p>
-    <div class="tablewrap"><table><thead><tr><th>Guest</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Email</th><th>Suggestion</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Guest</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Email</th><th>Contact number</th><th>Suggestion</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
   </section>
 </main>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
@@ -249,8 +250,8 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
       el('td',{className:'num',textContent:r.max_pax}),
       el('td',{className:'num',textContent:r.status==='Attending'?split(r).att:r.status==='Not Attending'?0:'–'}),
       el('td',{className:'num',textContent:r.status==='Attending'?split(r).not:'–'}),
-      el('td',{textContent:r.name||''}),el('td',{textContent:r.email||''}),el('td',{className:'note',textContent:r.suggestion||''}),link,el('td',{},del))}));
-  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:10,className:'empty',textContent:rows.length?'No guests with this status.':'No guests yet. Create a link above to start the list.'})))};
+      el('td',{textContent:r.name||''}),el('td',{textContent:r.email||''}),el('td',{className:'tel',textContent:r.phone||''}),el('td',{className:'note',textContent:r.suggestion||''}),link,el('td',{},del))}));
+  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:11,className:'empty',textContent:rows.length?'No guests with this status.':'No guests yet. Create a link above to start the list.'})))};
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
   try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
@@ -260,7 +261,7 @@ $('#login').addEventListener('submit',async e=>{e.preventDefault();const b=$('#l
     $('#gate').hidden=true;$('#gen').hidden=$('#list').hidden=false;rows=body.submissions||[];draw();flash($('#r-msg'),`Links point to ${body.base}.`)}
   catch(err){flash($('#gate-msg'),err.message,true)}finally{b.disabled=false}});
 $('#r-refresh').addEventListener('click',()=>load());
-$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Invited pax','Status','Attending','Not attending','Replied as','Email','Suggestion','Link','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.max_pax,label(r.status),r.status==='Attending'?split(r).att:r.status==='Not Attending'?0:'',r.status==='Attending'?split(r).not:'',r.name,r.email,r.suggestion,r.url,r.created_at,r.responded_at])]));
+$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Invited pax','Status','Attending','Not attending','Replied as','Email','Contact number','Suggestion','Link','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.max_pax,label(r.status),r.status==='Attending'?split(r).att:r.status==='Not Attending'?0:'',r.status==='Attending'?split(r).not:'',r.name,r.email,r.phone,r.suggestion,r.url,r.created_at,r.responded_at])]));
 if(pw.value)$('#login').requestSubmit();
 }
 </script>

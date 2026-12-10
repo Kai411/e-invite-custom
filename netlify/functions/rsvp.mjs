@@ -31,6 +31,8 @@ export default async (req) => {
   const attending = b.att === 'yes';
   const status = attending ? 'Attending' : 'Not Attending';
   const suggestion = text(b.sg, 1000);
+  const phone = attending ? text(b.ph, 24) : null;
+  if (attending && !(/^\+?[\d\s()\-]{7,24}$/.test(phone) && (phone.match(/\d/g) || []).length >= 7)) return json({ error: 'invalid_phone' }, 400);
   const now = new Date().toISOString();
 
   try {
@@ -43,8 +45,8 @@ export default async (req) => {
         if (ref.seal && ref.seal !== seal(id, rows[0].max_pax)) console.warn('rsvp: edited link for', id);
         const pax = attending ? Math.min(Math.max(paxOf(b.gs) || 1, 1), rows[0].max_pax) : 0;
         await db([
-          'UPDATE submissions SET status = ?, pax = ?, name = ?, email = ?, suggestion = ?, responded_at = ? WHERE id = ?',
-          [status, pax, name, email, suggestion, now, id],
+          'UPDATE submissions SET status = ?, pax = ?, name = ?, email = ?, phone = ?, suggestion = ?, responded_at = ? WHERE id = ?',
+          [status, pax, name, email, phone, suggestion, now, id],
         ]);
         return json({ ok: true, pax });
       }
@@ -53,8 +55,8 @@ export default async (req) => {
     const max = paxOf(b.max) || 5;
     const pax = attending ? Math.min(paxOf(b.gs) || 1, max) : 0;
     await db([
-      'INSERT INTO submissions (id, guest_name, max_pax, url, status, pax, name, email, suggestion, responded_at) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)',
-      [newId(), cleanName(b.guest) || cleanName(name) || 'Guest', max, status, pax, name, email, suggestion, now],
+      'INSERT INTO submissions (id, guest_name, max_pax, url, status, pax, name, email, phone, suggestion, responded_at) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)',
+      [newId(), cleanName(b.guest) || cleanName(name) || 'Guest', max, status, pax, name, email, phone, suggestion, now],
     ]);
     return json({ ok: true, pax });
   } catch (e) {

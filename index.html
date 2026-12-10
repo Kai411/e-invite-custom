@@ -303,6 +303,7 @@ dialog .btn{color:var(--on-dark)}
 /* rsvp */
 .rsvp form{display:grid;gap:18px;margin-top:28px}
 .rsvp label{display:grid;gap:6px;font-size:1rem;color:var(--on-dark-soft)}
+.rsvp label[hidden]{display:none}
 .rsvp input:not([type=radio]),.rsvp select,.rsvp textarea{font:400 max(16px,1.05rem)/1.4 var(--text);color:var(--ink);background:var(--ivory);border:1px solid transparent;border-radius:4px;padding:12px 14px;min-height:50px;width:100%}
 .rsvp select:disabled{opacity:.5}
 .rsvp :is(input,select,textarea):focus-visible{outline:2px solid var(--champ);outline-offset:1px}
@@ -525,6 +526,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
         <label for="gs"><span id="gslbl">How many attending, including you</span><select id="gs" name="gs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <label for="nm">Your name<input id="nm" name="nm" autocomplete="name" required placeholder="Full name"></label>
         <label for="em">Email<input id="em" name="em" type="email" autocomplete="email" required placeholder="name@example.com" inputmode="email"></label>
+        <label for="ph" id="phwrap">Contact number<input id="ph" name="ph" type="tel" autocomplete="tel" inputmode="tel" placeholder="+60 12-345 6789" maxlength="24"></label>
         <label for="sg">A song, a wish or a suggestion<textarea id="sg" name="sg" rows="3" placeholder="Optional"></textarea></label>
         <p class="err" id="err" role="alert"></p>
         <button class="btn solid" type="submit">Send my reply</button>
@@ -849,16 +851,19 @@ count();setInterval(count,1000);
 const f=$('#f'),gs=$('#gs');
 const KEY='atlas-of-us-rsvp';let rsvp=null;
 try{rsvp=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-$$('input[name=att]').forEach(r=>r.addEventListener('change',()=>{gs.disabled=f.att.value==='no'}));
+$$('input[name=att]').forEach(r=>r.addEventListener('change',()=>{const no=f.att.value==='no';gs.disabled=no;$('#phwrap').hidden=no}));
+/* a contact number for guests who are coming: digits with optional +, spaces, dashes or brackets */
+const phoneOk=v=>/^\+?[\d\s()\-]{7,24}$/.test(v)&&(v.match(/\d/g)||[]).length>=7;
 f.addEventListener('submit',e=>{e.preventDefault();const nm=$('#nm'),em=$('#em');
   if(!nm.value.trim()){$('#err').textContent='Please add your name.';nm.focus();return}
   if(!em.checkValidity()||!em.value.trim()){$('#err').textContent='Please add an email we can reach you on.';em.focus();return}
+  const yes=f.att.value==='yes',ph=$('#ph');
+  if(yes&&!phoneOk(ph.value.trim())){$('#err').textContent='Please add a contact number we can reach you on.';ph.focus();return}
   $('#err').textContent='';
-  const yes=f.att.value==='yes';
-  rsvp={name:nm.value.trim(),email:em.value.trim(),attending:yes,guests:yes?+gs.value:0,note:$('#sg').value.trim(),at:new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
+  rsvp={name:nm.value.trim(),email:em.value.trim(),phone:yes?ph.value.trim():'',attending:yes,guests:yes?+gs.value:0,note:$('#sg').value.trim(),at:new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
   const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
   sendRsvp().finally(()=>{btn.disabled=false;btn.textContent='Send my reply';location.hash='guest'})});
-const sendRsvp=()=>{const body={id:INVITE.id,att:rsvp.attending?'yes':'no',nm:rsvp.name,em:rsvp.email,gs:rsvp.guests,sg:rsvp.note,guest:INVITE.guest||'',max:INVITE.max||'',hp:f['bot-field'].value};
+const sendRsvp=()=>{const body={id:INVITE.id,att:rsvp.attending?'yes':'no',nm:rsvp.name,em:rsvp.email,ph:rsvp.phone||'',gs:rsvp.guests,sg:rsvp.note,guest:INVITE.guest||'',max:INVITE.max||'',hp:f['bot-field'].value};
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
   return fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal})
     .then(r=>{rsvp.sent=r.ok}).catch(()=>{rsvp.sent=false}).finally(()=>{clearTimeout(t);try{localStorage.setItem(KEY,JSON.stringify(rsvp))}catch(e){}const u=$('#g-unsent');if(u)u.hidden=rsvp.sent!==false})};
@@ -867,7 +872,7 @@ const showGuest=()=>{
   const first=rsvp.name.split(/\s+/)[0];
   $('#g-title').textContent=rsvp.attending?`See you there, ${first}`:`We’ll miss you, ${first}`;
   $('#g-sub').textContent=rsvp.attending?'Your seat is saved. Everything you need for the day is below.':'Thank you for letting us know. You’ll be with us in spirit, and the details are here if plans change.';
-  const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],...(rsvp.attending?[['Attending',rsvp.guests+(rsvp.guests>1?' guests':' guest')]]:[]),['Name',rsvp.name],['Email',rsvp.email]];
+  const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],...(rsvp.attending?[['Attending',rsvp.guests+(rsvp.guests>1?' guests':' guest')]]:[]),['Name',rsvp.name],['Email',rsvp.email],...(rsvp.phone?[['Contact number',rsvp.phone]]:[])];
   $('#g-unsent').hidden=rsvp.sent!==false;
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 };
@@ -935,7 +940,7 @@ const buildPdf=JsPDF=>{
   doc.text(rsvp.attending?`ADMIT ${rsvp.guests}`:'WITH LOVE',sx,stubY+15);doc.setCharSpace(0);
   doc.setTextColor(...K);doc.setFontSize(11);doc.text(`Reserved for ${rsvp.name}`,sx,stubY+22,{maxWidth:w-56});
   doc.setTextColor(...KS);doc.setFontSize(9.5);
-  const lines=[rsvp.attending?`Joyfully accepts, ${rsvp.guests} attending`:'Regretfully declines',rsvp.email,`Replied ${rsvp.at}`];
+  const lines=[rsvp.attending?`Joyfully accepts, ${rsvp.guests} attending`:'Regretfully declines',rsvp.phone?`${rsvp.email}, ${rsvp.phone}`:rsvp.email,`Replied ${rsvp.at}`];
   doc.text(lines,sx,stubY+28,{maxWidth:w-56,lineHeightFactor:1.35});
   if(rsvp.note){doc.setFont('times','italic');doc.text(doc.splitTextToSize(`“${rsvp.note}”`,w-56).slice(0,2),sx,stubY+43)}
   doc.setTextColor(...C);doc.setFont('times','italic');doc.setFontSize(10);doc.text('Dress code: garden formal in merlot, olive, champagne or ivory.',cxm,H-8,{align:'center'});
