@@ -1,0 +1,90 @@
+// Shared helpers for the Netlify Functions: Turso over HTTP (no SDK needed), auth and link building.
+// Environment variables (Netlify > Site configuration > Environment variables):
+//   TURSO_DATABASE_URL  libsql://<db>-<org>.turso.io   (turso db show <db> --url)
+//   TURSO_AUTH_TOKEN    database token                 (turso db tokens create <db>)
+//   DASHBOARD_PASSWORD  password for /dashboard
+//   INVITE_BASE_URL     optional, e.g. https://ryan-crystal-invitation.netlify.app (defaults to the site the dashboard runs on)
+import { createHash, timingSafeEqual, randomInt } from 'node:crypto';
+
+export const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+  });
+
+export const configured = () =>
+  Boolean(Netlify.env.get('TURSO_DATABASE_URL') && Netlify.env.get('TURSO_AUTH_TOKEN'));
+
+// true when the request carries the dashboard password (compared in constant time)
+export const authorised = (req) => {
+  const password = Netlify.env.get('DASHBOARD_PASSWORD');
+  if (!password) return false;
+  const h = (v) => createHash('sha256').update(String(v)).digest();
+  return timingSafeEqual(h(req.headers.get('x-dashboard-key') || ''), h(password));
+};
+
+const arg = (v) =>
+  v === null || v === undefined
+    ? { type: 'null' }
+    : Number.isInteger(v)
+      ? { type: 'integer', value: String(v) }
+      : { type: 'text', value: String(v) };
+
+const cell = (c) => (c.type === 'null' ? null : c.type === 'integer' ? Number(c.value) : c.value);
+
+// Run statements in order on one connection. Each item: [sql, args?]. Returns one result per statement.
+export const run = async (...stmts) => {
+  const base = Netlify.env.get('TURSO_DATABASE_URL').replace(/^(libsql|turso|wss?):\/\//, 'https://').replace(/\/$/, '');
+  const res = await fetch(`${base}/v2/pipeline`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${Netlify.env.get('TURSO_AUTH_TOKEN')}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      requests: [
+        ...stmts.map(([sql, args = []]) => ({ type: 'execute', stmt: { sql, args: args.map(arg) } })),
+        { type: 'close' },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`turso_http_${res.status}`);
+  const { results } = await res.json();
+  return results.slice(0, stmts.length).map((r) => {
+    if (r.type !== 'ok') throw new Error(r.error?.message || 'turso_error');
+    const { cols, rows, affected_row_count } = r.response.result;
+    return {
+      rows: rows.map((row) => Object.fromEntries(row.map((c, i) => [cols[i].name, cell(c)]))),
+      changes: affected_row_count,
+    };
+  });
+};
+
+// Create the table on the first call of each cold start (CREATE ... IF NOT EXISTS is cheap).
+// Keep in step with db/schema.sql.
+let ready = null;
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS submissions ( id TEXT PRIMARY KEY, guest_name TEXT NOT NULL, max_pax INTEGER NOT NULL CHECK (max_pax BETWEEN 1 AND 20), url TEXT, status TEXT NOT NULL DEFAULT 'No Response' CHECK (status IN ('No Response', 'Attending', 'Not Attending')), pax INTEGER, name TEXT, email TEXT, suggestion TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), responded_at TEXT )`,
+  `CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status)`,
+];
+export const db = async (...stmts) => {
+  ready ||= run(...SCHEMA.map((s) => [s])).catch((e) => { ready = null; throw e; });
+  await ready;
+  return run(...stmts);
+};
+
+// Same rules as the invitation page (index.html): allowed name characters and the sta hex code.
+export const cleanName = (v) =>
+  String(v ?? '').replace(/_/g, ' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+export const encodeMax = (n) => (((n << 8) | ((n * 167 + 91) & 255)) ^ 0x5a3c).toString(16).padStart(4, '0');
+export const paxOf = (v) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 20 ? n : null; };
+
+const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+export const newId = () => Array.from({ length: 10 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
+
+export const baseUrl = (req) => {
+  const env = Netlify.env.get('INVITE_BASE_URL');
+  try { return new URL(env || new URL(req.url).origin).origin; } catch { return new URL(req.url).origin; }
+};
+
+export const inviteUrl = (base, id, name, pax) => {
+  const q = new URLSearchParams({ sta: encodeMax(pax), stb: name.replace(/ /g, '_'), stc: id });
+  return `${base}/?${q}`;
+};

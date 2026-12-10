@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Guest list, The Atlas of Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{
+  --merlot:#571F35;--merlot-deep:#3f1526;--olive:#687354;--olive-deep:#4e573f;
+  --ivory:#F2EBDD;--ivory-2:#e7ddca;--champ:#C2A574;--champ-soft:#d9c5a0;
+  --ink:#33141f;--ink-soft:#6e4b58;--on-dark:#efe5d6;--on-dark-soft:#cdb9b3;--ok:#4e573f;--warn:#8a3a2a;
+  --display:Marcellus,"Cormorant Garamond",Georgia,serif;
+  --text:"EB Garamond",Garamond,Georgia,serif;
+  --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .34 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .2 0'/%3E%3C/filter%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0125' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .36 0 0 0 0 .22 .32 0 0 0 -.1'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03125 .5' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .2 .4 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23m%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E");
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper),var(--ivory);color:var(--ink);font:400 1.0625rem/1.5 var(--text)}
+h1,h2{font-family:var(--display);font-weight:400;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(1.9rem,6vw,2.5rem);letter-spacing:-.01em}
+h2{font-size:1.6rem;letter-spacing:-.01em}
+p{margin:0 0 .8em;text-wrap:pretty}
+.top{background:var(--merlot);color:var(--on-dark);padding:28px 0 26px;border-bottom:1px solid var(--champ)}
+.top .in,.main{max-width:1040px;margin:0 auto}
+.top .in{padding:0 max(5vw,18px)}
+.top p{color:var(--on-dark-soft);margin:6px 0 0}
+.main{padding:28px max(5vw,18px) 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.card{background:color-mix(in srgb,var(--ivory) 70%,white);border:1px solid color-mix(in srgb,var(--champ) 70%,transparent);border-radius:6px;padding:22px clamp(16px,3vw,28px);box-shadow:0 0 0 4px var(--ivory),0 0 0 5px color-mix(in srgb,var(--champ) 35%,transparent)}
+.card>p.lede{color:var(--ink-soft);max-width:44em;margin-top:6px}
+.tabs{display:flex;gap:6px;margin:18px 0 16px;border-bottom:1px solid color-mix(in srgb,var(--champ) 60%,transparent)}
+.tabs button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:8px 4px;margin-right:14px;color:var(--ink-soft);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--merlot);border-bottom-color:var(--merlot)}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+label{display:grid;gap:6px;font-size:.9375rem;color:var(--ink-soft)}
+input,textarea{font:400 max(16px,1rem)/1.4 var(--text);color:var(--ink);background:var(--ivory);border:1px solid color-mix(in srgb,var(--champ) 80%,transparent);border-radius:4px;padding:10px 12px;width:100%}
+textarea{min-height:150px;resize:vertical}
+:is(input,textarea,button,a):focus-visible{outline:2px solid var(--merlot);outline-offset:2px}
+.out{margin-top:16px;padding:14px;border-radius:4px;background:var(--ivory);border:1px dashed color-mix(in srgb,var(--champ) 90%,transparent)}
+.out code{display:block;font:400 .95rem/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:var(--merlot-deep)}
+.out .greet{margin:8px 0 0;color:var(--ink-soft);font-style:italic}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{font:500 1rem/1 var(--text);display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--merlot);background:transparent;color:var(--merlot);cursor:pointer;text-decoration:none;transition:background-color .2s,color .2s}
+.btn.solid{background:var(--merlot);color:var(--on-dark)}
+.btn:hover{background:var(--merlot-deep);color:var(--on-dark)}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{font-size:.9375rem;color:var(--ink-soft);margin:8px 0 0}
+.msg{margin:12px 0 0;font-size:.9875rem}
+.msg.bad{color:var(--warn)}
+.tablewrap{position:relative;overflow-x:auto;margin-top:14px;border:1px solid color-mix(in srgb,var(--champ) 50%,transparent);border-radius:4px;background:var(--ivory)}
+table{border-collapse:collapse;width:100%;font-size:.9875rem}
+th,td{text-align:start;padding:9px 12px;border-bottom:1px solid color-mix(in srgb,var(--champ) 35%,transparent);vertical-align:top}
+th{font-weight:500;color:var(--ink-soft);background:color-mix(in srgb,var(--champ) 14%,var(--ivory));white-space:nowrap}
+td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+td.link{font:400 .875rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;min-width:16em;color:var(--merlot-deep)}
+td .mini{font:inherit;font-size:.875rem;padding:5px 10px}
+tr:last-child td{border-bottom:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:12px 14px;border-radius:4px;background:var(--ivory);border:1px solid color-mix(in srgb,var(--champ) 50%,transparent)}
+.stat b{display:block;font:500 1.9rem/1.1 var(--text);color:var(--merlot);font-variant-numeric:tabular-nums}
+.stat span{font-size:.9375rem;color:var(--ink-soft)}
+.yes{color:var(--ok)}.no{color:var(--warn)}
+.login{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}
+.login label{flex:1 1 220px}
+td small{display:block;font-size:.875rem;color:var(--ink-soft)}
+td.wait{color:var(--ink-soft)}
+td.note{max-width:22em;overflow-wrap:anywhere}
+td.empty{text-align:center;color:var(--ink-soft);padding:22px}
+.btn.ghost{border-color:color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn)}
+.btn.ghost:hover{background:var(--warn);color:var(--on-dark)}
+#filters{margin-top:20px;overflow-x:auto}
+.tabs button{white-space:nowrap}
+td.num,td.st{white-space:nowrap}
+#r-rows td:first-child{min-width:9em}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>Guest list</h1>
+  <p>The Atlas of Us, Ryan &amp; Crystal, 17 July 2027</p>
+</div></header>
+
+<main class="main">
+  <section class="card" id="gate" aria-labelledby="gate-h">
+    <h2 id="gate-h">Sign in</h2>
+    <p class="lede">This page is for Ryan &amp; Crystal and their planner. Enter the dashboard password to make invitation links and see replies.</p>
+    <form class="login" id="login">
+      <label>Dashboard password<input id="pw" type="password" autocomplete="current-password" required></label>
+      <button class="btn solid" type="submit" id="load">Open guest list</button>
+    </form>
+    <p class="msg" id="gate-msg" role="status"></p>
+  </section>
+
+  <section class="card" id="gen" aria-labelledby="gen-h" hidden>
+    <h2 id="gen-h">Invitation links</h2>
+    <p class="lede">Each link you create is added to the guest list below as No Response, and their reply updates it. The name is shown exactly as you type it.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-one" aria-selected="true" aria-controls="p-one" type="button">One guest</button>
+      <button role="tab" id="t-many" aria-selected="false" aria-controls="p-many" type="button">Many guests</button>
+    </div>
+    <div id="p-one" role="tabpanel" aria-labelledby="t-one">
+      <form id="one">
+        <div class="row">
+          <label>Guest name<input id="g-name" placeholder="Kai and Family" autocomplete="off" required></label>
+          <label>Max pax<input id="g-pax" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="4" required></label>
+        </div>
+        <p class="hint" id="g-greet">The greeting will read “Hi Kai and Family!”</p>
+        <div class="btns"><button class="btn solid" type="submit" id="g-make">Create link</button></div>
+      </form>
+      <div class="out" id="g-out" aria-live="polite" hidden>
+        <code id="g-link"></code>
+        <div class="btns"><button class="btn solid" type="button" id="g-copy">Copy link</button><a class="btn" id="g-open" target="_blank" rel="noopener">Open</a></div>
+      </div>
+      <p class="msg" id="g-msg" role="status"></p>
+    </div>
+    <div id="p-many" role="tabpanel" aria-labelledby="t-many" hidden>
+      <label>One guest per line: name, then a comma, then max pax<textarea id="bulk" placeholder="Kai and Family, 4&#10;Mei Ling, 2&#10;The O’Neils, 5"></textarea></label>
+      <p class="hint" id="b-hint">Lines without a number get 1 seat. You can also paste two columns straight from a spreadsheet.</p>
+      <div class="btns"><button class="btn solid" type="button" id="b-make" disabled>Create links</button><button class="btn" type="button" id="b-copy" hidden>Copy all links</button><button class="btn" type="button" id="b-csv" hidden>Download CSV</button></div>
+      <p class="msg" id="b-msg" role="status"></p>
+      <div class="tablewrap" id="b-wrap" hidden><table><thead><tr><th>Guest name</th><th class="num">Max pax</th><th>Link</th><th><span class="sr">Copy</span></th></tr></thead><tbody id="b-rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="card" id="list" aria-labelledby="list-h" hidden>
+    <h2 id="list-h">Replies</h2>
+    <div class="stats">
+      <div class="stat"><b id="s-inv">0</b><span>Invitations</span></div>
+      <div class="stat"><b id="s-guests">0</b><span>Guests attending</span></div>
+      <div class="stat"><b id="s-wait">0</b><span>No response</span></div>
+      <div class="stat"><b id="s-no">0</b><span>Not attending</span></div>
+    </div>
+    <div class="tabs" role="tablist" id="filters">
+      <button role="tab" type="button" data-f="" aria-selected="true">All</button>
+      <button role="tab" type="button" data-f="No Response" aria-selected="false">No response</button>
+      <button role="tab" type="button" data-f="Attending" aria-selected="false">Attending</button>
+      <button role="tab" type="button" data-f="Not Attending" aria-selected="false">Not attending</button>
+    </div>
+    <div class="btns"><button class="btn" type="button" id="r-refresh">Refresh</button><button class="btn" type="button" id="r-csv">Download CSV</button></div>
+    <p class="msg" id="r-msg" role="status"></p>
+    <div class="tablewrap"><table><thead><tr><th>Guest</th><th>Status</th><th class="num">Pax</th><th>Replied as</th><th>Email</th><th>Suggestion</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
+  </section>
+</main>
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);Object.assign(e,props);e.append(...kids);return e};
+/* same allowed characters as the invitation and netlify/lib/db.mjs */
+const cleanName=v=>v.replace(/_/g,' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,48);
+const paxOf=v=>{const n=Number(v);return Number.isInteger(n)&&n>=1&&n<=20?n:null};
+const copy=async text=>{try{await navigator.clipboard.writeText(text);return true}catch(e){const t=el('textarea',{value:text});document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}};
+const flash=(node,text,bad)=>{node.className='msg'+(bad?' bad':'');node.textContent=text;clearTimeout(node._t);if(!bad)node._t=setTimeout(()=>node.textContent='',3000)};
+const csvCell=v=>{const s=String(v??'');return /[",\n\r]/.test(s)||/^[=+\-@]/.test(s)?`"${s.replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')}"`:s};
+const download=(name,rows)=>{const blob=new Blob(['﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+
+/* every call goes through the protected functions; the password stays in this tab only */
+const KEY='atlas-dash-key';const pw=$('#pw');try{pw.value=sessionStorage.getItem(KEY)||''}catch(e){}
+const problem=async res=>{const body=await res.json().catch(()=>({}));
+  if(res.status===401)return 'That password isn’t right.';
+  if(body.error==='not_configured')return 'The guest list isn’t set up on Netlify yet: add TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and DASHBOARD_PASSWORD to the site’s environment variables, then redeploy.';
+  if(body.error==='database')return 'The database didn’t answer. Check the Turso URL and token, then try again.';
+  return 'Something went wrong ('+(body.error||res.status)+').'};
+const api=async(method,path,body)=>{let res;
+  try{res=await fetch(path,{method,cache:'no-store',headers:{'x-dashboard-key':pw.value,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}
+  catch(e){throw new Error('Couldn’t reach the guest list. It only works on the Netlify site.')}
+  if(!res.ok){const m=await problem(res);if(res.status===401)signOut(m);throw new Error(m)}
+  return res.json()};
+const signOut=m=>{['#gen','#list'].forEach(s=>$(s).hidden=true);$('#gate').hidden=false;flash($('#gate-msg'),m,true);try{sessionStorage.removeItem(KEY)}catch(e){}};
+
+/* tabs */
+const tabs=[['#t-one','#p-one'],['#t-many','#p-many']];
+tabs.forEach(([t,p])=>$(t).addEventListener('click',()=>tabs.forEach(([t2,p2])=>{const on=t2===t;$(t2).setAttribute('aria-selected',on);$(p2).hidden=!on})));
+
+/* one guest */
+const gName=$('#g-name'),gPax=$('#g-pax');
+const preview=()=>{const n=cleanName(gName.value),p=paxOf(gPax.value);
+  $('#g-greet').textContent=(n?`The greeting will read “Hi ${n}!”`:'The greeting will read “Hi Kai and Family!”')+(p?` Up to ${p} ${p>1?'guests':'guest'}.`:gPax.value?' Max pax must be a whole number from 1 to 20.':'')};
+[gName,gPax].forEach(i=>i.addEventListener('input',preview));
+$('#one').addEventListener('submit',async e=>{e.preventDefault();const name=cleanName(gName.value),pax=paxOf(gPax.value),msg=$('#g-msg');
+  if(!name)return flash(msg,'Add the guest’s name.',true);if(!pax)return flash(msg,'Max pax must be a whole number from 1 to 20.',true);
+  const b=$('#g-make');b.disabled=true;b.textContent='Creating…';
+  try{const {created}=await api('POST','/api/invites',{guests:[{name,pax}]});const r=created[0];
+    $('#g-link').textContent=r.url;$('#g-open').href=r.url;$('#g-out').hidden=false;flash(msg,`Added ${r.guest_name} to the guest list.`);gName.value='';gPax.value='';preview();load(true)}
+  catch(err){flash(msg,err.message,true)}finally{b.disabled=false;b.textContent='Create link'}});
+$('#g-copy').addEventListener('click',async()=>flash($('#g-msg'),await copy($('#g-link').textContent)?'Link copied.':'Copy failed. Select the link and copy it by hand.'));
+
+/* many guests */
+let pending=[],made=[];
+const parseLine=line=>{const parts=line.split(/\t|,(?=[^,]*$)/);let name=line,pax=null;
+  if(parts.length>1&&paxOf(parts[parts.length-1].trim())){pax=paxOf(parts.pop().trim());name=parts.join(',')}
+  name=cleanName(name);return name?{name,pax:pax||1}:null};
+const drawBulk=rows=>{$('#b-rows').replaceChildren(...rows.map(g=>{const cells=[el('td',{textContent:g.guest_name||g.name}),el('td',{className:'num',textContent:g.max_pax||g.pax})];
+    if(g.url){const b=el('button',{type:'button',className:'btn mini',textContent:'Copy'});b.addEventListener('click',async()=>{b.textContent=await copy(g.url)?'Copied':'Failed';setTimeout(()=>b.textContent='Copy',1600)});cells.push(el('td',{className:'link',textContent:g.url}),el('td',{},b))}
+    else cells.push(el('td',{className:'link',textContent:'Not created yet'}),el('td'));
+    return el('tr',{},...cells)}));$('#b-wrap').hidden=!rows.length};
+$('#bulk').addEventListener('input',()=>{pending=$('#bulk').value.split(/\r?\n/).map(parseLine).filter(Boolean);made=[];
+  const b=$('#b-make');b.disabled=!pending.length;b.textContent=pending.length?`Create ${pending.length} ${pending.length>1?'links':'link'}`:'Create links';
+  $('#b-copy').hidden=$('#b-csv').hidden=true;drawBulk(pending)});
+$('#b-make').addEventListener('click',async()=>{const b=$('#b-make'),msg=$('#b-msg');b.disabled=true;b.textContent='Creating…';
+  try{const {created}=await api('POST','/api/invites',{guests:pending});made=created;drawBulk(made);
+    $('#bulk').value='';pending=[];$('#b-copy').hidden=$('#b-csv').hidden=false;flash(msg,`Added ${made.length} guests to the guest list.`);load(true)}
+  catch(err){flash(msg,err.message,true);b.disabled=false}finally{b.textContent=pending.length?`Create ${pending.length} links`:'Create links'}});
+$('#b-copy').addEventListener('click',async()=>flash($('#b-msg'),await copy(made.map(g=>`${g.guest_name}: ${g.url}`).join('\n'))?`${made.length} links copied.`:'Copy failed.'));
+$('#b-csv').addEventListener('click',()=>download('invitation-links.csv',[['Guest name','Max pax','Link'],...made.map(g=>[g.guest_name,g.max_pax,g.url])]));
+
+/* guest list */
+let rows=[],filter='';
+const when=v=>v?new Date(v).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+const statusCls={'Attending':'yes','Not Attending':'no','No Response':'wait'};
+const draw=()=>{const att=rows.filter(r=>r.status==='Attending');
+  $('#s-inv').textContent=rows.length;$('#s-guests').textContent=att.reduce((t,r)=>t+(r.pax||0),0);
+  $('#s-wait').textContent=rows.filter(r=>r.status==='No Response').length;$('#s-no').textContent=rows.filter(r=>r.status==='Not Attending').length;
+  const shown=filter?rows.filter(r=>r.status===filter):rows;
+  $('#r-rows').replaceChildren(...shown.map(r=>{
+    const link=el('td',{className:'link'});
+    if(r.url){const b=el('button',{type:'button',className:'btn mini',textContent:'Copy link',title:r.url});b.addEventListener('click',async()=>{b.textContent=await copy(r.url)?'Copied':'Failed';setTimeout(()=>b.textContent='Copy link',1600)});link.append(b)}else link.textContent='Plain link';
+    const del=el('button',{type:'button',className:'btn mini ghost',textContent:'Remove'});
+    del.addEventListener('click',async()=>{if(del.dataset.armed!=='1'){del.dataset.armed='1';del.textContent='Remove for good?';setTimeout(()=>{del.dataset.armed='';del.textContent='Remove'},4000);return}
+      del.disabled=true;try{await api('DELETE','/api/invites?id='+encodeURIComponent(r.id));rows=rows.filter(x=>x.id!==r.id);draw()}catch(err){flash($('#r-msg'),err.message,true);del.disabled=false}});
+    return el('tr',{},
+      el('td',{},el('span',{textContent:r.guest_name}),el('small',{textContent:`Invited ${when(r.created_at)}`})),
+      el('td',{className:'st '+(statusCls[r.status]||'')},el('span',{textContent:r.status}),el('small',{textContent:r.responded_at?when(r.responded_at):''})),
+      el('td',{className:'num',textContent:r.status==='Attending'?`${r.pax} of ${r.max_pax}`:r.status==='No Response'?`up to ${r.max_pax}`:`0 of ${r.max_pax}`}),
+      el('td',{textContent:r.name||''}),el('td',{textContent:r.email||''}),el('td',{className:'note',textContent:r.suggestion||''}),link,el('td',{},del))}));
+  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:8,className:'empty',textContent:rows.length?'No guests with this status.':'No guests yet. Create a link above to start the list.'})))};
+document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
+const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
+  try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
+  catch(err){flash(msg,err.message,true);return false}};
+$('#login').addEventListener('submit',async e=>{e.preventDefault();const b=$('#load');b.disabled=true;flash($('#gate-msg'),'Checking…');
+  try{const body=await api('GET','/api/invites');try{sessionStorage.setItem(KEY,pw.value)}catch(e){}
+    $('#gate').hidden=true;$('#gen').hidden=$('#list').hidden=false;rows=body.submissions||[];draw();flash($('#r-msg'),`Links point to ${body.base}.`)}
+  catch(err){flash($('#gate-msg'),err.message,true)}finally{b.disabled=false}});
+$('#r-refresh').addEventListener('click',()=>load());
+$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Max pax','Status','Pax','Replied as','Email','Suggestion','Link','Invited','Replied'],...rows.map(r=>[r.guest_name,r.max_pax,r.status,r.status==='Attending'?r.pax:'',r.name,r.email,r.suggestion,r.url,r.created_at,r.responded_at])]));
+if(pw.value)$('#login').requestSubmit();
+}
+</script>
+</body>
+</html>
