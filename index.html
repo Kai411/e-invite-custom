@@ -774,14 +774,12 @@ const art=(n,tag='Photo placeholder')=>{let s=n*977+13;const r=()=>(s=s*16807%21
 const fill=(el,src,n,alt,tag)=>{if(src&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(src)){el.innerHTML='';const im=new Image();im.src=src;im.alt=alt||'';im.loading='lazy';el.append(im)}else el.innerHTML=art(n,tag)};
 $$('[data-photo]').forEach(el=>fill(el,PHOTOS[el.dataset.photo],+el.dataset.art,el.dataset.alt||'',el.dataset.tag));
 const gal=$('#gal');
-/* gallery: masonry columns, every tile keeps its photo's own shape */
+/* gallery: justified rows, every tile keeps its photo's own shape.
+   The photos come from the list the couple save in the dashboard (Google Drive links, served through /api/photo);
+   until there is one, the illustrated placeholders from PHOTOS.gallery show. */
 const GAR=[.8,1.5,1,.667,1.333,.75,1.778,.8];
-const tiles=PHOTOS.gallery.map((src,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.setAttribute('aria-label','Open photo '+(i+1));b.style.setProperty('--ar',GAR[i%GAR.length]);
-  const ph=document.createElement('div');ph.className='ph';b.append(ph);fill(ph,src,i+6,'Photo '+(i+1),'Gallery '+(i+1));
-  const im=ph.querySelector('img');if(im){const set=()=>{if(im.naturalWidth){b.style.setProperty('--ar',(im.naturalWidth/im.naturalHeight).toFixed(4));layoutGal(true)}};im.loading='eager';im.complete?queueMicrotask(set):im.addEventListener('load',set)}
-  return b});
-/* justified rows: each row's photos share one height and fill the width exactly, so the whole gallery is a clean rectangle */
-let galW=0;
+const gsrc=(e,w)=>/^drive:/.test(e)?`/api/photo?id=${encodeURIComponent(e.slice(6))}&w=${w}`:e;
+let GAL=PHOTOS.gallery,tiles=[],galW=0;
 const layoutGal=force=>{const W=gal.clientWidth;if(!W||(W===galW&&!force))return;galW=W;
   const g=W>=600?12:8,target=W>=600?250:Math.max(120,W*.42),ar=tiles.map(b=>parseFloat(b.style.getPropertyValue('--ar'))||1),n=ar.length;
   const best=[0],cut=[0];
@@ -789,11 +787,27 @@ const layoutGal=force=>{const W=gal.clientWidth;if(!W||(W===galW&&!force))return
     for(let j=i-1;j>=0&&i-j<=4;j--){sum+=ar[j];const h=(W-g*(i-j-1))/sum,c=best[j]+(h-target)**2;if(c<best[i]){best[i]=c;cut[i]=j}}}
   const rows=[];for(let i=n;i>0;i=cut[i])rows.unshift([cut[i],i]);
   gal.replaceChildren(...rows.map(([j,i])=>{const r=document.createElement('div');r.className='gal-row';r.append(...tiles.slice(j,i));return r}))};
-layoutGal(true);new ResizeObserver(()=>layoutGal(false)).observe(gal);
+const buildGal=list=>{GAL=list;
+  tiles=list.map((src,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.setAttribute('aria-label','Open photo '+(i+1));b.style.setProperty('--ar',GAR[i%GAR.length]);
+    const ph=document.createElement('div');ph.className='ph';b.append(ph);fill(ph,gsrc(src,900),i+6,'Photo '+(i+1),'Gallery '+(i+1));
+    const im=ph.querySelector('img');
+    if(im){const set=()=>{if(im.naturalWidth){b.style.setProperty('--ar',(im.naturalWidth/im.naturalHeight).toFixed(4));layoutGal(true)}};im.loading='eager';im.complete&&im.naturalWidth?queueMicrotask(set):im.addEventListener('load',set);
+      /* a photo that can't be opened (not shared, deleted) is left out rather than shown broken */
+      im.addEventListener('error',()=>{tiles=tiles.filter(x=>x!==b);b.remove();layoutGal(true)})}
+    return b});
+  layoutGal(true)};
+const galleryList=(async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
+  const r=await fetch('/api/gallery',{signal:c.signal});clearTimeout(t);if(!r.ok)return null;
+  const l=((await r.json()).photos||[]).filter(e=>typeof e==='string'&&/^(drive:[\w-]{20,80}|https:\/\/\S+)$/.test(e)).slice(0,40);return l.length?l:null}catch(e){return null}})();
+buildGal(GAL);new ResizeObserver(()=>layoutGal(false)).observe(gal);
+galleryList.then(l=>{if(l)buildGal(l)});
 
 const lb=$('#lb');
-gal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;$('#lbph').style.setProperty('--ar',b.style.getPropertyValue('--ar'));fill($('#lbph'),PHOTOS.gallery[i],i+6,'Photo '+(i+1),'Gallery '+(i+1));try{lb.showModal()}catch(_){}});
-lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+gal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,box=$('#lbph'),thumb=b.querySelector('img');
+  box.style.setProperty('--ar',b.style.getPropertyValue('--ar'));
+  /* the grid picture shows at once while the large one comes in */
+  box.style.background=thumb&&thumb.currentSrc?`center/cover url("${thumb.currentSrc}")`:'';
+  fill(box,gsrc(GAL[i],1800),i+6,'Photo '+(i+1),'Gallery '+(i+1));try{lb.showModal()}catch(_){}});
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 /* champagne double frame that follows each piece's notched corners */
@@ -1025,8 +1039,11 @@ const showGuest=()=>{
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 };
 const isImg=v=>v&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(v);
-const loaded=(()=>{const list=[PHOTOS.hero,PHOTOS.story0,PHOTOS.story1,PHOTOS.story2,...PHOTOS.gallery].filter(isImg);
-  const jobs=list.map(src=>new Promise(ok=>{const im=new Image();im.onload=()=>(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(ok);im.onerror=ok;im.src=src}));
+const loaded=(()=>{const base=[PHOTOS.hero,PHOTOS.story0,PHOTOS.story1,PHOTOS.story2].filter(isImg);
+  const preload=src=>new Promise(ok=>{const im=new Image();im.onload=()=>(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(ok);im.onerror=ok;im.src=src});
+  const jobs=base.map(preload);
+  /* the gallery list comes from the dashboard: wait for it, then hold the loader only for the first few photos */
+  jobs.push(galleryList.then(l=>Promise.all((l||GAL).slice(0,6).map(e=>gsrc(e,900)).filter(isImg).map(preload))));
   if(document.fonts&&document.fonts.ready)jobs.push(document.fonts.ready.catch(()=>{}));
   let n=0;const bar=$('#ldbar'),tot=jobs.length||1;jobs.forEach(j=>j.then(()=>{n++;bar&&bar.style.setProperty('--p',(n/tot).toFixed(3))}));
   const t0=performance.now();

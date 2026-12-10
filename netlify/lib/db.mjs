@@ -5,6 +5,7 @@
 //   DASHBOARD_PASSWORD  password for /dashboard
 //   INVITE_BASE_URL     optional, e.g. https://ryan-crystal-invitation.netlify.app (defaults to the site the dashboard runs on)
 import { createHash, timingSafeEqual, randomInt, randomBytes, pbkdf2Sync } from 'node:crypto';
+import { readGallery } from './gallery.mjs';
 
 export const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -119,10 +120,11 @@ export const hashPassword = (password) => {
   const salt = randomBytes(16).toString('hex');
   return `${salt}$${pbkdf2Sync(String(password), salt, PBKDF2_ROUNDS, 32, 'sha256').toString('hex')}`;
 };
+//   gallery        JSON list of gallery photo entries, see netlify/lib/gallery.mjs
 export const getSettings = async () => {
-  const [{ rows }] = await db(["SELECT key, value FROM settings WHERE key IN ('invite_locked', 'invite_pw')"]);
+  const [{ rows }] = await db(["SELECT key, value FROM settings WHERE key IN ('invite_locked', 'invite_pw', 'gallery')"]);
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-  return { locked: m.invite_locked === '1' && Boolean(m.invite_pw), has_password: Boolean(m.invite_pw) };
+  return { locked: m.invite_locked === '1' && Boolean(m.invite_pw), has_password: Boolean(m.invite_pw), gallery: readGallery(m.gallery) };
 };
 export const putSetting = (key, value) =>
   db(['INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, value]]);

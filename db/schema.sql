@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS submissions (
 );
 CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status);
 
--- Invitation lock, set from the dashboard: invite_locked ('1'/'0') and invite_pw ('salt$hash', never the password itself).
+-- Set from the dashboard: invite_locked ('1'/'0'), invite_pw ('salt$hash', never the password itself) and
+-- gallery (a JSON list of 'drive:<fileId>' / 'https://...' entries for The memories).
 CREATE TABLE IF NOT EXISTS settings (
   key   TEXT PRIMARY KEY,
   value TEXT

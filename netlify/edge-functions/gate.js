@@ -4,7 +4,7 @@
 // - Locked: a personal link (?stc= that exists in the guest list) opens straight away and remembers the device;
 //   the plain link shows a password page, and the right password sets a cookie for 180 days.
 // - Changing the password changes the cookie it expects, so everyone is asked again.
-// - Photos are locked too, so they can't be opened directly without the cookie.
+// - Photos (including the Drive gallery, /api/gallery and /api/photo) are locked too, so they can't be opened without the cookie.
 
 const COOKIE = 'atlas_pass';
 const MAX_AGE = 60 * 60 * 24 * 180;
@@ -153,4 +153,4 @@ export default async (req, context) => {
   return html(page(url.pathname + url.search, false), 401);
 };
 
-export const config = { path: ['/', '/index.html', '/photos/*', '/__gate'] };
+export const config = { path: ['/', '/index.html', '/photos/*', '/api/photo', '/api/gallery', '/__gate'] };

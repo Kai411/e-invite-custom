@@ -15,7 +15,9 @@ It is a single `index.html` with no build step.
 
 ## Adding real photos
 
-Put image files in `photos/` and list them in the `PHOTOS` object near the top of the script in `index.html`, for example `hero: 'photos/hero.jpg'`. Empty slots show the illustrated placeholders, each labelled with its slot name: Story 1 to 3 are `story0` to `story2`, and Gallery 1 to 8 are `gallery[0]` to `gallery[7]`. The page waits on a short loader until every listed photo has downloaded.
+**The gallery (The memories)** is set from the dashboard, from Google Drive, with no code change: see "Gallery photos" below. Until a list is saved there, the gallery shows illustrated placeholders.
+
+**The other photos** (the invitation photo and the three story photos) are files in `photos/` listed in the `PHOTOS` object near the top of the script in `index.html`, for example `hero: 'photos/hero.jpg'`. Empty slots show the illustrated placeholders, each labelled with its slot name: Story 1 to 3 are `story0` to `story2`. The page waits on a short loader until the listed photos and the first few gallery photos have downloaded.
 
 ## Personal links
 
@@ -31,13 +33,16 @@ The plain link with no values still works: guests pick up to 5, and their reply 
 
 ## Dashboard and guest list (Turso)
 
-`/dashboard/` is password protected and has three parts:
+`/dashboard/` is password protected and has four parts:
 
 - **Create guest**: type a guest name and max pax and press Create guest. The guest is saved to the list as **No response** with their personal link. "Create many guests" takes one guest per line (`Kai and Family, 4`) and creates them all at once, with Copy all and CSV.
 - **Invitation lock**: set the invitation password and lock or unlock the invitation at any time. It starts unlocked. When locked, guests opening their personal link go straight in (and their device is remembered); anyone using the plain link sees a password page. Saving a new password asks everyone to enter it again. Changes apply within 15 seconds. The password is stored hashed (PBKDF2), never as text.
+- **Gallery photos**: paste Google Drive links, one per line, and press Save gallery. The order is the order on the invitation (up to 40 photos). Upload the photos to Drive, set the folder (or each photo) to "Anyone with the link", then right-click a photo, Share, Copy link. Links in the usual forms are all understood (`/file/d/<id>/view`, `open?id=`, or a bare file id); a folder link is refused with a message, and nothing is saved until every link reads. Below the box each saved photo is previewed the way guests will get it, with a "Can't open" mark on any that isn't shared. A photo that can't be opened is left out of the invitation. Other public `https://` image addresses work too. Clear the box and save to go back to the placeholder frames. Changes reach the invitation within about a minute.
 - **Replies**: totals (pax invited, attending, not attending, rejected, no response with seats allocated), filters, and each guest's status, pax, name, contact number and link, with a CSV download. An attending reply arrives with the number of guests from the form; if it changes, edit it in the Attending column and press Save.
 
-Data lives in Turso: the `submissions` table and a small `settings` table for the lock (see `db/schema.sql`). The browser never talks to Turso: the dashboard calls `/api/invites` and `/api/settings` (password required), the RSVP form calls `/api/rsvp`, and the lock is enforced by the edge function in `netlify/edge-functions/gate.js`, which also guards the photos.
+Data lives in Turso: the `submissions` table and a small `settings` table for the lock and the gallery list (see `db/schema.sql`). The browser never talks to Turso: the dashboard calls `/api/invites` and `/api/settings` (password required), the RSVP form calls `/api/rsvp`, and the lock is enforced by the edge function in `netlify/edge-functions/gate.js`, which also guards the photos.
+
+Gallery photos reach guests through `/api/gallery` (the saved list) and `/api/photo` (a small function that fetches the Drive photo from Google, resized, and hands it on). Guests' phones never talk to Google, and Netlify's CDN keeps each photo for about six hours, so a photo swapped in Drive can take that long to change. Both are behind the same password gate as the page while the invitation is locked. No extra setup or keys are needed.
 
 Setup, once:
 
@@ -56,7 +61,7 @@ The tables are created automatically on the first dashboard or RSVP call, and co
 
 ## Still placeholder
 
-Story text and years, reception room, programme times, parking notes, the coordinator's name and number, and every photo except the invitation photo. Each RSVP is saved to the guest list and also kept in the guest's browser so their details page still works offline.
+Story text and years, reception room, programme times, parking notes, the coordinator's name and number, and every photo except the invitation photo (the gallery is filled from the dashboard). Each RSVP is saved to the guest list and also kept in the guest's browser so their details page still works offline.
 
 ## Deploy on Netlify
 
