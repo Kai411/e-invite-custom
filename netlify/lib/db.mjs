@@ -3,7 +3,7 @@
 //   TURSO_DATABASE_URL  libsql://<db>-<org>.turso.io   (turso db show <db> --url)
 //   TURSO_AUTH_TOKEN    database token                 (turso db tokens create <db>)
 //   DASHBOARD_PASSWORD  password for /dashboard
-//   INVITE_BASE_URL     optional, e.g. https://crystal-ryan-invitation.netlify.app (defaults to the site the dashboard runs on)
+//   INVITE_BASE_URL     optional, e.g. https://ryan-crystal-invitation.netlify.app (defaults to the site the dashboard runs on)
 import { createHash, timingSafeEqual, randomInt } from 'node:crypto';
 
 export const json = (body, status = 200) =>

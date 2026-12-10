@@ -25,7 +25,7 @@ Make each guest's link on the dashboard (`/dashboard/`, see below). A link carri
 - `stb`: the guest's name, with underscores for spaces. It is shown exactly as typed ("Kai and Family" stays "Kai and Family"), in the greeting ("Hi Kai and Family! We're inviting you…") and as "Reserved for…" on the ticket stub. An all-lowercase name is capitalised.
 - `stc`: the guest's record in the guest list, so their reply updates the right row.
 
-Example: `https://crystal-ryan-invitation.netlify.app/?sta=5ecb&stb=Kai_and_Family&stc=hzazybwkcj`
+Example: `https://ryan-crystal-invitation.netlify.app/?sta=5ecb&stb=Kai_and_Family&stc=hzazybwkcj`
 
 The plain link with no values still works: guests pick up to 5, and their reply is added to the list as a new row.
 
@@ -48,7 +48,7 @@ Setup, once:
    - `TURSO_DATABASE_URL`: the URL from step 3
    - `TURSO_AUTH_TOKEN`: the token from step 4
    - `DASHBOARD_PASSWORD`: a password for the dashboard, shared only with the couple
-   - `INVITE_BASE_URL` (optional): `https://crystal-ryan-invitation.netlify.app`, so links made from a preview still point at the live site
+   - `INVITE_BASE_URL` (optional): `https://ryan-crystal-invitation.netlify.app`, so links made from a preview still point at the live site
 6. Redeploy.
 
 The table is created automatically on the first dashboard or RSVP call. To create it by hand instead: `turso db shell atlas-of-us < db/schema.sql`.
