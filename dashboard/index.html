@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Guest list, The Atlas of Us</title>
+<title>Guest list, A Journey in Bloom</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Marcellus&display=swap" rel="stylesheet">
@@ -76,7 +76,10 @@ tr:last-child td{border-bottom:0}
 .login label{flex:1 1 220px}
 td small{display:block;font-size:.875rem;color:var(--ink-soft)}
 td.wait{color:var(--ink-soft)}
-td.note{max-width:22em;overflow-wrap:anywhere}
+td.pax small{display:block;margin-top:4px;color:var(--merlot)}
+.conf{display:inline-flex;gap:6px;align-items:center}
+.conf input{width:4.2em;font:inherit;font-size:1rem;padding:4px 6px;text-align:end;border:1px solid color-mix(in srgb,var(--champ) 70%,transparent);border-radius:4px;background:var(--ivory);color:var(--ink);font-variant-numeric:tabular-nums}
+.conf input:focus-visible{outline:2px solid var(--merlot);outline-offset:1px}
 td.tel{white-space:nowrap;font-variant-numeric:tabular-nums}
 td.empty{text-align:center;color:var(--ink-soft);padding:22px}
 .btn.ghost{border-color:color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn)}
@@ -92,7 +95,7 @@ td.num,td.st{white-space:nowrap}
 <body>
 <header class="top"><div class="in">
   <h1>Guest list</h1>
-  <p>The Atlas of Us, Ryan &amp; Crystal, 17 July 2027</p>
+  <p>A Journey in Bloom, Ryan &amp; Crystal, 17 July 2027</p>
 </div></header>
 
 <main class="main">
@@ -153,7 +156,7 @@ td.num,td.st{white-space:nowrap}
     <h2 id="list-h">Replies</h2>
     <div class="stats">
       <div class="stat"><b id="s-pax">0</b><span>Pax invited</span><small id="s-inv"></small></div>
-      <div class="stat"><b id="s-att">0</b><span>Attending</span><small>pax</small></div>
+      <div class="stat"><b id="s-att">0</b><span>Attending</span><small id="s-att-sub">pax confirmed</small></div>
       <div class="stat"><b id="s-not">0</b><span>Not attending</span><small>pax, from accepted invitations</small></div>
       <div class="stat"><b id="s-rej">0</b><span>Rejected</span><small id="s-rej-pax"></small></div>
       <div class="stat"><b id="s-wait">0</b><span>No response</span><small id="s-wait-inv"></small><em class="seats"><b id="s-wait-pax">0</b> seats allocated</em></div>
@@ -167,7 +170,7 @@ td.num,td.st{white-space:nowrap}
     </div>
     <div class="btns"><button class="btn" type="button" id="r-refresh">Refresh</button><button class="btn" type="button" id="r-csv">Download CSV</button></div>
     <p class="msg" id="r-msg" role="status"></p>
-    <div class="tablewrap"><table><thead><tr><th>Guest</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Email</th><th>Contact number</th><th>Suggestion</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Guest</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Contact number</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
   </section>
 </main>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
@@ -240,19 +243,31 @@ $('#b-csv').addEventListener('click',()=>download('invitation-links.csv',[['Gues
 let rows=[],filter='';
 const when=v=>v?new Date(v).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
 const statusCls={'Attending':'yes','Not Attending':'no','No Response':'wait'};
-/* Attending: seats the guest confirmed. Not attending: the rest of the seats on an accepted invitation.
+/* The RSVP form only asks for a name and a contact number, so an attending reply starts with pax "to confirm".
+   After calling the guest, type the number in the Attending column and save it.
+   Attending: seats confirmed. Not attending: the rest of the seats on an accepted invitation, once confirmed.
    Rejected: invitations declined outright. No response: invitations not answered yet. */
 const label=st=>({'Not Attending':'Rejected','No Response':'No response'})[st]||st;
-const split=r=>r.status==='Attending'?{att:r.pax||0,not:Math.max(0,r.max_pax-(r.pax||0))}:{att:null,not:null};
-const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const split=r=>r.status==='Attending'&&r.pax!=null?{att:r.pax,not:Math.max(0,r.max_pax-r.pax)}:{att:null,not:null};
+const plural=(n,w,p=w+'s')=>`${n} ${n===1?w:p}`;
+/* Attending column for an attending reply: a small number field plus Save, filled in after the couple call the guest */
+const paxCell=r=>{const td=el('td',{className:'num pax'}),f=el('form',{className:'conf'}),i=el('input',{type:'number',min:1,max:r.max_pax,step:1,inputMode:'numeric',value:r.pax??'',placeholder:'?',required:true});
+  i.setAttribute('aria-label',`Confirmed guests for ${r.guest_name}, up to ${r.max_pax}`);
+  const b=el('button',{type:'submit',className:'btn mini',textContent:r.pax==null?'Confirm':'Save'});f.append(i,b);td.append(f);
+  if(r.pax==null)td.append(el('small',{textContent:'to confirm'}));
+  f.addEventListener('submit',async e=>{e.preventDefault();const n=paxOf(i.value);
+    if(!n||n>r.max_pax)return flash($('#r-msg'),`Enter a whole number from 1 to ${r.max_pax} for ${r.guest_name}.`,true);
+    b.disabled=true;try{await api('PATCH','/api/invites',{id:r.id,pax:n});r.pax=n;draw();flash($('#r-msg'),`${r.guest_name}: ${plural(n,'guest')} confirmed.`)}catch(err){flash($('#r-msg'),err.message,true);b.disabled=false}});
+  return td};
 const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
   const acc=rows.filter(r=>r.status==='Attending'),rej=rows.filter(r=>r.status==='Not Attending'),wait=rows.filter(r=>r.status==='No Response');
-  const pax=sum(rows,r=>r.max_pax),att=sum(acc,r=>split(r).att),not=sum(acc,r=>split(r).not),rejPax=sum(rej,r=>r.max_pax),waitPax=sum(wait,r=>r.max_pax);
+  const todo=acc.filter(r=>r.pax==null),todoPax=sum(todo,r=>r.max_pax);
+  const pax=sum(rows,r=>r.max_pax),att=sum(acc,r=>split(r).att||0),not=sum(acc,r=>split(r).not||0),rejPax=sum(rej,r=>r.max_pax),waitPax=sum(wait,r=>r.max_pax);
   $('#s-pax').textContent=pax;$('#s-inv').textContent=plural(rows.length,'invitation');
-  $('#s-att').textContent=att;$('#s-not').textContent=not;
+  $('#s-att').textContent=att;$('#s-not').textContent=not;$('#s-att-sub').textContent=todo.length?`pax confirmed, ${plural(todo.length,'reply','replies')} to confirm`:'pax confirmed';
   $('#s-rej').textContent=rej.length;$('#s-rej-pax').textContent=`invitations, ${plural(rejPax,'seat')}`;
   $('#s-wait').textContent=wait.length;$('#s-wait-inv').textContent=wait.length===1?'invitation':'invitations';$('#s-wait-pax').textContent=waitPax;$('#s-wait-pax').parentNode.lastChild.textContent=waitPax===1?' seat allocated':' seats allocated';
-  $('#tally').textContent=rows.length?`${pax} pax invited = ${att} attending + ${not} not attending + ${rejPax} on rejected invitations + ${waitPax} awaiting a reply.`:'';
+  $('#tally').textContent=rows.length?`${pax} pax invited = ${att} attending + ${not} not attending + ${todoPax} on replies to confirm + ${rejPax} on rejected invitations + ${waitPax} awaiting a reply.`:'';
   const shown=filter?rows.filter(r=>r.status===filter):rows;
   $('#r-rows').replaceChildren(...shown.map(r=>{
     const link=el('td',{className:'link'});
@@ -264,10 +279,10 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
       el('td',{},el('span',{textContent:r.guest_name}),el('small',{textContent:`Invited ${when(r.created_at)}`})),
       el('td',{className:'st '+(statusCls[r.status]||'')},el('span',{textContent:label(r.status)}),el('small',{textContent:r.responded_at?when(r.responded_at):''})),
       el('td',{className:'num',textContent:r.max_pax}),
-      el('td',{className:'num',textContent:r.status==='Attending'?split(r).att:r.status==='Not Attending'?0:'–'}),
-      el('td',{className:'num',textContent:r.status==='Attending'?split(r).not:'–'}),
-      el('td',{textContent:r.name||''}),el('td',{textContent:r.email||''}),el('td',{className:'tel',textContent:r.phone||''}),el('td',{className:'note',textContent:r.suggestion||''}),link,el('td',{},del))}));
-  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:11,className:'empty',textContent:rows.length?'No guests with this status.':'No guests yet. Create a guest above to start the list.'})))};
+      r.status==='Attending'?paxCell(r):el('td',{className:'num',textContent:r.status==='Not Attending'?0:'–'}),
+      el('td',{className:'num',textContent:r.status==='Attending'?(split(r).not??'–'):'–'}),
+      el('td',{textContent:r.name||''}),el('td',{className:'tel',textContent:r.phone||''}),link,el('td',{},del))}));
+  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:9,className:'empty',textContent:rows.length?'No guests with this status.':'No guests yet. Create a guest above to start the list.'})))};
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
   try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
@@ -293,7 +308,7 @@ $('#lock-toggle').addEventListener('click',async()=>{const b=$('#lock-toggle'),t
 $('#lock-pw').addEventListener('submit',async e=>{e.preventDefault();const v=$('#lock-new').value.trim();
   if(v.length<4)return flash($('#lock-msg'),'The password needs 4 to 64 characters.',true);
   if(await saveLock({password:v})){$('#lock-new').value='';flash($('#lock-msg'),`Password saved. Share it with guests who use the plain link.`)}});
-$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Invited pax','Status','Attending','Not attending','Replied as','Email','Contact number','Suggestion','Link','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.max_pax,label(r.status),r.status==='Attending'?split(r).att:r.status==='Not Attending'?0:'',r.status==='Attending'?split(r).not:'',r.name,r.email,r.phone,r.suggestion,r.url,r.created_at,r.responded_at])]));
+$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Invited pax','Status','Attending','Not attending','Replied as','Contact number','Link','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.max_pax,label(r.status),r.status==='Attending'?(r.pax??'to confirm'):r.status==='Not Attending'?0:'',r.status==='Attending'?(split(r).not??''):'',r.name,r.phone,r.url,r.created_at,r.responded_at])]));
 if(pw.value)$('#login').requestSubmit();
 }
 </script>

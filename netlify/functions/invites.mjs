@@ -1,6 +1,7 @@
 // Dashboard API (password required in the x-dashboard-key header).
 //   GET    /api/invites            list every guest with their status
 //   POST   /api/invites            { guests: [{ name, pax }] } -> creates "No Response" records and returns their links
+//   PATCH  /api/invites            { id, pax } -> records the confirmed number of guests for an attending reply
 //   DELETE /api/invites?id=<id>    removes one record
 import { json, configured, authorised, db, cleanName, paxOf, newId, baseUrl, inviteUrl } from '../lib/db.mjs';
 
@@ -30,6 +31,20 @@ export default async (req) => {
         [r.id, r.guest_name, r.max_pax, r.url, r.status],
       ]));
       return json({ base, created }, 201);
+    }
+
+    if (req.method === 'PATCH') {
+      // the RSVP form no longer asks for numbers: the couple call the guest, then confirm pax here
+      const body = await req.json().catch(() => ({}));
+      const id = String(body.id || '');
+      const pax = paxOf(body.pax);
+      if (!id || !pax) return json({ error: 'bad_request' }, 400);
+      const [{ rows }] = await db(['SELECT status, max_pax FROM submissions WHERE id = ?', [id]]);
+      if (!rows.length) return json({ error: 'not_found' }, 404);
+      if (rows[0].status !== 'Attending') return json({ error: 'not_attending' }, 409);
+      if (pax > rows[0].max_pax) return json({ error: 'over_max', max: rows[0].max_pax }, 400);
+      await db(['UPDATE submissions SET pax = ? WHERE id = ?', [pax, id]]);
+      return json({ ok: true, id, pax });
     }
 
     if (req.method === 'DELETE') {
