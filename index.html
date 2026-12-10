@@ -403,7 +403,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
       <svg class="frame" aria-hidden="true"></svg>
       <div class="perf"></div>
       <div class="mono">R&amp;C</div>
-      <div><div class="admit">Admit two</div><p>Seat beside us, front row</p><p>Ticket <span class="serial">No. 1206</span></p></div>
+      <div><div class="admit" id="admit">Admit two</div><p id="seat">Seat beside us, front row</p><p>Ticket <span class="serial">No. 1206</span></p></div>
     </div>
   </div>
   <div class="motes" id="motes" aria-hidden="true"></div>
@@ -416,7 +416,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
       <div class="arch ph" data-photo="hero" data-art="0" data-alt="Ryan and Crystal laughing together in front of a dark wooden gate"></div>
       <svg class="arch-sprig" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
       <p class="opening">Some journeys are written in the stars. Ours led to each other.</p>
-      <p class="inv-body">With joyful hearts, Ryan &amp; Crystal invite you to celebrate the beginning of their forever.</p>
+      <p class="inv-body" id="invbody">With joyful hearts, Ryan &amp; Crystal invite you to celebrate the beginning of their forever.</p>
       <h2 class="inv-names">Ryan &amp; Crystal</h2>
       <p class="inv-date">Saturday, 17 July 2027, at K’Seena House</p>
     </div>
@@ -517,7 +517,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
           <div class="opts"><label class="opt" for="yes"><input type="radio" id="yes" name="att" value="yes" checked><span>Joyfully accept</span></label>
           <label class="opt" for="no"><input type="radio" id="no" name="att" value="no"><span>Regretfully decline</span></label></div>
         </fieldset>
-        <label for="gs">How many attending, including you<select id="gs" name="gs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label for="gs"><span id="gslbl">How many attending, including you</span><select id="gs" name="gs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
         <label for="nm">Your name<input id="nm" name="nm" autocomplete="name" required placeholder="Full name"></label>
         <label for="em">Email<input id="em" name="em" type="email" autocomplete="email" required placeholder="name@example.com" inputmode="email"></label>
         <label for="sg">A song, a wish or a suggestion<textarea id="sg" name="sg" rows="3" placeholder="Optional"></textarea></label>
@@ -626,6 +626,20 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 if(location.hash&&location.hash!=='#guest')history.replaceState(null,'',location.pathname+location.search);
 scrollTo(0,0);addEventListener('beforeunload',()=>scrollTo(0,0));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* personal links: ?sta=<max guests>&stb=<guest_name> */
+{const q=new URLSearchParams(location.search);
+  const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+  const n=parseInt(q.get('sta'),10),max=Number.isInteger(n)&&n>=1&&n<=20?n:null;
+  const raw=(q.get('stb')||'').replace(/_/g,' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,48);
+  const small=new Set(['and','of','the','&','n']);
+  const guest=raw.split(' ').filter(Boolean).map((w,i)=>{const l=w.toLocaleLowerCase();return i&&small.has(l)?l:l.replace(/(^|[-'’])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase())}).join(' ');
+  if(max){const sel=$('#gs');sel.replaceChildren(...Array.from({length:max},(_,i)=>{const o=document.createElement('option');o.textContent=i+1;return o}));
+    $('#gslbl').textContent=max>1?`How many attending, including you (up to ${max})`:'Attending';
+    $('#admit').textContent='Admit '+(words[max]||max);
+    const t=$('#ticket');t.setAttribute('aria-label',t.getAttribute('aria-label').replace(/Admit two\./,`Admit ${words[max]||max}.`))}
+  if(guest){$('#invbody').textContent=`Hi ${guest}! We’re inviting you to celebrate the beginning of our forever.`;$('#seat').textContent='Reserved for '+guest}
+}
 
 /* placeholder art, seeded per slot */
 const art=(n,tag='Photo placeholder')=>{let s=n*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
