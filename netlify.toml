@@ -18,3 +18,13 @@
   for = "/photos/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+[functions]
+  directory = "netlify/functions"
+
+# The dashboard is for the couple only: keep it out of search engines and caches.
+[[headers]]
+  for = "/dashboard/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

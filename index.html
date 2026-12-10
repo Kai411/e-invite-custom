@@ -323,6 +323,9 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .g-top{background:var(--merlot);color:var(--on-dark);text-align:center;padding:calc(64px + env(safe-area-inset-top,0px)) 24px 56px}
 .g-top h1{font-size:clamp(2.2rem,9vw,3rem);line-height:1.1;letter-spacing:-.01em}
 .g-top p{color:var(--on-dark-soft);margin:12px auto 0;max-width:28em}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.unsent{margin:16px auto 0;max-width:30em;color:var(--on-dark-soft)}
+.unsent .btn{margin-top:10px}
 .receipt{display:inline-grid;grid-template-columns:auto auto;gap:4px 18px;text-align:start;margin-top:22px;padding:14px 20px;border:1px solid color-mix(in srgb,var(--champ) 60%,transparent);border-radius:4px;font-size:1.05rem}
 .receipt dt{color:var(--on-dark-soft)}.receipt dd{margin:0;color:var(--on-dark)}
 .map{display:block;width:100%;height:auto;border:1px solid var(--champ);box-shadow:0 0 0 5px var(--ivory),0 0 0 6px color-mix(in srgb,var(--champ) 50%,transparent);margin:26px 0 10px;background:var(--ivory)}
@@ -513,6 +516,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
       <h2>Reserve your seat</h2>
       <p class="lede">Kindly reply by 1 June 2027.</p>
       <form id="f" novalidate>
+        <p class="hp" aria-hidden="true"><label>Leave this empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <fieldset><legend>Will you attend?</legend>
           <div class="opts"><label class="opt" for="yes"><input type="radio" id="yes" name="att" value="yes" checked><span>Joyfully accept</span></label>
           <label class="opt" for="no"><input type="radio" id="no" name="att" value="no"><span>Regretfully decline</span></label></div>
@@ -541,6 +545,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
     <h1 id="g-title">Thank you</h1>
     <p id="g-sub">Your reply is with Ryan &amp; Crystal. Everything you need for the day is below.</p>
     <dl class="receipt" id="g-receipt"></dl>
+    <div class="unsent" id="g-unsent" role="status" hidden><p>Your reply is saved on this device, but it didn’t reach Ryan &amp; Crystal yet. Please check your connection and try again.</p><button class="btn" type="button" id="resend">Send again</button></div>
   </header>
   <div class="band paper" style="padding-top:44px">
     <div class="wrap">
@@ -627,19 +632,24 @@ if(location.hash&&location.hash!=='#guest')history.replaceState(null,'',location
 scrollTo(0,0);addEventListener('beforeunload',()=>scrollTo(0,0));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* personal links: ?sta=<max guests>&stb=<guest_name> */
-{const q=new URLSearchParams(location.search);
+/* personal links: ?sta=<max guests>&stb=<guest_name> (underscores for spaces, shown exactly as typed) */
+const INVITE=(()=>{const q=new URLSearchParams(location.search);
   const words=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
-  const n=parseInt(q.get('sta'),10),max=Number.isInteger(n)&&n>=1&&n<=20?n:null;
+  /* sta is a 4-digit hex code, not the plain number: max guests in the high byte, a check byte in the low byte, then masked.
+     An edited or garbled code fails the check and the form falls back to 1 guest. Keep in step with encodeMax in dashboard/index.html. */
+  const decodeMax=v=>{if(!/^[0-9a-f]{4}$/i.test(v||''))return null;const x=parseInt(v,16)^0x5A3C,n=x>>8;return n>=1&&n<=20&&(x&255)===((n*167+91)&255)?n:null};
+  const max=q.has('sta')?decodeMax(q.get('sta'))||1:null;
+  /* stc is the guest's record in the guest list, so their reply updates the right row */
+  const id=/^[a-z0-9]{6,24}$/i.test(q.get('stc')||'')?q.get('stc'):'';
   const raw=(q.get('stb')||'').replace(/_/g,' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,48);
   const small=new Set(['and','of','the','&','n']);
-  const guest=raw.split(' ').filter(Boolean).map((w,i)=>{const l=w.toLocaleLowerCase();return i&&small.has(l)?l:l.replace(/(^|[-'’])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase())}).join(' ');
+  const guest=raw&&raw===raw.toLocaleLowerCase()?raw.split(' ').map((w,i)=>i&&small.has(w)?w:w.replace(/(^|[-'’])(\p{L})/gu,(m,x,y)=>x+y.toLocaleUpperCase())).join(' '):raw;
   if(max){const sel=$('#gs');sel.replaceChildren(...Array.from({length:max},(_,i)=>{const o=document.createElement('option');o.textContent=i+1;return o}));
     $('#gslbl').textContent=max>1?`How many attending, including you (up to ${max})`:'Attending';
     $('#admit').textContent='Admit '+(words[max]||max);
     const t=$('#ticket');t.setAttribute('aria-label',t.getAttribute('aria-label').replace(/Admit two\./,`Admit ${words[max]||max}.`))}
   if(guest){$('#invbody').textContent=`Hi ${guest}! We’re inviting you to celebrate the beginning of our forever.`;$('#seat').textContent='Reserved for '+guest}
-}
+  return {max,guest,id}})();
 
 /* placeholder art, seeded per slot */
 const art=(n,tag='Photo placeholder')=>{let s=n*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
@@ -836,13 +846,19 @@ f.addEventListener('submit',e=>{e.preventDefault();const nm=$('#nm'),em=$('#em')
   $('#err').textContent='';
   const yes=f.att.value==='yes';
   rsvp={name:nm.value.trim(),email:em.value.trim(),attending:yes,guests:yes?+gs.value:0,note:$('#sg').value.trim(),at:new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
-  try{localStorage.setItem(KEY,JSON.stringify(rsvp))}catch(e){}
-  location.hash='guest'});
+  const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+  sendRsvp().finally(()=>{btn.disabled=false;btn.textContent='Send my reply';location.hash='guest'})});
+const sendRsvp=()=>{const body={id:INVITE.id,att:rsvp.attending?'yes':'no',nm:rsvp.name,em:rsvp.email,gs:rsvp.guests,sg:rsvp.note,guest:INVITE.guest||'',max:INVITE.max||'',hp:f['bot-field'].value};
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+  return fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal})
+    .then(r=>{rsvp.sent=r.ok}).catch(()=>{rsvp.sent=false}).finally(()=>{clearTimeout(t);try{localStorage.setItem(KEY,JSON.stringify(rsvp))}catch(e){}const u=$('#g-unsent');if(u)u.hidden=rsvp.sent!==false})};
+$('#resend').addEventListener('click',e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sending…';sendRsvp().finally(()=>{b.disabled=false;b.textContent='Send again'})});
 const showGuest=()=>{
   const first=rsvp.name.split(/\s+/)[0];
   $('#g-title').textContent=rsvp.attending?`See you there, ${first}`:`We’ll miss you, ${first}`;
   $('#g-sub').textContent=rsvp.attending?'Your seat is saved. Everything you need for the day is below.':'Thank you for letting us know. You’ll be with us in spirit, and the details are here if plans change.';
   const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],...(rsvp.attending?[['Attending',rsvp.guests+(rsvp.guests>1?' guests':' guest')]]:[]),['Name',rsvp.name],['Email',rsvp.email]];
+  $('#g-unsent').hidden=rsvp.sent!==false;
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 };
 const isImg=v=>v&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(v);
