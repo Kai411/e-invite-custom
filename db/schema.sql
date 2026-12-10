@@ -11,8 +11,19 @@ CREATE TABLE IF NOT EXISTS submissions (
   pax          INTEGER,                          -- guests coming, including the guest
   name         TEXT,                             -- name typed in the RSVP form
   email        TEXT,
+  phone        TEXT,                             -- contact number, asked of guests who attend
   suggestion   TEXT,
   created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   responded_at TEXT
 );
 CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status);
+
+-- Invitation lock, set from the dashboard: invite_locked ('1'/'0') and invite_pw ('salt$hash', never the password itself).
+CREATE TABLE IF NOT EXISTS settings (
+  key   TEXT PRIMARY KEY,
+  value TEXT
+);
+
+-- Databases created before the contact number was added:
+--   ALTER TABLE submissions ADD COLUMN phone TEXT;
+-- (the functions run this themselves and ignore it if the column is already there)

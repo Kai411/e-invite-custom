@@ -4,7 +4,7 @@
 //   TURSO_AUTH_TOKEN    database token                 (turso db tokens create <db>)
 //   DASHBOARD_PASSWORD  password for /dashboard
 //   INVITE_BASE_URL     optional, e.g. https://ryan-crystal-invitation.netlify.app (defaults to the site the dashboard runs on)
-import { createHash, timingSafeEqual, randomInt } from 'node:crypto';
+import { createHash, timingSafeEqual, randomInt, randomBytes, pbkdf2Sync } from 'node:crypto';
 
 export const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -61,11 +61,18 @@ export const run = async (...stmts) => {
 // Keep in step with db/schema.sql.
 let ready = null;
 const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS submissions ( id TEXT PRIMARY KEY, guest_name TEXT NOT NULL, max_pax INTEGER NOT NULL CHECK (max_pax BETWEEN 1 AND 20), url TEXT, status TEXT NOT NULL DEFAULT 'No Response' CHECK (status IN ('No Response', 'Attending', 'Not Attending')), pax INTEGER, name TEXT, email TEXT, suggestion TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), responded_at TEXT )`,
+  `CREATE TABLE IF NOT EXISTS submissions ( id TEXT PRIMARY KEY, guest_name TEXT NOT NULL, max_pax INTEGER NOT NULL CHECK (max_pax BETWEEN 1 AND 20), url TEXT, status TEXT NOT NULL DEFAULT 'No Response' CHECK (status IN ('No Response', 'Attending', 'Not Attending')), pax INTEGER, name TEXT, email TEXT, phone TEXT, suggestion TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), responded_at TEXT )`,
   `CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status)`,
+  `CREATE TABLE IF NOT EXISTS settings ( key TEXT PRIMARY KEY, value TEXT )`,
 ];
+// Columns added after launch: add them to older tables, ignoring "already there".
+const MIGRATIONS = ['ALTER TABLE submissions ADD COLUMN phone TEXT'];
+const setup = async () => {
+  await run(...SCHEMA.map((s) => [s]));
+  for (const m of MIGRATIONS) await run([m]).catch((e) => { if (!/duplicate column/i.test(e.message)) throw e; });
+};
 export const db = async (...stmts) => {
-  ready ||= run(...SCHEMA.map((s) => [s])).catch((e) => { ready = null; throw e; });
+  ready ||= setup().catch((e) => { ready = null; throw e; });
   await ready;
   return run(...stmts);
 };
@@ -84,7 +91,38 @@ export const baseUrl = (req) => {
   try { return new URL(env || new URL(req.url).origin).origin; } catch { return new URL(req.url).origin; }
 };
 
+// stc = record id + a 4-hex seal of (id, max guests). The invitation checks the seal against sta,
+// so an edited sta is spotted before the guest replies. Keep in step with seal() in index.html.
+export const seal = (id, n) => {
+  let h = 0x811c9dc5;
+  for (const c of `${id}:${n}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return (h & 0xffff).toString(16).padStart(4, '0');
+};
+
+// Accepts a sealed stc (14 characters) or an older unsealed one (the bare id).
+export const parseStc = (v) => {
+  const s = String(v || '');
+  if (!/^[a-z0-9]{6,24}$/i.test(s)) return null;
+  return /^[a-z0-9]{10}[0-9a-f]{4}$/i.test(s) ? { id: s.slice(0, 10), seal: s.slice(10).toLowerCase() } : { id: s, seal: null };
+};
+
 export const inviteUrl = (base, id, name, pax) => {
-  const q = new URLSearchParams({ sta: encodeMax(pax), stb: name.replace(/ /g, '_'), stc: id });
+  const q = new URLSearchParams({ sta: encodeMax(pax), stb: name.replace(/ /g, '_'), stc: id + seal(id, pax) });
   return `${base}/?${q}`;
 };
+
+// Invitation lock, stored in the settings table:
+//   invite_locked  '1' or '0' (unlocked until a password is set and the lock is turned on)
+//   invite_pw      'salt$hash' (PBKDF2-SHA256, 20000 rounds); the gate in netlify/edge-functions/gate.js checks it the same way
+export const PBKDF2_ROUNDS = 20000;
+export const hashPassword = (password) => {
+  const salt = randomBytes(16).toString('hex');
+  return `${salt}$${pbkdf2Sync(String(password), salt, PBKDF2_ROUNDS, 32, 'sha256').toString('hex')}`;
+};
+export const getSettings = async () => {
+  const [{ rows }] = await db(["SELECT key, value FROM settings WHERE key IN ('invite_locked', 'invite_pw')"]);
+  const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  return { locked: m.invite_locked === '1' && Boolean(m.invite_pw), has_password: Boolean(m.invite_pw) };
+};
+export const putSetting = (key, value) =>
+  db(['INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, value]]);
