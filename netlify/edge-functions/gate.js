@@ -83,7 +83,7 @@ const page = (next, wrong) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>The Atlas of Us, Ryan &amp; Crystal</title>
+<title>A Journey in Bloom, Ryan &amp; Crystal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Marcellus&display=swap" rel="stylesheet">
 <style>
@@ -93,7 +93,7 @@ const page = (next, wrong) => `<!DOCTYPE html>
 html,body{margin:0;min-height:100%;overflow-x:clip}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 body{min-height:100svh;display:grid;place-items:center;padding:24px 18px;font:400 1.0625rem/1.5 var(--text);color:var(--ink);
-  background:radial-gradient(ellipse 70% 55% at 50% 42%,color-mix(in srgb,var(--champ) 26%,transparent),transparent 72%),linear-gradient(180deg,var(--merlot),var(--merlot-deep) 70%,var(--night))}
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,#fff4dc,transparent 70%),linear-gradient(180deg,#f8f3e8,#efe6d2 60%,color-mix(in srgb,var(--olive) 24%,var(--ivory)))}
 .card{width:min(100%,380px);background:var(--ivory);padding:34px 28px 28px;text-align:center;border-radius:6px;box-shadow:0 0 0 1px var(--champ),0 0 0 6px var(--ivory),0 0 0 7px color-mix(in srgb,var(--champ) 60%,transparent),0 30px 40px color-mix(in srgb,var(--night) 70%,transparent)}
 .mono{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--champ);box-shadow:0 0 0 4px var(--ivory),0 0 0 5px color-mix(in srgb,var(--champ) 55%,transparent);font:400 1.2rem/1 var(--display);color:var(--merlot)}
 h1{margin:0;font:400 1.75rem/1.15 var(--display);color:var(--merlot);letter-spacing:-.01em}
@@ -108,7 +108,7 @@ button:hover{background:var(--merlot-deep)}
 </style></head>
 <body><main class="card">
   <div class="mono" aria-hidden="true">R&amp;C</div>
-  <h1>The Atlas of Us</h1>
+  <h1>A Journey in Bloom</h1>
   <div class="names">Ryan &amp; Crystal</div>
   <p>This invitation is private. Please enter the password you were given with it.</p>
   <form method="POST" action="/__gate">

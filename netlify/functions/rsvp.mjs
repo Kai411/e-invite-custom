@@ -1,6 +1,7 @@
 // Public: the invitation's RSVP form posts here.
 // With a known ?stc= code it updates that guest's record; without one (the plain link) it adds a new row.
-// The number of guests is capped at the max stored for that guest, so editing the link can't raise it.
+// The form asks for a name, a contact number and, when attending, how many are coming (up to the max on the link).
+// The number is capped at the max saved for that guest, so editing the link can't raise it.
 import { json, configured, db, cleanName, paxOf, newId, parseStc, seal } from '../lib/db.mjs';
 
 const text = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
@@ -26,13 +27,15 @@ export default async (req) => {
   if (b.hp) return json({ ok: true }); // honeypot filled: quietly ignore bots
 
   const name = text(b.nm, 80);
-  const email = text(b.em, 120);
-  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'invalid' }, 400);
+  if (!name) return json({ error: 'invalid' }, 400);
   const attending = b.att === 'yes';
   const status = attending ? 'Attending' : 'Not Attending';
-  const suggestion = text(b.sg, 1000);
-  const phone = attending ? text(b.ph, 24) : null;
-  if (attending && !(/^\+?[\d\s()\-]{7,24}$/.test(phone) && (phone.match(/\d/g) || []).length >= 7)) return json({ error: 'invalid_phone' }, 400);
+  // contact number: required when attending, optional when declining, checked whenever it's given
+  const phone = text(b.ph, 24) || null;
+  if ((attending || phone) && !(/^\+?[\d\s()\-]{7,24}$/.test(phone || '') && (phone.match(/\d/g) || []).length >= 7)) return json({ error: 'invalid_phone' }, 400);
+  // older pages may still send these; keep them if present
+  const email = text(b.em, 120) || null;
+  const suggestion = text(b.sg, 1000) || null;
   const now = new Date().toISOString();
 
   try {
@@ -43,7 +46,7 @@ export default async (req) => {
       if (rows.length) {
         // the saved max always wins; a seal that doesn't match the saved max means the link was edited
         if (ref.seal && ref.seal !== seal(id, rows[0].max_pax)) console.warn('rsvp: edited link for', id);
-        const pax = attending ? Math.min(Math.max(paxOf(b.gs) || 1, 1), rows[0].max_pax) : 0;
+        const pax = attending ? Math.min(paxOf(b.gs) || 1, rows[0].max_pax) : 0;
         await db([
           'UPDATE submissions SET status = ?, pax = ?, name = ?, email = ?, phone = ?, suggestion = ?, responded_at = ? WHERE id = ?',
           [status, pax, name, email, phone, suggestion, now, id],
