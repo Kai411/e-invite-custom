@@ -17,7 +17,7 @@ It is a single `index.html` with no build step.
 
 **The gallery (The memories)** is set from the dashboard, from Google Drive, with no code change: see "Gallery photos" below. Until a list is saved there, the gallery shows illustrated placeholders.
 
-**The other photos** (the invitation photo and the three story photos) are files in `photos/` listed in the `PHOTOS` object near the top of the script in `index.html`, for example `hero: 'photos/hero.jpg'`. Empty slots show the illustrated placeholders, each labelled with its slot name: Story 1 to 3 are `story0` to `story2`. The page waits on a short loader until the listed photos and the first few gallery photos have downloaded.
+**The other photos** (the invitation photo and the three story photos) are files in `photos/` listed in the `PHOTOS` object near the top of the script in `index.html`, for example `hero: 'photos/hero.webp'` (WebP, about 720 px wide, keeps the page light). Empty slots show the illustrated placeholders, each labelled with its slot name: Story 1 to 3 are `story0` to `story2`. The page waits on a short loader until the listed photos and the first few gallery photos have downloaded.
 
 ## Personal links
 
@@ -58,6 +58,19 @@ Setup, once:
 6. Redeploy.
 
 The tables are created automatically on the first dashboard or RSVP call, and columns added later (such as the contact number) are added to existing tables. To create it by hand instead: `turso db shell atlas-of-us < db/schema.sql`.
+
+## Performance
+
+Measured with Lighthouse 12 (mobile and desktop presets) and a scripted scroll through every section in Chromium with mobile emulation and CPU throttling. Before this work: Lighthouse mobile 87, desktop 97, and at 4x slower CPU scrolling ran at about 15 fps.
+
+What keeps it fast:
+
+- Decorative animations (petals, light rays, motes, nodding doodles, the garden crowd and bunting) only run while their section is on screen. Off screen they stop, so the browser keeps no layers for them.
+- Sections far from the screen (`#destination` down to the footer, and the garden finale) use `content-visibility: auto`, so the browser skips their style, layout and paint until they come near.
+- Scrolling only updates the growing plant while the story is on screen and the dawn while the finale is, and only writes what changed.
+- The story's sky draws pre-made sprites instead of new gradients on every frame, and stops drawing once the dawn has covered it.
+- Calm mode for slower phones: if scrolling runs below about 40 fps for a stretch (or the phone has very little memory or Data Saver on), the decoration stays still and the petals and motes are hidden. The artwork is the same. `?lite=1` or `?lite=0` forces it on or off for testing.
+- Fonts are served from `assets/fonts` (SIL Open Font License, licence files alongside), with the two first-screen fonts preloaded, so there is no extra connection before the first paint.
 
 ## Still placeholder
 
