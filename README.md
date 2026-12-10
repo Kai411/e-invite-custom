@@ -31,12 +31,13 @@ The plain link with no values still works: guests pick up to 5, and their reply 
 
 ## Dashboard and guest list (Turso)
 
-`/dashboard/` is password protected and has two parts:
+`/dashboard/` is password protected and has three parts:
 
-- **Invitation links**: type a guest name and max pax and press Create link. The guest is saved to the list as **No Response** with their link. "Many guests" takes one guest per line (`Kai and Family, 4`) and creates them all at once, with Copy all and CSV.
-- **Replies**: every guest with their status (No Response, Attending, Not Attending), pax, the name and email they replied with, their suggestion and a Copy link button, with totals, filters and a CSV download.
+- **Create guest**: type a guest name and max pax and press Create guest. The guest is saved to the list as **No response** with their personal link. "Create many guests" takes one guest per line (`Kai and Family, 4`) and creates them all at once, with Copy all and CSV.
+- **Invitation lock**: set the invitation password and lock or unlock the invitation at any time. It starts unlocked. When locked, guests opening their personal link go straight in (and their device is remembered); anyone using the plain link sees a password page. Saving a new password asks everyone to enter it again. Changes apply within 15 seconds. The password is stored hashed (PBKDF2), never as text.
+- **Replies**: totals (pax invited, attending, not attending, rejected, no response with seats allocated), filters, and each guest's status, pax, name, email, contact number, suggestion and link, with a CSV download.
 
-Data lives in one Turso table, `submissions` (see `db/schema.sql`). The browser never talks to Turso: the dashboard calls `/api/invites` (password required) and the invitation's RSVP form calls `/api/rsvp`, both Netlify Functions in `netlify/functions/`.
+Data lives in Turso: the `submissions` table and a small `settings` table for the lock (see `db/schema.sql`). The browser never talks to Turso: the dashboard calls `/api/invites` and `/api/settings` (password required), the RSVP form calls `/api/rsvp`, and the lock is enforced by the edge function in `netlify/edge-functions/gate.js`, which also guards the photos.
 
 Setup, once:
 
@@ -51,7 +52,7 @@ Setup, once:
    - `INVITE_BASE_URL` (optional): `https://ryan-crystal-invitation.netlify.app`, so links made from a preview still point at the live site
 6. Redeploy.
 
-The table is created automatically on the first dashboard or RSVP call. To create it by hand instead: `turso db shell atlas-of-us < db/schema.sql`.
+The tables are created automatically on the first dashboard or RSVP call, and columns added later (such as the contact number) are added to existing tables. To create it by hand instead: `turso db shell atlas-of-us < db/schema.sql`.
 
 ## Still placeholder
 
