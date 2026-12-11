@@ -77,6 +77,10 @@ const MIGRATIONS = [
   'ALTER TABLE submissions ADD COLUMN angpao TEXT',
   'ALTER TABLE submissions ADD COLUMN ceremony INTEGER',
   'ALTER TABLE submissions ADD COLUMN table_no INTEGER',
+  // solemnisation seats per RSVP (0..its pax); replaces the earlier yes/no `ceremony` tick
+  'ALTER TABLE submissions ADD COLUMN ceremony_pax INTEGER',
+  // a ticked RSVP from before becomes "all its pax"; the tick is cleared so this only ever runs once per row
+  'UPDATE submissions SET ceremony_pax = COALESCE(pax, max_pax), ceremony = NULL WHERE ceremony = 1',
 ];
 const setup = async () => {
   await run(...SCHEMA.map((s) => [s]));

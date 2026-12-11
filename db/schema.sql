@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS submissions (
   family       INTEGER NOT NULL DEFAULT 0,       -- 1 = family member (sees family-only programme items)
   attended     INTEGER,                          -- 1 once marked as arrived on the day (Attendance List)
   angpao       TEXT,                             -- 'Ryan' or 'Crystal': whose side received the angpao
-  ceremony     INTEGER,                          -- 1 when the invitation has a place at the solemnisation (80 pax max)
+  ceremony     INTEGER,                          -- old yes/no solemnisation tick, converted to ceremony_pax and cleared
+  ceremony_pax INTEGER,                          -- solemnisation seats for this RSVP, 0 to its pax (80 pax max in total)
   table_no     INTEGER,                          -- reception table, 1 to 20 (10 seats each)
   created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   responded_at TEXT
@@ -38,5 +39,6 @@ CREATE TABLE IF NOT EXISTS settings (
 --   ALTER TABLE submissions ADD COLUMN angpao TEXT;
 --   ALTER TABLE submissions ADD COLUMN ceremony INTEGER;
 --   ALTER TABLE submissions ADD COLUMN table_no INTEGER;
+--   ALTER TABLE submissions ADD COLUMN ceremony_pax INTEGER;
 -- The seating plan's layout is the settings key 'venue' (see netlify/lib/venue.mjs).
 -- (the functions run these themselves and ignore them if the column is already there)
