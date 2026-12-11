@@ -140,7 +140,16 @@ footer .credit a:hover{text-decoration-style:solid}
 /* story */
 .sky{background:var(--night);color:var(--on-dark);overflow:clip}
 .sky-bg{position:sticky;top:0;height:100svh;margin-bottom:-100svh;overflow:hidden}
-.sky-bg canvas{display:block;width:100%;height:100%}
+/* sunlit specks and petals drifting down: each one moves on the GPU only (translate, rotate, scale, opacity) */
+.specks{position:absolute;inset:0;overflow:hidden;will-change:opacity}
+.specks i{position:absolute;top:0;left:var(--x);width:var(--w);height:var(--w);translate:0 var(--y);animation:sk-fall var(--t) linear var(--del) infinite,sk-sway var(--sw) ease-in-out var(--del) infinite alternate}
+.specks .g{margin:calc(var(--w)/-2);background:radial-gradient(closest-side,var(--lamp),color-mix(in srgb,var(--lamp) 0%,transparent));opacity:.5;animation:sk-fall var(--t) linear var(--del) infinite,sk-sway var(--sw) ease-in-out var(--del) infinite alternate,sk-glow var(--gl) ease-in-out var(--del) infinite alternate}
+.specks .f{height:calc(var(--w)*.53);border-radius:50%;background:var(--c);opacity:.9;animation:sk-fall var(--t) linear var(--del) infinite,sk-sway var(--sw) ease-in-out var(--del) infinite alternate,sk-spin var(--sp) linear var(--del) infinite,sk-flip var(--fl) ease-in-out var(--del) infinite alternate}
+@keyframes sk-fall{from{translate:0 -40px}to{translate:0 calc(100svh + 40px)}}
+@keyframes sk-sway{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+@keyframes sk-glow{from{opacity:.2}to{opacity:.75}}
+@keyframes sk-spin{to{rotate:var(--rot)}}
+@keyframes sk-flip{from{scale:1 .55}to{scale:1 1}}
 .sky-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 120% 80% at 50% 0%,color-mix(in srgb,var(--merlot) 55%,transparent),transparent 70%)}
 .story-head{position:relative;z-index:2;padding:clamp(80px,16vw,128px) 24px 8svh max(10vw,38px)}
 @media (min-width:900px){.story-head{padding-left:calc(50% - 400px)}}
@@ -161,7 +170,12 @@ footer .credit a:hover{text-decoration-style:solid}
 .plant{display:none}
 .js .grow{height:400svh}
 .js .grow-stage{position:sticky;top:0;height:100svh;overflow:hidden}
-.js .plant{display:block;position:absolute;left:50%;bottom:2svh;width:min(70vw,320px);height:80svh;transform:translateX(-50%);z-index:2;overflow:visible}
+.js .plant{display:block;position:absolute;left:50%;bottom:2svh;width:min(70vw,320px);height:80svh;transform:translateX(-50%);z-index:2;overflow:visible;pointer-events:none}
+.pl-box{position:absolute;left:50%;bottom:0;width:100%;aspect-ratio:200/420;transform:translateX(-50%)}
+.pl-box svg{position:absolute;overflow:visible}
+.pl-box .pl,.pl-stem,.pl-stem>svg{will-change:transform,opacity}
+.pl-stem{position:absolute;overflow:hidden}
+.pl-stem>svg{inset:0;width:100%;height:100%}
 .js .gs{position:absolute;inset:0;padding:0;pointer-events:none}
 .js .gs-photo{z-index:1}.js .gs-text{z-index:3}
 .js .gs-text{position:absolute;left:3vw;top:44svh;width:min(46vw,360px);padding:14px 13px 16px;opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -182,7 +196,7 @@ footer .credit a:hover{text-decoration-style:solid}
   .js .gs[data-i="1"] .gs-text{left:auto;right:max(4vw,calc(50% - 500px))}
   .js .gs[data-i="1"] .gs-photo{right:auto;left:max(4vw,calc(50% - 480px))}
 }
-.plant .bob{transform-box:fill-box;transform-origin:50% 100%;animation:bob 5s ease-in-out infinite alternate}
+.plant .bob{position:absolute;inset:0;transform-origin:50% 90.5%;animation:bob 5s ease-in-out infinite alternate}
 @keyframes bob{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
 .ring{display:inline-block;width:40px;height:40px;vertical-align:-12px;margin-left:4px}
 .ring .spark{transform-origin:31px 9px;animation:spark 2.4s ease-in-out infinite}
@@ -454,11 +468,12 @@ footer .btn{color:var(--ivory)}
 }
 /* Performance: a section that is off screen stops its decorative animations, so the browser keeps no layers for them (JS adds .idle).
    A phone that can't keep up with scrolling gets the calm version, with the same artwork standing still (JS adds .lite). */
-.idle :is(.motes i,.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.petals i,.btn.big){animation:none!important}
+.idle :is(.specks i,.motes i,.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.petals i,.btn.big){animation:none!important}
 .lite :is(.motes,.petals){display:none}
+.lite .specks i:nth-child(n+11){display:none}
 .lite :is(.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.btn.big){animation:none!important}
 .lite .rays i{filter:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.specks i{translate:0 var(--y0)}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -539,14 +554,14 @@ footer .btn{color:var(--ivory)}
   </section>
 
   <section class="sky" id="story">
-    <div class="sky-bg" aria-hidden="true"><canvas id="stars"></canvas><div class="rays"><i></i><i></i></div><i class="dawn" id="dawn"></i></div>
+    <div class="sky-bg" aria-hidden="true"><div class="specks" id="specks"></div><div class="rays"><i></i><i></i></div><i class="dawn" id="dawn"></i></div>
     <header class="story-head">
       <h2>Our story</h2>
       <p class="lede">Three seasons, one path between them.</p>
     </header>
     <div class="grow" id="grow">
       <div class="grow-stage">
-        <svg class="plant" id="plant" viewBox="0 0 200 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+        <div class="plant" id="plant" aria-hidden="true"><div class="pl-box" id="plbox"></div></div>
       <article class="gs on" data-i="0">
         <div class="gs-text"><div class="ms-yr">2024</div><h3>The First Seed</h3><p class="ms-kick">A little hello</p><p>Two lives crossed paths. What began as a simple conversation became the start of something neither of us expected.</p></div>
         <figure class="gs-photo"><div class="ph" data-photo="story0" data-art="1" data-tag="Story 1: The First Seed"></div><figcaption>Where it started</figcaption></figure>
@@ -731,8 +746,8 @@ const root=document.documentElement,cover=$('#cover');
 root.classList.add('js');
 /* A phone that can't keep up with scrolling gets a calmer version of the decoration: the same artwork, standing still.
    Decided from the device (very little memory, data saver), then watched while scrolling (see watchFrames). ?lite=1 or ?lite=0 forces it on or off. */
-let lite=false,skyN=60,sizeSkyNow=()=>{};
-const setLite=()=>{if(lite)return;lite=true;root.classList.add('lite');skyN=24;sizeSkyNow();try{sessionStorage.setItem('lite','1')}catch(e){}};
+let lite=false;
+const setLite=()=>{if(lite)return;lite=true;root.classList.add('lite');try{sessionStorage.setItem('lite','1')}catch(e){}};
 let liteLocked=false;
 {const q=new URLSearchParams(location.search).get('lite'),cn=navigator.connection||{};let was=false;try{was=sessionStorage.getItem('lite')==='1'}catch(e){}
   if(q==='0')liteLocked=true;
@@ -909,27 +924,11 @@ $('#motes').innerHTML=Array.from({length:18},()=>`<i style="left:${(8+rnd()*84).
   $$('.sunlit').forEach((sec,i)=>sec.insertAdjacentHTML('afterbegin',cluster(i%2?'br':'tl')))}
 
 /* ---------- story: blinking sky, travelling line, photos over text ---------- */
-const story=$('#story'),cv=$('#stars'),cx=cv.getContext('2d');
-const sky=Array.from({length:60},()=>({x:rnd(),y:rnd(),r:rnd()*2.6+2.6,p:rnd()*6.28,s:.6+rnd()*1.4,b:rnd()<.45,c:Math.floor(rnd()*3)}));
-let skyD=1,skyOn=false,skyCol='#d9c5a0',lampCol='#fff4dc';
-const sizeSky=()=>{const d=skyD=lite?1:Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;cx.setTransform(d,0,0,d,0,0);const cs=getComputedStyle(root);skyCol=cs.getPropertyValue('--champ-soft').trim();lampCol=cs.getPropertyValue('--lamp').trim();glowS=null;const m=document.createElement('i');document.body.append(m);petalCols=['--blush','--ivory','--champ-soft'].map(v=>{m.style.color=`var(${v})`;return getComputedStyle(m).color});m.remove();petalS=[]};
-let petalCols=['#e6c9c9','#f2ebdd','#c9a7ab'];
-/* the specks are drawn once into small sprites; each frame only moves, turns and fades them */
-let glowS=null,petalS=[];
-const mkSprite=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c};
-const buildSprites=()=>{
-  glowS=mkSprite(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,lampCol);r.addColorStop(1,'rgba(255,244,220,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
-  petalS=petalCols.map(c=>mkSprite(60,32,g=>{g.fillStyle=c;g.beginPath();g.ellipse(30,16,30,16,0,0,6.283);g.fill()}))};
-const drawSky=t=>{if(!skyOn)return;
-  if(cv._o!=null&&+cv._o<.02){if(!reduce)requestAnimationFrame(drawSky);return}   /* faded out behind the dawn: nothing to draw */
-  if(!glowS)buildSprites();
-  const W=cv.clientWidth,H=cv.clientHeight,k=t/1000,d=skyD;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,W,H);
-  for(let q=0,s;q<skyN&&(s=sky[q]);q++){const fall=reduce?0:k*14*s.s,y=((s.y*H+fall-scrollY*.08)%H+H)%H,x=s.x*W+(reduce?0:Math.sin(k*.6*s.s+s.p)*18);
-    if(s.b){/* a speck of sunlight that swells and fades */const a=reduce?.5:.25+.5*Math.max(0,Math.sin(k*.9*s.s+s.p)),R=s.r*3.2;cx.globalAlpha=a;cx.drawImage(glowS,x-R,y-R,R*2,R*2)}
-    else{/* a petal tumbling down */const an=reduce?s.p:s.p+k*s.s*.8,sy=.55+.45*Math.sin(k*1.7*s.s+s.p),c=Math.cos(an)*s.r/20,n=Math.sin(an)*s.r/20;cx.globalAlpha=.9;cx.setTransform(d*c,d*n,-d*n*sy,d*c*sy,d*x,d*y);cx.drawImage(petalS[s.c],-30,-16);cx.setTransform(d,0,0,d,0,0)}}
-  cx.globalAlpha=1;if(!reduce)requestAnimationFrame(drawSky)};
-sizeSkyNow=()=>{if(skyOn)sizeSky()};
-new IntersectionObserver(es=>{const on=es[0].isIntersecting;if(on&&!skyOn){skyOn=true;sizeSky();requestAnimationFrame(drawSky)}skyOn=on}).observe(story);
+const story=$('#story'),cv=$('#specks');
+/* 22 specks of sunlight and petals; CSS moves them, so scrolling and idle frames cost the main thread nothing */
+cv.innerHTML=Array.from({length:22},(_,i)=>{const sp=.6+rnd()*1.4,r=rnd()*2.6+2.6,t=(60/sp).toFixed(1),del=(-rnd()*60/sp).toFixed(1),x=(rnd()*100).toFixed(1),y0=(rnd()*100).toFixed(0),sw=(5/sp+rnd()*2).toFixed(1);
+  return i%9<4?`<i class="g" style="--x:${x}%;--w:${(r*6.4).toFixed(0)}px;--t:${t}s;--del:${del}s;--sw:${sw}s;--gl:${(3/sp+rnd()).toFixed(1)}s;--y:-60px;--y0:${y0}svh"></i>`
+  :`<i class="f" style="--x:${x}%;--w:${(r*3).toFixed(0)}px;--c:var(${['--blush','--ivory','--champ-soft'][i%3]});--t:${t}s;--del:${del}s;--sw:${sw}s;--sp:${(7.8/sp).toFixed(1)}s;--rot:${rnd()<.5?-360:360}deg;--fl:${(1.85/sp).toFixed(1)}s;--y:-60px;--y0:${y0}svh"></i>`}).join('');
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const seg=(p,a,b)=>clamp((p-a)/(b-a));
@@ -942,39 +941,63 @@ const leafD='M0 0C10-15 40-20 64-5C42 9 14 11 0 0Z';
 const leafSvg=(fill,d=leafD,rib='M5 -.5C20-5 38-6 56-4')=>`<path d="${d}" ${HD.edge(1.1,fill)}/><path d="${rib}" ${HD.stitch(.9)}/><path d="${d}" transform="translate(.9 -.7)" ${HD.ink(1.1)}/>`;
 const coty=f=>leafSvg(f,'M0 0C6-8 20-11 30-3C20 5 7 6 0 0Z','M3 -.4C10-3 18-4 26-2.6');
 const stemD='M100 380C97 346 104 312 100 278S95 214 100 176 103 136 100 118';
-plant.innerHTML=`
-<g class="soil">${HD.patch('M6 430Q16 392 58 386Q100 376 142 386Q184 392 194 430Z','color-mix(in srgb,var(--champ) 55%,var(--merlot-deep))',1.2)}${HD.patch('M40 392Q70 378 100 380Q130 378 160 392Q130 388 100 390Q70 388 40 392Z','color-mix(in srgb,var(--olive) 70%,var(--ivory))',.9)}
-  <g fill="color-mix(in srgb,var(--ink) 45%,transparent)"><circle cx="54" cy="404" r="1.6"/><circle cx="78" cy="414" r="1.2"/><circle cx="132" cy="402" r="1.5"/><circle cx="150" cy="416" r="1.1"/><circle cx="110" cy="420" r="1.3"/></g></g>
-<g class="bob">
-<path id="stem-ink" d="${stemD}" fill="none" stroke="${HD.INK}" stroke-width="8.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" transform="translate(.8 -.6)"/>
-<path id="stem-edge" d="${stemD}" fill="none" stroke="var(--ivory)" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
-<path id="stem" d="${stemD}" fill="none" stroke="var(--olive)" stroke-width="5.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
-<g id="coty" transform="translate(100 352)"><g class="lf" data-s="-1"><g transform="rotate(-28)">${coty('color-mix(in srgb,var(--olive) 70%,var(--ivory))')}</g></g><g class="lf" data-s="1"><g transform="scale(-1 1) rotate(-28)">${coty('color-mix(in srgb,var(--olive) 70%,var(--ivory))')}</g></g></g>
-<g id="lv1" transform="translate(101 292)"><g class="lf" data-s="-1"><g transform="scale(-1 1) rotate(-18)">${leafSvg('var(--olive)')}</g></g><g class="lf" data-s="1"><g transform="rotate(-24)">${leafSvg('color-mix(in srgb,var(--olive) 82%,var(--ivory))')}</g></g></g>
-<g id="lv2" transform="translate(99 206)"><g class="lf" data-s="-1"><g transform="scale(-.8 .8) rotate(-30)">${leafSvg('color-mix(in srgb,var(--olive) 82%,var(--ivory))')}</g></g><g class="lf" data-s="1"><g transform="scale(.8) rotate(-16)">${leafSvg('var(--olive)')}</g></g></g>
-<g id="bud" transform="translate(100 118)"><g>${HD.patch('M0 4C-12 -6-10-30 0-40C10-30 12-6 0 4Z','var(--blush)',.9)}<path d="M0 2C-4-12-3-26 0-36" ${HD.stitch(.8)}/>${HD.patch('M0 6C-10 4-15-6-13-12C-8-8-4-4 0-2C4-4 8-8 13-12C15-6 10 4 0 6Z','color-mix(in srgb,var(--olive) 85%,var(--ivory))',.8)}</g></g>
-<g id="bloom" transform="translate(100 104)"><g><use href="#df-leaf" x="-48" y="-2" width="44" height="44" transform="rotate(-60 -26 20)" style="--pc:var(--olive)"/><use href="#df-daisy" x="-60" y="-60" width="120" height="120" style="--pc:color-mix(in srgb,var(--merlot) 42%,var(--ivory))"/><use href="#df-tiny" x="-20" y="-20" width="40" height="40" style="--pc:var(--ivory);--ps:color-mix(in srgb,var(--champ) 80%,transparent)"/></g></g>
-</g>
-<g id="seed" transform="translate(100 384) scale(1.7)">
-  <g id="seed-l">${HD.patch('M0-13C-9-12-12-4-10 3C-8 7-3 8 0 8Z','color-mix(in srgb,var(--champ) 70%,var(--merlot-deep))',.8)}</g>
-  <g id="seed-r">${HD.patch('M0-13C9-12 12-4 10 3C8 7 3 8 0 8Z','color-mix(in srgb,var(--champ) 82%,var(--merlot-deep))',.8)}</g>
-</g>`;
-const $p=id=>plant.querySelector(id),stemEls=['#stem','#stem-edge','#stem-ink'].map($p);
-const setG=(el,base,k,extra='')=>{el.setAttribute('transform',`${base} scale(${Math.max(.001,k).toFixed(3)})${extra}`);el.style.opacity=k>.02?1:0};
+/* each part is its own small layer: growing only scales, slides and fades them, so nothing is repainted while scrolling.
+   box = [x,y,w,h] in the 200x420 drawing, anchor = the point it grows from */
+const part=(id,[x,y,w,h],[ax,ay],inner,cls='pl')=>`<svg class="${cls}"${id?` id="${id}"`:''} viewBox="${x} ${y} ${w} ${h}" style="left:${x/2}%;top:${y/4.2}%;width:${w/2}%;height:${h/4.2}%;transform-origin:${((ax-x)/w*100).toFixed(2)}% ${((ay-y)/h*100).toFixed(2)}%">${inner}</svg>`;
+const ST=[86,108,28,284],TIP=[-6,-6,12,12];
+const stemPaths=`<path d="${stemD}" fill="none" stroke="${HD.INK}" stroke-width="8.5" stroke-linecap="round" transform="translate(.8 -.6)"/><path d="${stemD}" fill="none" stroke="var(--ivory)" stroke-width="9" stroke-linecap="round"/><path d="${stemD}" fill="none" stroke="var(--olive)" stroke-width="5.5" stroke-linecap="round"/>`;
+const tipDots=`<circle cx=".8" cy="-.6" r="4.25" fill="${HD.INK}"/><circle r="4.5" fill="var(--ivory)"/><circle r="2.75" fill="var(--olive)"/>`;
+const seedHalf=(d,f)=>`<g transform="translate(100 384) scale(1.7)">${HD.patch(d,f,.8)}</g>`;
+$('#plbox').innerHTML=
+ part('',[0,370,200,70],[100,400],`<g class="soil">${HD.patch('M6 430Q16 392 58 386Q100 376 142 386Q184 392 194 430Z','color-mix(in srgb,var(--champ) 55%,var(--merlot-deep))',1.2)}${HD.patch('M40 392Q70 378 100 380Q130 378 160 392Q130 388 100 390Q70 388 40 392Z','color-mix(in srgb,var(--olive) 70%,var(--ivory))',.9)}
+  <g fill="color-mix(in srgb,var(--ink) 45%,transparent)"><circle cx="54" cy="404" r="1.6"/><circle cx="78" cy="414" r="1.2"/><circle cx="132" cy="402" r="1.5"/><circle cx="150" cy="416" r="1.1"/><circle cx="110" cy="420" r="1.3"/></g></g>`,'soil')
++`<div class="bob">`
++`<div class="pl-stem" id="stemw" style="left:${ST[0]/2}%;top:${ST[1]/4.2}%;width:${ST[2]/2}%;height:${ST[3]/4.2}%"><svg viewBox="${ST.join(' ')}">${stemPaths}</svg></div>`
++`<svg class="pl" id="stip" viewBox="${TIP.join(' ')}" style="left:${(100+TIP[0])/2}%;top:${(380+TIP[1])/4.2}%;width:${TIP[2]/2}%;height:${TIP[3]/4.2}%">${tipDots}</svg>`
++part('coty',[58,318,84,50],[100,352],`<g transform="translate(100 352)"><g transform="rotate(-28)">${coty('color-mix(in srgb,var(--olive) 70%,var(--ivory))')}</g><g transform="scale(-1 1) rotate(-28)">${coty('color-mix(in srgb,var(--olive) 70%,var(--ivory))')}</g></g>`)
++part('lv1',[18,244,166,66],[101,292],`<g transform="translate(101 292)"><g transform="scale(-1 1) rotate(-18)">${leafSvg('var(--olive)')}</g><g transform="rotate(-24)">${leafSvg('color-mix(in srgb,var(--olive) 82%,var(--ivory))')}</g></g>`)
++part('lv2',[34,162,130,64],[99,206],`<g transform="translate(99 206)"><g transform="scale(-.8 .8) rotate(-30)">${leafSvg('color-mix(in srgb,var(--olive) 82%,var(--ivory))')}</g><g transform="scale(.8) rotate(-16)">${leafSvg('var(--olive)')}</g></g>`)
++part('bud',[76,68,48,66],[100,118],`<g transform="translate(100 118)">${HD.patch('M0 4C-12 -6-10-30 0-40C10-30 12-6 0 4Z','var(--blush)',.9)}<path d="M0 2C-4-12-3-26 0-36" ${HD.stitch(.8)}/>${HD.patch('M0 6C-10 4-15-6-13-12C-8-8-4-4 0-2C4-4 8-8 13-12C15-6 10 4 0 6Z','color-mix(in srgb,var(--olive) 85%,var(--ivory))',.8)}</g>`)
++part('bloom',[0,4,200,200],[100,104],`<g transform="translate(100 104)"><use href="#df-leaf" x="-48" y="-2" width="44" height="44" transform="rotate(-60 -26 20)" style="--pc:var(--olive)"/><use href="#df-daisy" x="-60" y="-60" width="120" height="120" style="--pc:color-mix(in srgb,var(--merlot) 42%,var(--ivory))"/><use href="#df-tiny" x="-20" y="-20" width="40" height="40" style="--pc:var(--ivory);--ps:color-mix(in srgb,var(--champ) 80%,transparent)"/></g>`)
++`</div>`
++part('seed-l',[60,340,80,70],[100,384],seedHalf('M0-13C-9-12-12-4-10 3C-8 7-3 8 0 8Z','color-mix(in srgb,var(--champ) 70%,var(--merlot-deep))'))
++part('seed-r',[60,340,80,70],[100,384],seedHalf('M0-13C9-12 12-4 10 3C8 7 3 8 0 8Z','color-mix(in srgb,var(--champ) 82%,var(--merlot-deep))'));
+const plbox=$('#plbox'),$p=id=>plbox.querySelector(id);
+/* the box keeps the drawing's 200:420 shape inside the plant area, pinned bottom-centre (like preserveAspectRatio xMidYMax meet) */
+const fitPlant=()=>{const r=plant.getBoundingClientRect();if(!r.width||!r.height)return;const w=Math.min(r.width,r.height*200/420);plbox.style.width=w+'px'};
+new ResizeObserver(fitPlant).observe(plant);fitPlant();
+/* where the stem is at each height, so the rounded tip can ride the top of the growing stem */
+const stemX=(()=>{const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg'),pa=document.createElementNS(NS,'path');pa.setAttribute('d',stemD);sv.append(pa);sv.style.cssText='position:absolute;width:0;height:0';document.body.append(sv);
+  const L=pa.getTotalLength(),pts=[];for(let i=0;i<=120;i++){const q=pa.getPointAtLength(L*i/120);pts.push([q.y,q.x])}sv.remove();pts.sort((a,b)=>a[0]-b[0]);
+  return y=>{let i=1;while(i<pts.length-1&&pts[i][0]<y)i++;const [y0,x0]=pts[i-1],[y1,x1]=pts[i];return x0+(x1-x0)*clamp((y-y0)/((y1-y0)||1))}})();
+/* the plant's look at growth P (0..1): transform and opacity for each moving part */
+const sc=k=>Math.max(.001,k).toFixed(3);
+const plantAt=P=>{const pop=seg(P,.02,.13),stem=easeO(seg(P,.05,.8)),cut=118+(1-stem)*262,off=((cut-ST[1])/ST[3]*100).toFixed(2);
+  const g=k=>[`scale(${sc(k)})`,k>.02?1:0],b=back(seg(P,.7,.8)),bl=seg(P,.84,.97),bo=back(bl);
+  return [
+    /* seed halves: offsets are in drawing units, written as % of their own 80x70 box */
+    ['#seed-l',`translate(${(-11.9*pop/.8).toFixed(2)}%,${(5.1*pop/.7).toFixed(2)}%) rotate(${(-38*pop).toFixed(1)}deg)`],
+    ['#seed-r',`translate(${(11.9*pop/.8).toFixed(2)}%,${(5.1*pop/.7).toFixed(2)}%) rotate(${(38*pop).toFixed(1)}deg)`],
+    /* the stem is revealed from the soil up: its clip window slides up while the drawing inside stays put */
+    ['#stemw',`translateY(${off}%)`],['#stemw>svg',`translateY(-${off}%)`],
+    ['#stip',`translate(${((stemX(cut)-100)/TIP[2]*100).toFixed(1)}%,${((cut-380)/TIP[3]*100).toFixed(1)}%)`,stem>.01?1:0],
+    ['#coty',...g(back(seg(P,.12,.24)))],['#lv1',...g(back(seg(P,.34,.46)))],['#lv2',...g(back(seg(P,.52,.62)))],
+    ['#bud',...g(b*(1-easeO(bl)))],
+    ['#bloom',`scale(${sc(bo)}) rotate(${(-50*(1-bl)).toFixed(1)}deg)`,bo>.02?1:0]]};
+const css=(el,t,o)=>{if(el._t!==t){el._t=t;el.style.transform=t}if(o!=null&&el._op!==o){el._op=o;el.style.opacity=o}};
+/* Where the browser can tie animations to scrolling (Chrome, Edge, Safari 26+), the growth runs as a scroll-linked
+   CSS animation sampled from plantAt, so the compositor moves the plant and scrolling costs the page no script.
+   Elsewhere, or with reduced motion (which turns CSS animations off), the scroll handler sets the same values. */
+const sda=!reduce&&CSS.supports('animation-timeline:view()')&&CSS.supports('animation-range:contain 0% contain 100%');
+if(sda){const N=200,frames={};
+  for(let i=0;i<=N;i++){const pct=+(i/N*100).toFixed(2);for(const [sel,t,o] of plantAt(i/N))(frames[sel]||=[]).push(`${pct}%{transform:${t}${o!=null?`;opacity:${o}`:''}}`)}
+  let rules='.js .grow{view-timeline:--grow block}\n';
+  Object.entries(frames).forEach(([sel,f],k)=>{rules+=`@keyframes pl${k}{${f.join('')}}\n.js #plbox ${sel}{animation:pl${k} linear both;animation-timeline:--grow;animation-range:contain 0% contain 100%}\n`});
+  const st=document.createElement('style');st.textContent=rules;document.head.append(st)}
 let stageOn=0;
 let lastP=-1;
 const tick=()=>{const r=grow.getBoundingClientRect(),vh=innerHeight,P=Math.round(clamp(-r.top/Math.max(1,r.height-vh))*4000)/4000;if(P===lastP)return;lastP=P;
-  /* seed splits and lifts, the stem draws itself up, leaves unfold, a bud forms, then it blooms */
-  const pop=seg(P,.02,.13),stem=easeO(seg(P,.05,.8));
-  $p('#seed-l').setAttribute('transform',`translate(${(-7*pop).toFixed(2)} ${(3*pop).toFixed(2)}) rotate(${(-38*pop).toFixed(1)})`);
-  $p('#seed-r').setAttribute('transform',`translate(${(7*pop).toFixed(2)} ${(3*pop).toFixed(2)}) rotate(${(38*pop).toFixed(1)})`);
-  stemEls.forEach(e=>e.setAttribute('stroke-dashoffset',(1-stem).toFixed(4)));
-  setG($p('#coty'),'translate(100 352)',back(seg(P,.12,.24)));
-  setG($p('#lv1'),'translate(101 292)',back(seg(P,.34,.46)));
-  setG($p('#lv2'),'translate(99 206)',back(seg(P,.52,.62)));
-  const b=back(seg(P,.7,.8)),bl=seg(P,.84,.97);
-  setG($p('#bud'),'translate(100 118)',b*(1-easeO(bl)));
-  setG($p('#bloom'),'translate(100 104)',back(bl),` rotate(${(-50*(1-bl)).toFixed(1)})`);
+  if(!sda)for(const [sel,t,o] of plantAt(P))css($p(sel),t,o);
   const i=P<.34?0:P<.67?1:2;if(i!==stageOn){stageOn=i;stages.forEach((g,k)=>g.classList.toggle('on',k===i))}};
 /* ---------- garden finale ---------- */
 {
@@ -1043,7 +1066,7 @@ const step=t=>{raf=0;watchFrames(t);if(growOn)tick();if(finOn)dawnTick()};
 addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(step)},{passive:true});
 new IntersectionObserver(es=>es.forEach(e=>{growOn=e.isIntersecting;tick()}),{rootMargin:'120px 0px'}).observe(grow);
 new IntersectionObserver(es=>es.forEach(e=>{finOn=e.isIntersecting;dawnTick()}),{rootMargin:'120px 0px'}).observe(fin);
-const ro=new ResizeObserver(()=>{if(growOn)tick();if(skyOn)sizeSky()});ro.observe(story);
+const ro=new ResizeObserver(()=>{if(growOn)tick()});ro.observe(story);
 
 /* ---------- flip-clock countdown ---------- */
 const target=new Date(2027,6,17,8,0,0),cd=$('#cd');
