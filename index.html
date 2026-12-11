@@ -849,9 +849,16 @@ const buildGal=list=>{GAL=list;
       im.addEventListener('error',()=>{tiles=tiles.filter(x=>x!==b);b.remove();layoutGal(true)})}
     return b});
   layoutGal(true)};
-const galleryList=(async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
-  const r=await fetch('/api/gallery',{signal:c.signal});clearTimeout(t);if(!r.ok)return null;
-  const l=((await r.json()).photos||[]).filter(e=>typeof e==='string'&&/^(drive:[\w-]{20,80}|https:\/\/\S+)$/.test(e)).slice(0,40);return l.length?l:null}catch(e){return null}})();
+/* /api/gallery also carries the timeline photos: one place per story stage, '' where the couple haven't added one */
+const okEntry=e=>typeof e==='string'&&/^(drive:[\w-]{20,80}|https:\/\/\S+)$/.test(e);
+const saved=(async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
+  const r=await fetch('/api/gallery',{signal:c.signal});clearTimeout(t);return r.ok?await r.json():null}catch(e){return null}})();
+const galleryList=saved.then(d=>{const l=(d&&Array.isArray(d.photos)?d.photos:[]).filter(okEntry).slice(0,40);return l.length?l:null});
+const storyList=saved.then(d=>(d&&Array.isArray(d.story)?d.story:[]).slice(0,3).map(e=>okEntry(e)?e:''));
+/* a story photo from the dashboard replaces that stage's illustration; one that can't be opened puts the illustration back */
+storyList.then(l=>l.forEach((e,i)=>{const ph=$(`[data-photo="story${i}"]`);if(!e||!ph)return;
+  fill(ph,gsrc(e,900),+ph.dataset.art,ph.dataset.alt||'',ph.dataset.tag);
+  const im=ph.querySelector('img');if(im)im.addEventListener('error',()=>fill(ph,'',+ph.dataset.art,'',ph.dataset.tag))}));
 buildGal(GAL);new ResizeObserver(()=>layoutGal(false)).observe(gal);
 galleryList.then(l=>{if(l)buildGal(l)});
 
@@ -1122,6 +1129,7 @@ const loaded=(()=>{const base=[PHOTOS.hero,PHOTOS.story0,PHOTOS.story1,PHOTOS.st
   const jobs=base.map(preload);
   /* the gallery list comes from the dashboard: wait for it, then hold the loader only for the first few photos */
   jobs.push(galleryList.then(l=>Promise.all((l||GAL).slice(0,6).map(e=>gsrc(e,900)).filter(isImg).map(preload))));
+  jobs.push(storyList.then(l=>Promise.all(l.filter(Boolean).map(e=>gsrc(e,900)).map(preload))));
   if(document.fonts&&document.fonts.ready)jobs.push(document.fonts.ready.catch(()=>{}));
   let n=0;const bar=$('#ldbar'),tot=jobs.length||1;jobs.forEach(j=>j.then(()=>{n++;bar&&bar.style.setProperty('--p',(n/tot).toFixed(3))}));
   const t0=performance.now();

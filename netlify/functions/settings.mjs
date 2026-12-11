@@ -1,11 +1,13 @@
 // Dashboard API for the invitation lock and the gallery (password required in the x-dashboard-key header).
-//   GET  /api/settings                                    { locked, has_password, gallery: [entries] }
-//   POST /api/settings { password?, locked?, gallery? }   set a new invitation password, lock or unlock, and/or replace
+//   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''] }
+//   POST /api/settings { password?, locked?, gallery?, story? }
+//                                                         set a new invitation password, lock or unlock, and/or replace
 //                                                         the gallery with the pasted Google Drive links (text or array;
-//                                                         400 bad_links with the lines it couldn't read, nothing saved)
+//                                                         400 bad_links with the lines it couldn't read, nothing saved),
+//                                                         and/or the timeline photos (array, one link or '' per story stage)
 // A new password gets a new salt, so everyone who opened the invitation with the old one is asked again.
 import { json, configured, authorised, getSettings, putSetting, hashPassword } from '../lib/db.mjs';
-import { parseGallery, MAX_PHOTOS } from '../lib/gallery.mjs';
+import { parseGallery, parseStory, MAX_PHOTOS } from '../lib/gallery.mjs';
 
 export default async (req) => {
   if (!Netlify.env.get('DASHBOARD_PASSWORD') || !configured()) return json({ error: 'not_configured' }, 500);
@@ -24,6 +26,11 @@ export default async (req) => {
       if (bad.length) return json({ error: 'bad_links', bad }, 400);
       if (photos.length > MAX_PHOTOS) return json({ error: 'too_many', max: MAX_PHOTOS }, 400);
       await putSetting('gallery', JSON.stringify(photos));
+    }
+    if (Array.isArray(b.story)) {
+      const { story, bad } = parseStory(b.story);
+      if (bad.length) return json({ error: 'bad_links', bad }, 400);
+      await putSetting('story', JSON.stringify(story));
     }
     if (typeof b.locked === 'boolean') {
       if (b.locked && !(await getSettings()).has_password) return json({ error: 'no_password' }, 400);
