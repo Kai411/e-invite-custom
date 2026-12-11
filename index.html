@@ -338,6 +338,9 @@ footer .credit a:hover{text-decoration-style:solid}
 .gal button:hover .ph{transform:scale(1.04)}
 @container (max-width:150px){.gal .ph-tag{font-size:.6875rem;padding:4px 6px;left:5px;bottom:5px}}
 @media (min-width:640px){.gal,.gal-row{gap:12px}}
+.gal-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:26px 0 0}
+.gal-more .btn{gap:8px}.gal-more svg{width:18px;height:18px}
+#galn{font-size:1rem;color:var(--ink-soft)}
 dialog{padding:0;border:0;background:transparent;max-width:min(92vw,720px);width:100%}
 dialog::backdrop{background:color-mix(in srgb,var(--night) 74%,transparent);-webkit-backdrop-filter:blur(10px) saturate(.9);backdrop-filter:blur(10px) saturate(.9)}
 dialog{max-height:100svh;overflow:visible}
@@ -684,6 +687,7 @@ footer .btn{color:var(--ivory)}
     <div class="mem-wrap">
       <div class="wrap" style="margin:0"><h2>Our Favourite Chapters</h2><p class="lede">A glimpse into the story we’ve been writing together.</p></div>
       <div class="gal" id="gal"></div>
+      <p class="gal-more"><a class="btn dark" id="galall" href="gallery.html">View all photos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span id="galn"></span></p>
     </div>
     <dialog id="lb"><div class="ph" id="lbph"></div><form method="dialog"><button class="btn" type="submit">Close</button></form></dialog>
   </section>
@@ -903,8 +907,11 @@ const layoutGal=force=>{const W=gal.clientWidth;if(!W||(W===galW&&!force))return
     for(let j=i-1;j>=0&&i-j<=4;j--){sum+=ar[j];const h=(W-g*(i-j-1))/sum,c=best[j]+(h-target)**2;if(c<best[i]){best[i]=c;cut[i]=j}}}
   const rows=[];for(let i=n;i>0;i=cut[i])rows.unshift([cut[i],i]);
   gal.replaceChildren(...rows.map(([j,i])=>{const r=document.createElement('div');r.className='gal-row';r.append(...tiles.slice(j,i));return r}))};
+/* the invitation shows the first few; "View all photos" opens the full gallery page (gallery.html) with its slideshow */
+const GAL_SHOW=8;
 const buildGal=list=>{GAL=list;
-  tiles=list.map((src,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.setAttribute('aria-label','Open photo '+(i+1));b.style.setProperty('--ar',GAR[i%GAR.length]);
+  const more=list.length-Math.min(list.length,GAL_SHOW);$('#galn').textContent=more>0?`and ${more} more`:'';
+  tiles=list.slice(0,GAL_SHOW).map((src,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.setAttribute('aria-label','Open photo '+(i+1));b.style.setProperty('--ar',GAR[i%GAR.length]);
     const ph=document.createElement('div');ph.className='ph';b.append(ph);fill(ph,gsrc(src,900),i+6,'Photo '+(i+1),'Gallery '+(i+1));
     const im=ph.querySelector('img');
     if(im){const set=()=>{if(im.naturalWidth){b.style.setProperty('--ar',(im.naturalWidth/im.naturalHeight).toFixed(4));layoutGal(true)}};im.loading='eager';im.complete&&im.naturalWidth?queueMicrotask(set):im.addEventListener('load',set);
@@ -925,6 +932,7 @@ storyList.then(l=>l.forEach((e,i)=>{const ph=$(`[data-photo="story${i}"]`);if(!e
 /* reply-by date set in the dashboard */
 saved.then(d=>{const v=d&&d.rsvp_by,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return;const t=$('#rsvpby');
   t.dateTime=v;t.textContent=new Date(Date.UTC(+m[1],m[2]-1,+m[3])).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})});
+$('#galall').href='gallery.html'+location.search; /* keeps a personal link's name and code */
 buildGal(GAL);new ResizeObserver(()=>layoutGal(false)).observe(gal);
 galleryList.then(l=>{if(l)buildGal(l)});
 

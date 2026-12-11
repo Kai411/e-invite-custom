@@ -140,7 +140,7 @@ export default async (req, context) => {
 
   if (same(readCookie(req), good)) return context.next();
 
-  const isPage = url.pathname === '/' || url.pathname === '/index.html';
+  const isPage = ['/', '/index.html', '/gallery', '/gallery.html'].includes(url.pathname);
   if (isPage && (await knownGuest(url.searchParams.get('stc')))) {
     const res = await context.next();
     const out = new Response(res.body, res);
@@ -153,4 +153,4 @@ export default async (req, context) => {
   return html(page(url.pathname + url.search, false), 401);
 };
 
-export const config = { path: ['/', '/index.html', '/photos/*', '/api/photo', '/api/gallery', '/__gate'] };
+export const config = { path: ['/', '/index.html', '/gallery', '/gallery.html', '/photos/*', '/api/photo', '/api/gallery', '/__gate'] };
