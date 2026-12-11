@@ -113,6 +113,16 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .unlatch .door.l{transform:rotateY(4deg)}
 .unlatch .door.r{transform:rotateY(-4deg)}
 .unlatch .door{transition-duration:.5s}
+.bird{position:absolute;left:55%;top:-9.4%;width:16%;aspect-ratio:1;z-index:4;pointer-events:none;rotate:8deg}
+.bird svg{display:block;width:100%;height:100%;overflow:visible;animation:bd-hop 4.6s ease-in-out 1s infinite}
+.bird .wing{transform-box:view-box;transform-origin:30px 33px}
+@keyframes bd-hop{0%,78%,92%,100%{transform:none}84%{transform:translateY(-6%) rotate(-4deg)}88%{transform:translateY(0) rotate(3deg)}}
+.open .bird{animation:bd-fly 1.7s cubic-bezier(.45,0,.7,.4) .15s forwards}
+.open .bird svg{animation:none}
+.open .bird .wing{animation:bd-flap .14s ease-in-out infinite alternate}
+@keyframes bd-fly{0%{transform:none;opacity:1}12%{transform:translate(-4px,-14px) scale(1.04)}100%{transform:translate(min(48vw,560px),-75svh) scale(.55) rotate(-12deg);opacity:0}}
+@keyframes bd-flap{from{transform:rotate(18deg)}to{transform:rotate(-62deg) scaleY(1.15)}}
+@media (prefers-reduced-motion:reduce){.bird svg{animation:none}.open .bird{animation:none;opacity:0;transition:opacity .4s}}
 .hedge{position:absolute;left:0;right:0;bottom:0;height:clamp(100px,21svh,220px);z-index:1;pointer-events:none;width:100%}
 .cue{z-index:3;position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:var(--on-dark-soft);font-size:1rem;opacity:0;transition:opacity .6s}
 .gone .cue{opacity:1}
@@ -499,11 +509,11 @@ footer .btn{color:var(--ivory)}
 }
 /* Performance: a section that is off screen stops its decorative animations, so the browser keeps no layers for them (JS adds .idle).
    A phone that can't keep up with scrolling gets the calm version, with the same artwork standing still (JS adds .lite). */
-.idle .tap i::after{animation:none!important}
+.idle .tap i::after,.idle .bird svg{animation:none!important}
 .idle :is(.ready .door,.specks i,.motes i,.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.petals i,.btn.big){animation:none!important}
 .lite :is(.motes,.petals){display:none}
 .lite .specks i:nth-child(n+11){display:none}
-.lite .tap i::after{animation:none!important}
+.lite .tap i::after,.lite .bird svg{animation:none!important}
 .lite :is(.ready .door,.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.btn.big){animation:none!important}
 .lite .rays i{filter:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.specks i{translate:0 var(--y0)}}
@@ -567,6 +577,7 @@ footer .btn{color:var(--ivory)}
       </div>
     </div>
     <svg class="vines" id="vines" viewBox="0 0 420 360" aria-hidden="true"></svg>
+    <div class="bird" aria-hidden="true"><svg viewBox="0 0 60 60" id="bird"></svg></div>
   </div>
   <div class="rays" aria-hidden="true"><i></i><i></i></div>
   <div class="motes" id="motes" aria-hidden="true"></div>
@@ -966,6 +977,15 @@ $('#motes').innerHTML=Array.from({length:18},()=>`<i style="left:${(8+rnd()*84).
       if(i%3===1)out+=bloom(x+(rnd()-.5)*8,y+(rnd()-.5)*8,6+rnd()*3.5,blooms[(i>>1)%3])})}
   out+=bloom(188,18,8,'var(--blush)','df-bloom')+bloom(232,18,8,'var(--blush)','df-bloom')+bloom(210,10,12,'var(--ivory)','df-daisy');
   $('#vines').innerHTML=stem+out;
+  /* a little bird perched on the arch; it flies off when the doors open (CSS .open .bird) */
+  {const body='color-mix(in srgb,var(--merlot) 50%,var(--ivory))',wing='var(--merlot)',leg=`stroke="${HD.INK}" stroke-width="1.1" stroke-linecap="round" fill="none"`;
+   $('#bird').innerHTML=`<path d="M29 45L28 52.5M26 52.5H30.5M34 45L35 52.5M33 52.5H37.5" ${leg}/>`
+    +HD.patch('M40 33Q50 28 57 25.5Q56 31 53 35Q48 38.5 43 40Z',wing,.55)
+    +HD.blob(32,36,13,10,body,.6)
+    +`<ellipse cx="29" cy="40" rx="8" ry="5" fill="var(--ivory)" opacity=".75"/>`
+    +HD.blob(20,26.5,8.4,8,body,.6,false)
+    +`<path d="M12.6 24.6L6.5 26.8L12.6 28.8Z" fill="var(--champ)" stroke="${HD.INK}" stroke-width=".7" stroke-linejoin="round"/><circle cx="17.6" cy="24.8" r="1.4" fill="var(--ink)"/><circle cx="17.2" cy="24.3" r=".45" fill="var(--ivory)"/><ellipse cx="17" cy="29.5" rx="2.2" ry="1.3" fill="var(--blush)" opacity=".9"/>`
+    +`<g class="wing">${HD.patch('M27 32Q37 26.5 46 33Q38 41.5 27 38.5Z',wing,.55)}</g>`}
   /* hedge: layered vectors, far to near: pale tree line, back hedge, front hedge, then doodle flowers */
   const tone=p=>`color-mix(in srgb,var(--olive) ${p}%,var(--ivory))`;
   let far='',trees='',bush='',front='',fl='';
