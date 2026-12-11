@@ -297,7 +297,7 @@ footer .credit a:hover{text-decoration-style:solid}
 @container (max-width:150px){.gal .ph-tag{font-size:.6875rem;padding:4px 6px;left:5px;bottom:5px}}
 @media (min-width:640px){.gal,.gal-row{gap:12px}}
 dialog{padding:0;border:0;background:transparent;max-width:min(92vw,720px);width:100%}
-dialog::backdrop{background:color-mix(in srgb,var(--night) 88%,transparent)}
+dialog::backdrop{background:color-mix(in srgb,var(--night) 74%,transparent);-webkit-backdrop-filter:blur(10px) saturate(.9);backdrop-filter:blur(10px) saturate(.9)}
 dialog{max-height:100svh;overflow:visible}
 dialog .ph{position:relative;aspect-ratio:var(--ar,.8);width:min(92vw,720px,calc((100svh - 120px)*var(--ar,.8)));height:auto;margin:0 auto;border:8px solid var(--ivory)}
 dialog form{display:flex;justify-content:center;margin-top:14px}
@@ -487,6 +487,7 @@ footer .btn{color:var(--ivory)}
 .lite .specks i:nth-child(n+11){display:none}
 .lite :is(.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.btn.big){animation:none!important}
 .lite .rays i{filter:none!important}
+.lite dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--night) 88%,transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.specks i{translate:0 var(--y0)}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
