@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A Journey in Bloom, Ryan &amp; Crystal</title>
-<meta name="claude:search" content="A mobile-first wedding e-invitation for Ryan and Crystal called A Journey in Bloom: a daylight garden in merlot, olive, ivory and champagne. A garden gate opens onto a welcome, the couple's story follows a path through three seasons, then the venue, programme, gallery and a short RSVP.">
+<meta name="claude:search" content="A mobile-first wedding e-invitation for Ryan and Crystal called A Journey in Bloom: a daylight garden in merlot, olive, ivory and champagne. A garden gate opens onto a welcome, the couple's story follows a path through four seasons, then the venue, programme, gallery and a short RSVP.">
 <meta name="description" content="Ryan and Crystal invite you to celebrate their wedding on 17 July 2027 at K’Seena House.">
 <link rel="preload" href="assets/fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/eb-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,7 +20,7 @@
 @font-face{font-family:'Oswald';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/oswald-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Oswald';font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/oswald-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 /* VOICE  grace and a warm welcome: a daylight garden, soft light, lots of air
-   IDEA   a garden gate opens onto the welcome; the story is a path through three seasons, from a first seed to a promise
+   IDEA   a garden gate opens onto the welcome; the story is a path through four seasons, from a first seed to a promise
    PICTURE an ivory stone arch with climbing blossoms and painted doors; a golden path with photographs that settle over each chapter; a painted map on the guest page
    COLOUR ivory and sage grounds, olive greenery, merlot for headings and accents, champagne linework
    TYPE   Marcellus (display, deco serif) + EB Garamond (text)
@@ -164,11 +164,12 @@ footer .credit a:hover{text-decoration-style:solid}
 .gs-text h3{font-size:clamp(1.45rem,5.6vw,2.2rem);line-height:1.15;letter-spacing:-.01em;margin:2px 0 4px;color:var(--merlot)}
 .gs-text p{margin:0;color:var(--ink);font-size:1rem;line-height:1.5}
 .gs-text .ms-kick{margin:0 0 6px}
+.gs-text p+p:not(.ms-kick){margin-top:.55em}
 .gs-photo{position:relative;width:min(70vw,360px);aspect-ratio:4/5;margin:22px 0 0}
 .gs-photo .ph{position:absolute;inset:0;border:8px solid var(--ivory);border-bottom-width:34px;border-radius:3px;background:var(--ivory);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent),0 18px 30px color-mix(in srgb,var(--olive-deep) 26%,transparent)}
 .gs-photo figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:italic;color:var(--ink-soft);font-size:1rem}
 .plant{display:none}
-.js .grow{height:400svh}
+.js .grow{height:500svh}
 .js .grow-stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .js .plant{display:block;position:absolute;left:50%;bottom:2svh;width:min(70vw,320px);height:80svh;transform:translateX(-50%);z-index:2;overflow:visible;pointer-events:none}
 .pl-box{position:absolute;left:50%;bottom:0;width:100%;aspect-ratio:200/420;transform:translateX(-50%)}
@@ -182,19 +183,35 @@ footer .credit a:hover{text-decoration-style:solid}
 .js .gs-photo{position:absolute;right:4vw;top:max(8svh,56px);width:min(41vw,330px);margin:0;opacity:0;transform:translateY(-16px) rotate(6deg);transition:opacity .55s ease,transform .9s cubic-bezier(.22,1,.36,1)}
 .js .gs.on .gs-text{opacity:1;transform:none;transition-delay:.12s}
 .js .gs.on .gs-photo{opacity:1;transform:rotate(2.5deg);transition-delay:.2s}
-.js .gs[data-i="1"].on .gs-photo{transform:rotate(-2.5deg)}
-.js .gs[data-i="1"] .gs-text{left:auto;right:3vw}
-.js .gs[data-i="1"] .gs-photo{right:auto;left:4vw}
+.js .gs:is([data-i="1"],[data-i="3"]).on .gs-photo{transform:rotate(-2.5deg)}
+.js .gs:is([data-i="1"],[data-i="3"]) .gs-text{left:auto;right:3vw}
+.js .gs:is([data-i="1"],[data-i="3"]) .gs-photo{right:auto;left:4vw}
 @media (max-width:599px){.js .gs-text{padding:12px 11px 14px}.js .gs-text h3{font-size:1.3rem}.js .gs-text p{font-size:1rem;line-height:1.42}.js .gs-text .ms-kick{font-size:1.05rem}.js .gs-photo figcaption{font-size:.875rem}.js .gs-photo .ph{border-width:6px;border-bottom-width:26px}}
+/* phones and tablets: the story words are long, so the plant moves to the right, the photo sits top-left and the words fill the lower left */
+@media (max-width:899px){
+  .js .plant{left:auto;right:-6vw;transform:none;width:66vw;height:76svh}
+  .js .gs:is([data-i]) .gs-photo{left:6vw;right:auto;top:max(5svh,40px);width:min(46vw,320px)}
+  .js .gs:is([data-i]) .gs-text{left:3vw;right:auto;top:auto;bottom:max(3svh,16px);width:min(64vw,440px)}
+}
+@media (max-width:599px){
+  .js .gs-photo figcaption{font-size:.8125rem;white-space:nowrap}
+  .js .gs-text p{font-size:.94rem;line-height:1.4}
+}
+@media (max-width:599px) and (max-height:720px){
+  .js .gs:is([data-i]) .gs-photo{top:max(3svh,18px);width:min(32vw,160px)}
+  .js .gs:is([data-i]) .gs-text{width:min(70vw,340px);bottom:12px;padding:10px 10px 12px}
+  .js .gs-text h3{font-size:1.15rem}.js .gs-text .ms-kick{font-size:.95rem;margin-bottom:4px}
+  .js .gs-text p{font-size:.84rem;line-height:1.36}
+}
 @media (min-width:900px){
   .js .plant{width:300px;height:86svh}
   .js .gs-text{left:max(4vw,calc(50% - 500px));bottom:auto;top:50%;width:370px;padding:20px 20px 22px;transform:translateY(-44%)}
   .js .gs.on .gs-text{transform:translateY(-50%)}
   .js .gs-photo{right:max(4vw,calc(50% - 480px));top:50%;width:340px;transform:translateY(-44%) rotate(6deg)}
   .js .gs.on .gs-photo{transform:translateY(-50%) rotate(2.5deg)}
-  .js .gs[data-i="1"].on .gs-photo{transform:translateY(-50%) rotate(-2.5deg)}
-  .js .gs[data-i="1"] .gs-text{left:auto;right:max(4vw,calc(50% - 500px))}
-  .js .gs[data-i="1"] .gs-photo{right:auto;left:max(4vw,calc(50% - 480px))}
+  .js .gs:is([data-i="1"],[data-i="3"]).on .gs-photo{transform:translateY(-50%) rotate(-2.5deg)}
+  .js .gs:is([data-i="1"],[data-i="3"]) .gs-text{left:auto;right:max(4vw,calc(50% - 500px))}
+  .js .gs:is([data-i="1"],[data-i="3"]) .gs-photo{right:auto;left:max(4vw,calc(50% - 480px))}
 }
 .plant .bob{position:absolute;inset:0;transform-origin:50% 90.5%;animation:bob 5s ease-in-out infinite alternate}
 @keyframes bob{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
@@ -204,6 +221,10 @@ footer .credit a:hover{text-decoration-style:solid}
 .dawn{position:absolute;inset:0;z-index:1;opacity:0;background:linear-gradient(180deg,color-mix(in srgb,var(--merlot) 14%,var(--ivory)) 0%,var(--ivory) 45%,color-mix(in srgb,var(--champ) 45%,var(--ivory)) 100%)}
 .finale{position:relative;z-index:2;height:125svh;display:flex;flex-direction:column;justify-content:flex-end}
 .fin-line{position:sticky;top:18svh;margin:0 auto auto;text-align:center;font-style:italic;font-size:clamp(1.4rem,5.5vw,1.9rem);color:var(--merlot);opacity:0;padding:0 24px;text-wrap:balance}
+.fin-line>p{margin:0;max-width:24em;margin-inline:auto}
+.fin-quote{margin:.9em auto 0;max-width:26em;font-size:max(1rem,.56em);line-height:1.45;color:var(--ink-soft)}
+.fin-quote p{margin:0}
+.fin-quote cite{display:block;margin-top:.3em;font-size:.85em;font-style:normal;letter-spacing:.06em;color:color-mix(in srgb,var(--merlot) 70%,var(--ink-soft))}
 .garden-wrap{position:relative;height:min(52.5vw,72svh,620px);overflow:hidden}
 @media (max-width:600px){.garden-wrap{height:58svh}}
 .garden{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -572,27 +593,31 @@ footer .btn{color:var(--ivory)}
     <div class="sky-bg" aria-hidden="true"><div class="specks" id="specks"></div><div class="rays"><i></i><i></i></div><i class="dawn" id="dawn"></i></div>
     <header class="story-head">
       <h2>Our story</h2>
-      <p class="lede">Three seasons, one path between them.</p>
+      <p class="lede">Four seasons, one path between them.</p>
     </header>
     <div class="grow" id="grow">
       <div class="grow-stage">
         <div class="plant" id="plant" aria-hidden="true"><div class="pl-box" id="plbox"></div></div>
       <article class="gs on" data-i="0">
-        <div class="gs-text"><div class="ms-yr">2024</div><h3>The First Seed</h3><p class="ms-kick">A little hello</p><p>Two lives crossed paths. What began as a simple conversation became the start of something neither of us expected.</p></div>
-        <figure class="gs-photo"><div class="ph" data-photo="story0" data-art="1" data-tag="Story 1: The First Seed"></div><figcaption>Where it started</figcaption></figure>
+        <div class="gs-text"><div class="ms-yr">2024</div><h3>The First Seed</h3><p class="ms-kick">Some stories begin with grand gestures. Ours began with a simple hello.</p><p>When we first crossed paths in 2024, little did we know that what started as a conversation would turn into a connection neither of us expected. Just a few hours after meeting, we already found ourselves at the beginning of something special.</p></div>
+        <figure class="gs-photo"><div class="ph" data-photo="story0" data-art="1" data-tag="Story 1: The First Seed"></div><figcaption>Where it all began</figcaption></figure>
       </article>
       <article class="gs" data-i="1">
-        <div class="gs-text"><div class="ms-yr">The journey</div><h3>Growing Together</h3><p class="ms-kick">Little by little</p><p>Shared laughter, growing interests and the everyday moments that made choosing each other feel easy.</p></div>
-        <figure class="gs-photo"><div class="ph" data-photo="story1" data-art="2" data-tag="Story 2: Growing Together"></div><figcaption>Little by little</figcaption></figure>
+        <div class="gs-text"><div class="ms-yr">The early days</div><h3>A Sweet Beginning</h3><p class="ms-kick">The little moments</p><p>Love doesn’t always announce itself through grand gestures. Sometimes it grows quietly through the little things.</p><p>From shared laughter and unexpected moments to the simple acts of kindness that never go unnoticed, we began discovering what made our connection special. It was in these everyday gestures, big and small, that our love continued to grow.</p></div>
+        <figure class="gs-photo"><div class="ph" data-photo="story1" data-art="2" data-tag="Story 2: A Sweet Beginning"></div><figcaption>The little things that stayed</figcaption></figure>
       </article>
       <article class="gs" data-i="2">
-        <div class="gs-text"><div class="ms-yr">A promise for always <svg class="ring" viewBox="0 0 46 46" aria-label="Ring"><circle cx="20" cy="28" r="12" fill="none" stroke="var(--ivory)" stroke-width="5.6"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--champ)" stroke-width="3"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--ivory)" stroke-width=".7" stroke-dasharray="1.4 1.6"/><circle cx="20.8" cy="27.4" r="13.4" fill="none" stroke="color-mix(in srgb,var(--ink) 58%,transparent)" stroke-width=".8"/><path d="M14 14l6-6 6 6-6 6z" fill="var(--blush)" stroke="var(--ivory)" stroke-width="2" paint-order="stroke" stroke-linejoin="round"/><path d="M14 14l6-6 6 6-6 6z" transform="translate(.7 -.5)" fill="none" stroke="color-mix(in srgb,var(--ink) 58%,transparent)" stroke-width=".8" stroke-linejoin="round"/><path class="spark" d="M31 3l1.2 4.8L37 9l-4.8 1.2L31 15l-1.2-4.8L25 9l4.8-1.2z" fill="var(--champ)" stroke="var(--ivory)" stroke-width="1" paint-order="stroke"/></svg></div><h3>The Next Chapter</h3><p>With love and faith at the centre, a new chapter begins, one we look forward to writing together.</p></div>
-        <figure class="gs-photo"><div class="ph" data-photo="story2" data-art="3" data-tag="Story 3: The Next Chapter"></div><figcaption>Forever starts here</figcaption></figure>
+        <div class="gs-text"><div class="ms-yr">The journey</div><h3>Growing Together</h3><p class="ms-kick">Adventures and little things</p><p>From our first overseas trip in Hong Kong to exploring China, Japan, Singapore and many more, travelling together became one of our favourite ways to make memories.</p><p>But it wasn’t just about the places we went. It was in the everyday moments too, and the countless little ways we showed up for one another.</p><p>Somewhere along the way, we discovered that the best adventures aren’t just about where we went, but who we got to share them with.</p></div>
+        <figure class="gs-photo"><div class="ph" data-photo="story2" data-art="3" data-tag="Story 3: Growing Together"></div><figcaption>Everything is better together</figcaption></figure>
+      </article>
+      <article class="gs" data-i="3">
+        <div class="gs-text"><div class="ms-yr">A promise for always <svg class="ring" viewBox="0 0 46 46" aria-label="Ring"><circle cx="20" cy="28" r="12" fill="none" stroke="var(--ivory)" stroke-width="5.6"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--champ)" stroke-width="3"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--ivory)" stroke-width=".7" stroke-dasharray="1.4 1.6"/><circle cx="20.8" cy="27.4" r="13.4" fill="none" stroke="color-mix(in srgb,var(--ink) 58%,transparent)" stroke-width=".8"/><path d="M14 14l6-6 6 6-6 6z" fill="var(--blush)" stroke="var(--ivory)" stroke-width="2" paint-order="stroke" stroke-linejoin="round"/><path d="M14 14l6-6 6 6-6 6z" transform="translate(.7 -.5)" fill="none" stroke="color-mix(in srgb,var(--ink) 58%,transparent)" stroke-width=".8" stroke-linejoin="round"/><path class="spark" d="M31 3l1.2 4.8L37 9l-4.8 1.2L31 15l-1.2-4.8L25 9l4.8-1.2z" fill="var(--champ)" stroke="var(--ivory)" stroke-width="1" paint-order="stroke"/></svg></div><h3>The Next Chapter</h3><p>After all the conversations, journeys and memories, there’s one thing we look forward to most: no longer having to say goodbye at the end of the day.</p><p>With love as our foundation and God’s grace to guide us, we look forward to building our home, growing together, navigating life’s unexpected turns and experiencing everything it has to offer. Side by side.</p><p>And so, what began as a little seed continues to bloom into a lifetime of choosing each other.</p></div>
+        <figure class="gs-photo"><div class="ph" data-photo="story3" data-art="4" data-tag="Story 4: The Next Chapter"></div><figcaption>Forever starts here</figcaption></figure>
       </article>
       </div>
     </div>
     <div class="finale" id="finale">
-      <p class="fin-line" id="finline">And so, in a garden in bloom, the next chapter begins.</p>
+      <div class="fin-line" id="finline"><p>And so, rooted in love, strengthened by faith, in a garden ready to bloom.</p><blockquote class="fin-quote"><p>“A cord of three strands is not quickly broken.”</p><cite>Ecclesiastes 4:12 (NIV)</cite></blockquote></div>
       <div class="garden-wrap">
         <svg class="garden" id="garden" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration of a garden wedding: the couple under a flower arch, guests celebrating, and petals in the air"></svg>
         <div class="petals" id="petals" aria-hidden="true"></div>
@@ -754,7 +779,7 @@ footer .btn{color:var(--ivory)}
 <script>
 {
 /* Swap in real photos here: paste an image URL (or a path in this folder) for each slot. Empty keeps the placeholder. */
-const PHOTOS={hero:'photos/hero.webp',story0:'',story1:'',story2:'',gallery:['','','','','','','','']};
+const PHOTOS={hero:'photos/hero.webp',story0:'',story1:'',story2:'',story3:'',gallery:['','','','','','','','']};
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement,cover=$('#cover');
@@ -869,7 +894,7 @@ const okEntry=e=>typeof e==='string'&&/^(drive:[\w-]{20,80}|https:\/\/\S+)$/.tes
 const saved=(async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
   const r=await fetch('/api/gallery',{signal:c.signal});clearTimeout(t);return r.ok?await r.json():null}catch(e){return null}})();
 const galleryList=saved.then(d=>{const l=(d&&Array.isArray(d.photos)?d.photos:[]).filter(okEntry).slice(0,40);return l.length?l:null});
-const storyList=saved.then(d=>(d&&Array.isArray(d.story)?d.story:[]).slice(0,3).map(e=>okEntry(e)?e:''));
+const storyList=saved.then(d=>(d&&Array.isArray(d.story)?d.story:[]).slice(0,4).map(e=>okEntry(e)?e:''));
 /* a story photo from the dashboard replaces that stage's illustration; one that can't be opened puts the illustration back */
 storyList.then(l=>l.forEach((e,i)=>{const ph=$(`[data-photo="story${i}"]`);if(!e||!ph)return;
   fill(ph,gsrc(e,900),+ph.dataset.art,ph.dataset.alt||'',ph.dataset.tag);
@@ -959,7 +984,7 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const seg=(p,a,b)=>clamp((p-a)/(b-a));
 const smooth=t=>t*t*(3-2*t);
 /* the plant: soil, a seed that splits, a stem that draws itself up, two pairs of leaves, a bud, then the bloom.
-   Growth follows the scroll through #grow; the stage (words and photo) changes at each third. */
+   Growth follows the scroll through #grow; the stage (words and photo) changes at each quarter. */
 const grow=$('#grow'),plant=$('#plant'),stages=$$('.gs');
 const easeO=t=>1-Math.pow(1-t,3),back=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 const leafD='M0 0C10-15 40-20 64-5C42 9 14 11 0 0Z';
@@ -998,7 +1023,7 @@ const stemX=(()=>{const NS='http://www.w3.org/2000/svg',sv=document.createElemen
 /* the plant's look at growth P (0..1): transform and opacity for each moving part */
 const sc=k=>Math.max(.001,k).toFixed(3);
 const plantAt=P=>{const pop=seg(P,.02,.13),stem=easeO(seg(P,.05,.8)),cut=118+(1-stem)*262,off=((cut-ST[1])/ST[3]*100).toFixed(2);
-  const g=k=>[`scale(${sc(k)})`,k>.02?1:0],b=back(seg(P,.7,.8)),bl=seg(P,.84,.97),bo=back(bl);
+  const g=k=>[`scale(${sc(k)})`,k>.02?1:0],b=back(seg(P,.63,.72)),bl=seg(P,.8,.94),bo=back(bl);
   return [
     /* seed halves: offsets are in drawing units, written as % of their own 80x70 box */
     ['#seed-l',`translate(${(-11.9*pop/.8).toFixed(2)}%,${(5.1*pop/.7).toFixed(2)}%) rotate(${(-38*pop).toFixed(1)}deg)`],
@@ -1023,7 +1048,7 @@ let stageOn=0;
 let lastP=-1;
 const tick=()=>{const r=grow.getBoundingClientRect(),vh=innerHeight,P=Math.round(clamp(-r.top/Math.max(1,r.height-vh))*4000)/4000;if(P===lastP)return;lastP=P;
   if(!sda)for(const [sel,t,o] of plantAt(P))css($p(sel),t,o);
-  const i=P<.34?0:P<.67?1:2;if(i!==stageOn){stageOn=i;stages.forEach((g,k)=>g.classList.toggle('on',k===i))}};
+  const i=Math.min(3,Math.floor(P*4));if(i!==stageOn){stageOn=i;stages.forEach((g,k)=>g.classList.toggle('on',k===i))}};
 /* ---------- garden finale ---------- */
 {
 const G=$('#garden');const fitG=()=>{const m=innerWidth<600;G.setAttribute('viewBox',m?'130 140 540 280':'0 0 800 420');G.setAttribute('preserveAspectRatio',m?'xMidYMax slice':'xMidYMax meet')};fitG();addEventListener('resize',fitG);let gs=23;const gr=()=>(gs=gs*16807%2147483647)/2147483647;
@@ -1142,7 +1167,7 @@ const showGuest=()=>{
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 };
 const isImg=v=>v&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(v);
-const loaded=(()=>{const base=[PHOTOS.hero,PHOTOS.story0,PHOTOS.story1,PHOTOS.story2].filter(isImg);
+const loaded=(()=>{const base=[PHOTOS.hero,PHOTOS.story0,PHOTOS.story1,PHOTOS.story2,PHOTOS.story3].filter(isImg);
   const preload=src=>new Promise(ok=>{const im=new Image();im.onload=()=>(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(ok);im.onerror=ok;im.src=src});
   const jobs=base.map(preload);
   /* the gallery list comes from the dashboard: wait for it, then hold the loader only for the first few photos */

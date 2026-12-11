@@ -460,7 +460,7 @@ const pic=(e,w=600)=>{let p=pics.get(e);if(p)return p;p={state:'loading',src:'',
   return p};
 const forget=()=>{const keep=[...photos,...story];for(const [e,p] of pics)if(!keep.includes(e)){if(p.blob)URL.revokeObjectURL(p.blob);pics.delete(e)}};
 
-let photos=[],story=['','',''],busy=false;
+let photos=[],story=['','','',''],busy=false;
 const slotsFor=n=>Math.min(MAXP,Math.max(8,n+1));
 const arOf=(e,i)=>{const p=e&&pics.get(e);return p&&p.state==='ok'?p.ar:GAR[i%GAR.length]};
 let geW=0;
@@ -495,7 +495,7 @@ const saveList=async(list,done)=>{if(busy)return false;busy=true;const before=ph
 
 /* timeline photos: one place per Our Story stage (keep in step with the stages in index.html and STORY_SLOTS
    in netlify/lib/gallery.mjs). An empty place shows the stage's illustration on the invitation. */
-const STAGES=[{yr:'2024',name:'The First Seed'},{yr:'The journey',name:'Growing Together'},{yr:'A promise for always',name:'The Next Chapter'}];
+const STAGES=[{yr:'2024',name:'The First Seed'},{yr:'The early days',name:'A Sweet Beginning'},{yr:'The journey',name:'Growing Together'},{yr:'A promise for always',name:'The Next Chapter'}];
 const sg=$('#sg'),smsg=$('#story-msg');
 const fitStory=l=>STAGES.map((_,i)=>typeof l[i]==='string'?l[i]:'');
 const paintStory=(s,e,i)=>{const st=STAGES[i];s.dataset.i=i;
