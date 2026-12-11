@@ -52,3 +52,32 @@ export const readGallery = (value) => {
     return [];
   }
 };
+
+// Timeline (Our Story) photos: one place per story stage, in stage order; an empty place keeps the illustration.
+//   stored as a JSON array of STORY_SLOTS items, each an entry or ''
+export const STORY_SLOTS = 3;
+const ENTRY = (e) => typeof e === 'string' && (/^drive:[A-Za-z0-9_-]{20,80}$/.test(e) || /^https:\/\/\S+$/.test(e));
+
+// array of links (or '' / null for an empty place) -> { story: [entry|''...], bad: [{ text, why, place }...] }
+export const parseStory = (input) => {
+  const list = Array.isArray(input) ? input : [];
+  const story = [], bad = [];
+  for (let i = 0; i < STORY_SLOTS; i++) {
+    const raw = String(list[i] ?? '').trim();
+    if (!raw) { story.push(''); continue; }
+    if (/^drive:/.test(raw) && ENTRY(raw)) { story.push(raw); continue; } // a saved entry sent back as it is
+    const r = one(raw);
+    if (r.entry) story.push(r.entry);
+    else if (r.skip) story.push('');
+    else bad.push({ text: raw.length > 60 ? `${raw.slice(0, 57)}...` : raw, why: r.why, place: i + 1 });
+  }
+  return { story, bad };
+};
+
+// stored value -> STORY_SLOTS places, each an entry or ''
+export const readStory = (value) => {
+  let list = [];
+  try { list = JSON.parse(value || '[]'); } catch { /* keep empty */ }
+  if (!Array.isArray(list)) list = [];
+  return Array.from({ length: STORY_SLOTS }, (_, i) => (ENTRY(list[i]) ? list[i] : ''));
+};
