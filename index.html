@@ -92,8 +92,7 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .door .mould.fine{stroke-width:.6;opacity:.6}
 .door .bar{stroke:color-mix(in srgb,var(--champ) 70%,transparent);stroke-width:1.4}
 .door .ring{fill:none;stroke:var(--champ);stroke-width:2.2}
-.plaque{position:absolute;left:50%;top:44%;z-index:2;transform:translate(-50%,-50%);min-width:56%;max-width:76%;padding:12px 16px 13px;text-align:center;border-radius:999px;background:var(--paper),var(--ivory);box-shadow:0 0 0 1px var(--champ),0 0 0 4px var(--ivory),0 0 0 5px color-mix(in srgb,var(--champ) 70%,transparent),0 10px 18px color-mix(in srgb,var(--night) 45%,transparent);transition:opacity .5s,transform .6s}
-.tap{position:absolute;left:50%;top:63%;z-index:2;margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 14px 7px 10px;border-radius:999px;background:color-mix(in srgb,var(--ivory) 92%,transparent);box-shadow:0 0 0 1px var(--champ),0 6px 14px color-mix(in srgb,var(--night) 40%,transparent);color:var(--merlot);font-size:clamp(.9rem,4.2cqi,1rem);font-style:italic;opacity:0;transition:opacity .5s}
+.tap{position:absolute;left:50%;top:50%;z-index:2;margin:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 14px 7px 10px;border-radius:999px;background:color-mix(in srgb,var(--ivory) 92%,transparent);box-shadow:0 0 0 1px var(--champ),0 6px 14px color-mix(in srgb,var(--night) 40%,transparent);color:var(--merlot);font-size:clamp(.9rem,4.2cqi,1rem);font-style:italic;opacity:0;transition:opacity .5s}
 .tap i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--champ)}
 .tap i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid var(--champ);animation:tap-ping 1.8s ease-out infinite}
 @keyframes tap-ping{from{transform:scale(.5);opacity:1}to{transform:scale(1.5);opacity:0}}
@@ -102,14 +101,11 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .ready .door.l{animation:door-l 2.6s ease-in-out 1.2s infinite}.ready .door.r{animation:door-r 2.6s ease-in-out 1.2s infinite}
 @keyframes door-l{0%,70%,100%{transform:none}80%{transform:rotateY(3deg)}}@keyframes door-r{0%,70%,100%{transform:none}80%{transform:rotateY(-3deg)}}
 .gatewrap:focus-visible{outline:2px solid var(--champ);outline-offset:6px;border-radius:50% 50% 6px 6px/34% 34% 6px 6px}
-.plaque small{display:block;font-style:italic;color:var(--olive);font-size:.95rem;line-height:1.2}
-.plaque b{display:block;font:400 clamp(1.05rem,4.8vw,1.3rem)/1.2 var(--display);color:var(--merlot);overflow-wrap:break-word}
 .vines{position:absolute;inset:-14px -10px auto;width:calc(100% + 20px);height:auto;aspect-ratio:420/360;pointer-events:none;z-index:3;overflow:visible}
 .inside>*{transition:opacity .9s ease .7s,transform 1.2s cubic-bezier(.2,.7,.2,1) .6s}
 .js .cover:not(.open) .inside>*{opacity:0;transform:translateY(8px)}
 .open .door.l{transform:rotateY(97deg);filter:brightness(.7);opacity:0}
 .open .door.r{transform:rotateY(-97deg);filter:brightness(.7);opacity:0}
-.unlatch .plaque,.open .plaque{opacity:0;transform:translate(-50%,-30%)}
 .unlatch .door.l{transform:rotateY(4deg)}
 .unlatch .door.r{transform:rotateY(-4deg)}
 .unlatch .door{transition-duration:.5s}
@@ -125,7 +121,8 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 @keyframes bd-flap{from{transform:rotate(18deg)}to{transform:rotate(-62deg) scaleY(1.15)}}
 @media (prefers-reduced-motion:reduce){.bird svg{animation:none}.open .bird{animation:none;opacity:0;transition:opacity .4s}}
 .hedge{position:absolute;left:0;right:0;bottom:0;height:clamp(100px,21svh,220px);z-index:1;pointer-events:none;width:100%}
-.cue{z-index:3;position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:var(--on-dark-soft);font-size:1rem;opacity:0;transition:opacity .6s}
+.cue{margin:clamp(14px,5cqi,22px) 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-style:italic;font-size:clamp(.68rem,3cqi,.8rem);letter-spacing:.06em;color:color-mix(in srgb,var(--olive) 70%,transparent);opacity:0;transition:opacity .8s .2s}
+.cue svg{width:12px;height:8px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .gone .cue{opacity:1}
 @media (min-width:820px){
   .cover::before{background:radial-gradient(ellipse 52% 62% at 50% 47%,color-mix(in srgb,var(--lamp) 42%,transparent) 0%,color-mix(in srgb,var(--champ) 30%,transparent) 42%,color-mix(in srgb,var(--champ) 8%,transparent) 62%,transparent 78%)}
@@ -426,7 +423,6 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .cover::after{background:radial-gradient(ellipse 90% 80% at 50% 45%,transparent 60%,color-mix(in srgb,var(--olive) 12%,transparent) 100%)}
 .gatewrap{filter:drop-shadow(0 2px 2px color-mix(in srgb,var(--olive-deep) 25%,transparent)) drop-shadow(0 26px 24px color-mix(in srgb,var(--olive-deep) 28%,transparent))}
 .motes i{background:var(--blush);width:6px;height:4px;border-radius:60% 40%}
-.cue{color:var(--ink);left:50%;right:auto;transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:color-mix(in srgb,var(--ivory) 85%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--champ) 60%,transparent)}
 .arch{box-shadow:0 0 0 6px var(--ivory),0 0 0 7px var(--champ)}
 .sky{background:linear-gradient(180deg,var(--sky-a),var(--ivory) 40%,var(--sage) 100%);color:var(--ink)}
 .sky-bg::after{background:radial-gradient(ellipse 110% 70% at 50% -10%,color-mix(in srgb,var(--lamp) 85%,transparent),transparent 70%)}
@@ -509,7 +505,6 @@ footer .btn{color:var(--ivory)}
 .g-arch::after{border:1.3px dashed color-mix(in srgb,var(--champ) 90%,transparent)}
 .door .mould{stroke-dasharray:4 3}
 .door .mould.fine{stroke-dasharray:3 2.5}
-.plaque{outline:1.2px dashed color-mix(in srgb,var(--champ) 90%,transparent);outline-offset:-5px}
 .arch{box-shadow:0 0 0 7px var(--ivory),0 0 0 8.2px color-mix(in srgb,var(--ink) 40%,transparent),0 18px 34px color-mix(in srgb,var(--olive-deep) 22%,transparent);outline:1.3px dashed var(--champ);outline-offset:2.5px}
 .clock{outline:1.3px dashed color-mix(in srgb,var(--champ) 90%,transparent);outline-offset:-5px}
 .dots span{border:0;box-shadow:0 0 0 2px var(--ivory),0 0 0 3px color-mix(in srgb,var(--ink) 40%,transparent)}
@@ -589,11 +584,11 @@ footer .btn{color:var(--ivory)}
           <svg class="rule" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
           <p class="welcome">With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.</p>
           <p class="g-verse">“I have found the one whom my soul loves.”<cite>Song of Solomon 3:4</cite></p>
+          <p class="cue">Scroll down<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></p>
         </div>
         <div class="doors" aria-hidden="true">
           <div class="door l"><svg viewBox="0 0 100 300" preserveAspectRatio="none"><path class="mould" d="M12 286V99A88 87 0 0 1 88 12.8V286Z" vector-effect="non-scaling-stroke"/><path class="mould fine" d="M20 144V99A80 79 0 0 1 80 22.5V144Z" vector-effect="non-scaling-stroke"/><rect class="mould fine" x="20" y="164" width="60" height="104" vector-effect="non-scaling-stroke"/><path class="bar" d="M35 52.9V144M50 37.3V144M65 28V144" vector-effect="non-scaling-stroke"/><circle class="ring" cx="90" cy="168" r="5" vector-effect="non-scaling-stroke"/></svg></div>
           <div class="door r"><svg viewBox="0 0 100 300" preserveAspectRatio="none"><g transform="matrix(-1 0 0 1 100 0)"><path class="mould" d="M12 286V99A88 87 0 0 1 88 12.8V286Z" vector-effect="non-scaling-stroke"/><path class="mould fine" d="M20 144V99A80 79 0 0 1 80 22.5V144Z" vector-effect="non-scaling-stroke"/><rect class="mould fine" x="20" y="164" width="60" height="104" vector-effect="non-scaling-stroke"/><path class="bar" d="M35 52.9V144M50 37.3V144M65 28V144" vector-effect="non-scaling-stroke"/><circle class="ring" cx="90" cy="168" r="5" vector-effect="non-scaling-stroke"/></g></svg></div>
-          <div class="plaque"><small>Welcome</small><b id="plaque">Ryan &amp; Crystal</b></div>
           <p class="tap" id="tap"><i></i><span id="taptxt">Tap to open</span></p>
         </div>
       </div>
@@ -603,7 +598,6 @@ footer .btn{color:var(--ivory)}
   </div>
   <div class="rays" aria-hidden="true"><i></i><i></i></div>
   <div class="motes" id="motes" aria-hidden="true"></div>
-  <p class="cue">Scroll down</p>
 </header>
 
 <main>
@@ -853,7 +847,7 @@ const INVITE=(()=>{const q=new URLSearchParams(location.search);
     $('#gslbl').textContent=n>1?`Guests attending, including you (up to ${n})`:'Guests attending';tag()};
   /* "This invitation is reserved for Kai and Family (up to 4 guests)." above the RSVP form */
   let who='';const tag=()=>{const t=$('#rsvpfor');if(!who){t.hidden=true;return}t.hidden=false;t.replaceChildren('This invitation is reserved for ',Object.assign(document.createElement('strong'),{textContent:who}),...(max?[' ',Object.assign(document.createElement('span'),{className:'nw',textContent:`(up to ${max} ${max>1?'guests':'guest'}).`})]:['.']))};
-  const setGuest=g=>{if(!g)return;who=g;$('#invname').textContent=g;$('#plaque').textContent=g;
+  const setGuest=g=>{if(!g)return;who=g;$('#invname').textContent=g;
     const hi=$('#ldhi');if(hi){hi.textContent=`Dear ${g}`;hi.hidden=false;$('#ldnote').textContent='Your invitation is opening'}tag()};
   setMax(max);setGuest(guest);
   const inv={get max(){return max},guest,id,ok};
@@ -1367,5 +1361,6 @@ $('#savepdf').addEventListener('click',async()=>{const msg=$('#savemsg'),btn=$('
 }
 </script>
 <noscript><style>.cue{opacity:1}</style></noscript>
+<script src="assets/flower-cursor.js?v=1" defer></script>
 </body>
 </html>

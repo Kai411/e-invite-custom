@@ -368,5 +368,6 @@ const music=(()=>{let p=null,ready=false,wanted=false,failed=false,muted=false;
     toggleMute(){if(!ready)return;muted=!muted;muted?p.mute():(p.unMute(),wanted=true,playing&&p.playVideo());try{localStorage.setItem('gal-muted',muted?'1':'0')}catch(e){}draw()}}})();
 }
 </script>
+<script src="assets/flower-cursor.js?v=1" defer></script>
 </body>
 </html>
