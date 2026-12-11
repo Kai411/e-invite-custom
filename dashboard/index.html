@@ -221,6 +221,7 @@ td.fam,th.fam{text-align:center}
 #at-rows td.tno button{font:inherit;color:var(--merlot);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ck{display:inline-flex;align-items:center;justify-content:center;width:44px;height:36px;cursor:pointer}
 .ck input{width:22px;height:22px;margin:0;accent-color:var(--olive);cursor:pointer}
+.cer{width:auto;min-width:6.5em;padding:6px 8px;font:inherit;font-size:.9375rem;color:var(--ink);background:var(--ivory);border:1px solid color-mix(in srgb,var(--champ) 90%,transparent);border-radius:4px;cursor:pointer}
 .seg{display:inline-flex;border:1px solid color-mix(in srgb,var(--champ) 90%,transparent);border-radius:999px;overflow:hidden}
 .seg button{font:inherit;font-size:.9375rem;padding:6px 12px;border:0;background:transparent;color:var(--ink-soft);cursor:pointer;min-height:34px}
 .seg button+button{border-left:1px solid color-mix(in srgb,var(--champ) 90%,transparent)}
@@ -384,7 +385,7 @@ tr.arrived td:first-child span{color:var(--ok)}
 
   <section class="card" id="attend" data-view="attend" aria-labelledby="attend-h" hidden>
     <h2 id="attend-h">Attendance list</h2>
-    <p class="lede">Guests who replied Attending. Seat them from the venue plan, then on the day mark who arrived, whose side received their angpao, and who has a place at the solemnisation. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
+    <p class="lede">Guests who replied Attending. Seat them from the venue plan, then on the day mark who arrived, whose side received their angpao, and how many of each RSVP have a solemnisation seat. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
     <div class="at-stats" id="at-stats"></div>
     <div class="at-grid">
       <div>
@@ -406,7 +407,7 @@ tr.arrived td:first-child span{color:var(--ok)}
     </div>
     <p class="showing" id="at-showing" hidden></p>
     <p class="msg" id="at-msg" role="status"></p>
-    <div class="tablewrap"><table><thead><tr><th>Guest</th><th class="num">Pax</th><th>Table</th><th>Arrived</th><th>Angpao</th><th>Solemnisation</th></tr></thead><tbody id="at-rows"></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Guest</th><th class="num">Pax</th><th>Table</th><th>Arrived</th><th>Angpao</th><th>Solemnisation seats</th></tr></thead><tbody id="at-rows"></tbody></table></div>
   </section>
 </main>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
@@ -433,7 +434,8 @@ const problem=async res=>{const body=await res.json().catch(()=>({}));
   if(body.error==='bad_programme')return 'The timetable wasn’t saved: '+body.bad.map(b=>`item ${b.place} ${b.why}`).join('; ')+'.';
   if(body.error==='too_many')return `The gallery holds up to ${body.max} photos.`;
   if(body.error==='table_full')return `That table has ${body.seats-body.used} of ${body.seats} seats free, not enough for this invitation.`;
-  if(body.error==='ceremony_full')return `The solemnisation already has ${body.used} of ${body.max} pax, not enough room for this invitation.`;
+  if(body.error==='ceremony_full')return `The solemnisation already has ${body.used} of ${body.max} pax, only ${body.max-body.used} seats left.`;
+  if(body.error==='over_pax')return `This RSVP has ${body.pax} pax, so it can have up to ${body.pax} solemnisation seats.`;
   if(body.error==='bad_layout')return 'That layout doesn’t fit the grid. Reload and try again.';
   if(body.error==='not_attending')return 'This guest is no longer marked Attending. Press Refresh.';
   if(body.error==='no_password')return 'Set a password before locking.';
@@ -825,6 +827,7 @@ const VENUE={cols:16,rows:27,seats:10,tables:20,ceremony:80,
     it.push({id:'bridal',label:'Bridal table',x:6,y:9,w:2,h:5},{id:'buffet',label:'Buffet line',x:2,y:21,w:2,h:5},{id:'reg',label:'Registration',x:12,y:0,w:4,h:2});return it}};
 let venue=VENUE.preset(),venueLoaded=false,editing=false,picked=null,atFilter='';
 const seatsOf=r=>r.pax??r.max_pax;
+const cerOf=r=>Math.min(r.ceremony_pax||0,seatsOf(r)); /* solemnisation seats, never more than the RSVP's pax */
 const attending=()=>rows.filter(r=>r.status==='Attending');
 const atTable=n=>attending().filter(r=>r.table_no===n);
 const used=list=>list.reduce((t,r)=>t+seatsOf(r),0);
@@ -904,36 +907,43 @@ const STATS=[
   ['arrived','Arrived',l=>l.filter(r=>r.attended),(a,l)=>`${used(l)}<em> / ${used(a)}</em>`,(a,l)=>`pax, ${plural(l.length,'invitation')}`],
   ['ryan','Angpao, Ryan',l=>l.filter(r=>r.angpao==='Ryan'),(a,l)=>`${l.length}`,(a,l)=>`invitations, ${used(l)} pax`],
   ['crystal','Angpao, Crystal',l=>l.filter(r=>r.angpao==='Crystal'),(a,l)=>`${l.length}`,(a,l)=>`invitations, ${used(l)} pax`],
-  ['ceremony','Solemnisation',l=>l.filter(r=>r.ceremony),(a,l)=>`${used(l)}<em> / ${VENUE.ceremony}</em>`,(a,l)=>`pax, ${plural(l.length,'invitation')}`]];
+  ['ceremony','Solemnisation',l=>l.filter(r=>cerOf(r)>0),(a,l)=>`${cerTotal(l)}<em> / ${VENUE.ceremony}</em>`,(a,l)=>`seats, ${plural(l.length,'invitation')}`]];
+const cerTotal=l=>l.reduce((t,r)=>t+cerOf(r),0);
 const atRows=()=>{const st=STATS.find(s=>s[0]===atFilter)||STATS[0],q=$('#at-q').value.trim().toLowerCase();
   return st[2](attending()).filter(r=>!q||r.guest_name.toLowerCase().includes(q)||(r.name||'').toLowerCase().includes(q))
     .sort((a,b)=>(a.table_no||99)-(b.table_no||99)||a.guest_name.localeCompare(b.guest_name))};
-const drawStats=()=>{const a=attending();$('#at-stats').replaceChildren(...STATS.map(([k,name,f,big,sub])=>{const l=f(a),b=el('button',{type:'button',className:'stat'+(k==='ceremony'&&used(l)>=VENUE.ceremony?' full':'')});
+const drawStats=()=>{const a=attending();$('#at-stats').replaceChildren(...STATS.map(([k,name,f,big,sub])=>{const l=f(a),b=el('button',{type:'button',className:'stat'+(k==='ceremony'&&cerTotal(l)>=VENUE.ceremony?' full':'')});
   b.setAttribute('aria-pressed',atFilter===k&&k!=='');const v=el('b');v.innerHTML=big(a,l);b.append(v,el('span',{textContent:name}),el('small',{textContent:sub(a,l)}));
   b.addEventListener('click',()=>{atFilter=atFilter===k?'':k;drawAttend()});return b}))};
 const check=(r,key,label)=>{const i=el('input',{type:'checkbox',checked:Boolean(r[key])});i.setAttribute('aria-label',`${label}: ${r.guest_name}`);
-  i.addEventListener('change',()=>{i.disabled=true;patch(r,{[key==='attended'?'attended':'ceremony']:i.checked},key==='attended'?(i.checked?`${r.guest_name} arrived.`:`${r.guest_name} marked not arrived.`):(i.checked?`${r.guest_name} added to the solemnisation.`:`${r.guest_name} removed from the solemnisation.`))});
+  i.addEventListener('change',()=>{i.disabled=true;patch(r,{attended:i.checked},i.checked?`${r.guest_name} arrived.`:`${r.guest_name} marked not arrived.`)});
   return el('label',{className:'ck'},i)};
+/* solemnisation: how many of this RSVP's pax have a seat, 0 to its pax; options past the 80-seat total are disabled */
+const cerPick=r=>{const n=seatsOf(r),cur=cerOf(r),left=VENUE.ceremony-cerTotal(attending())+cur,sel=el('select',{className:'cer'});
+  sel.setAttribute('aria-label',`Solemnisation seats for ${r.guest_name}, up to ${n}`);
+  for(let k=0;k<=n;k++){const o=el('option',{value:k,textContent:k?`${k} of ${n}`:'None',selected:k===cur});if(k>left)o.disabled=true;sel.append(o)}
+  sel.addEventListener('change',()=>{const k=Number(sel.value);sel.disabled=true;patch(r,{ceremony_pax:k},k?`${r.guest_name}: ${plural(k,'solemnisation seat')}.`:`${r.guest_name}: no solemnisation seats.`)});
+  return sel};
 const angpao=r=>{const g=el('div',{className:'seg'});g.setAttribute('role','group');g.setAttribute('aria-label',`Angpao side for ${r.guest_name}`);
   ['Ryan','Crystal'].forEach(side=>{const b=el('button',{type:'button',textContent:side});b.setAttribute('aria-pressed',r.angpao===side);
     b.addEventListener('click',()=>{const to=r.angpao===side?null:side;b.disabled=true;patch(r,{angpao:to},to?`${r.guest_name}: angpao to ${to}’s side.`:`${r.guest_name}: angpao side cleared.`)});g.append(b)});return g};
 const drawAttend=()=>{if($('#attend').hidden)return;drawStats();drawVenue();drawPanel();
   const shown=atRows(),st=STATS.find(s=>s[0]===atFilter);
   const sh=$('#at-showing');sh.hidden=!atFilter;if(atFilter){const c=el('button',{type:'button',className:'btn mini',textContent:'Show everyone'});c.addEventListener('click',()=>{atFilter='';drawAttend()});
-    sh.replaceChildren(`Showing ${st[1].toLowerCase()}: ${plural(shown.length,'invitation')}, ${used(shown)} pax. Their tables are ringed on the plan.`,c)}
+    sh.replaceChildren(`Showing ${st[1].toLowerCase()}: ${plural(shown.length,'invitation')}, ${atFilter==='ceremony'?plural(cerTotal(shown),'seat'):used(shown)+' pax'}. Their tables are ringed on the plan.`,c)}
   $('#at-rows').replaceChildren(...shown.map(r=>{let t=el('td',{className:'tno'});
     if(r.table_no){const b=el('button',{type:'button',textContent:`Table ${r.table_no}`});b.addEventListener('click',()=>{picked=null;pickTable(r.table_no);$('#venue').scrollIntoView({behavior:'smooth',block:'nearest'})});t.append(b)}
     return el('tr',{className:r.attended?'arrived':''},
       el('td',{},el('span',{textContent:r.guest_name}),el('small',{textContent:[r.name&&r.name!==r.guest_name?`Replied as ${r.name}`:'',r.phone||''].filter(Boolean).join(' · ')})),
       el('td',{className:'num pax'},String(seatsOf(r)),...(r.pax==null?[el('small',{textContent:'to confirm'})]:[])),
-      t,el('td',{},check(r,'attended','Arrived')),el('td',{},angpao(r)),el('td',{},check(r,'ceremony','Solemnisation')))}));
+      t,el('td',{},check(r,'attended','Arrived')),el('td',{},angpao(r)),el('td',{},cerPick(r)))}));
   if(!shown.length)$('#at-rows').append(el('tr',{},el('td',{colSpan:6,className:'empty',textContent:attending().length?'No guests match.':'No one has replied Attending yet.'})))};
 $('#at-q').addEventListener('input',drawAttend);
 $('#at-refresh').addEventListener('click',async()=>{if(await load())flash(amsg,'Updated.');loadVenue()});
 /* CSV for printing: the action columns are empty boxes to tick by hand; no personal links */
 $('#at-csv').addEventListener('click',()=>{const box='☐',l=atRows();
-  download('attendance-list.csv',[['Table','Guest','Pax','Replied as','Contact number','Arrived','Angpao Ryan','Angpao Crystal','Solemnisation'],
-    ...l.map(r=>[r.table_no||'',r.guest_name,seatsOf(r),r.name||'',r.phone||'',box,box,box,box])])});
+  download('attendance-list.csv',[['Table','Guest','Pax','Solemnisation seats','Replied as','Contact number','Arrived','Angpao Ryan','Angpao Crystal'],
+    ...l.map(r=>[r.table_no||'',r.guest_name,seatsOf(r),cerOf(r)||'',r.name||'',r.phone||'',box,box,box])])});
 if(pw.value)$('#login').requestSubmit();
 }
 </script>

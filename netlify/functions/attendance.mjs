@@ -2,9 +2,9 @@
 //   GET   /api/attendance            { venue: [{id, label?, x, y, w, h}], grid, seats, tables, ceremony_max }
 //   POST  /api/attendance { venue }  save the seating plan layout (grid cells; 400 bad_layout if it doesn't fit)
 //   POST  /api/attendance { reset }  back to the preset layout
-//   PATCH /api/attendance { id, attended?, angpao?, ceremony?, table? }
+//   PATCH /api/attendance { id, attended?, angpao?, ceremony_pax?, table? }
 //                                    update one attending invitation: attended (bool), angpao ('Ryan' | 'Crystal' | null),
-//                                    ceremony (bool; 409 ceremony_full past 80 pax), table (1-20 or null; 409 table_full past 10)
+//                                    ceremony_pax (solemnisation seats, 0 to the RSVP's pax; 409 ceremony_full past 80 in total), table (1-20 or null; 409 table_full past 10)
 // Pax counted for an invitation = the confirmed pax, or its max pax until the couple confirm it.
 // Guest rows themselves come from GET /api/invites (SELECT * carries the new columns).
 import { json, configured, authorised, db, putSetting } from '../lib/db.mjs';
@@ -47,12 +47,14 @@ export default async (req) => {
         if (![null, 'Ryan', 'Crystal'].includes(b.angpao)) return json({ error: 'bad_request' }, 400);
         sets.push('angpao = ?'); args.push(b.angpao);
       }
-      if (typeof b.ceremony === 'boolean') {
-        if (b.ceremony) {
-          const [{ rows: [c] }] = await db([`SELECT COALESCE(SUM(${PAX}), 0) AS n FROM submissions WHERE status = 'Attending' AND ceremony = 1 AND id <> ?`, [id]]);
-          if (c.n + seats > CEREMONY_MAX) return json({ error: 'ceremony_full', used: c.n, max: CEREMONY_MAX }, 409);
+      if ('ceremony_pax' in b) {
+        const n = b.ceremony_pax;
+        if (!(Number.isInteger(n) && n >= 0 && n <= seats)) return json({ error: 'over_pax', pax: seats }, 400);
+        if (n > 0) {
+          const [{ rows: [c] }] = await db([`SELECT COALESCE(SUM(MIN(COALESCE(ceremony_pax, 0), ${PAX})), 0) AS n FROM submissions WHERE status = 'Attending' AND id <> ?`, [id]]);
+          if (c.n + n > CEREMONY_MAX) return json({ error: 'ceremony_full', used: c.n, max: CEREMONY_MAX }, 409);
         }
-        sets.push('ceremony = ?'); args.push(b.ceremony ? 1 : 0);
+        sets.push('ceremony_pax = ?'); args.push(n);
       }
       if ('table' in b) {
         const t = b.table;
