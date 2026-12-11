@@ -55,7 +55,7 @@ export const readGallery = (value) => {
 
 // Timeline (Our Story) photos: one place per story stage, in stage order; an empty place keeps the illustration.
 //   stored as a JSON array of STORY_SLOTS items, each an entry or ''
-export const STORY_SLOTS = 3;
+export const STORY_SLOTS = 4;
 const ENTRY = (e) => typeof e === 'string' && (/^drive:[A-Za-z0-9_-]{20,80}$/.test(e) || /^https:\/\/\S+$/.test(e));
 
 // array of links (or '' / null for an empty place) -> { story: [entry|''...], bad: [{ text, why, place }...] }
@@ -79,5 +79,7 @@ export const readStory = (value) => {
   let list = [];
   try { list = JSON.parse(value || '[]'); } catch { /* keep empty */ }
   if (!Array.isArray(list)) list = [];
+  // saved before "A Sweet Beginning" became stage 2: keep each photo with its own stage
+  if (list.length === 3) list = [list[0], '', list[1], list[2]];
   return Array.from({ length: STORY_SLOTS }, (_, i) => (ENTRY(list[i]) ? list[i] : ''));
 };
