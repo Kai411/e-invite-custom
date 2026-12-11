@@ -952,11 +952,23 @@ $('#replay').addEventListener('click',()=>{root.classList.remove('locked');reduc
 {const L=$$('.view .ly');if(L.length>5){
   const tone=(p,b='var(--ivory)')=>`color-mix(in srgb,var(--olive) ${p}%,${b})`;
   const crowns=(list,base,size,fill,hi,w)=>list.map(([x,sc])=>{const h=size*sc;return HD.blob(x,base-h*.55,h*.42,h*.55,fill,w)+`<ellipse cx="${(x-h*.13).toFixed(1)}" cy="${(base-h*.68).toFixed(1)}" rx="${(h*.15).toFixed(1)}" ry="${(h*.22).toFixed(1)}" fill="${hi}"/>`}).join('');
-  L[2].innerHTML=HD.hill(HD.wave(-30,410,492,6,1.3,2,34),680,tone(20,'var(--sky-b)'),.7)+crowns([[30,1],[54,.7],[300,.8],[326,1.1],[350,.75]],496,18,tone(30,'var(--sky-b)'),tone(22,'var(--sky-b)'),.6);
-  L[3].innerHTML=crowns([[14,1.2],[60,.9],[98,.6],[278,.65],[318,.95],[362,1.25]],516,34,tone(50),tone(38),.8)+HD.hill(HD.wave(-30,410,512,5,2.1,3,32),680,tone(34),.8);
+  /* the path winds up the valley, first to the right, then back to the left, to a little church on the far hill.
+     It is three separate patches, one per hill layer, so each crest hides where the path dips out of sight. */
+  const seg=(rc,w)=>{const a=rc.map(([x,y,h])=>[x-h,y]),b=rc.map(([x,y,h])=>[x+h,y]).reverse();return HD.patch(HD.curve(a)+'L'+HD.curve(b).slice(1)+'Z','color-mix(in srgb,var(--champ) 38%,var(--ivory))',w)};
+  const road=seg([[178,672,92],[186,620,58],[206,580,30],[222,556,16],[230,543,8],[232,537,.5]],.8),
+    road2=seg([[248,542,18],[232,530,14],[204,521,10],[174,515,7],[156,510,.5]],.6),
+    road3=seg([[148,506,7.5],[158,500,5.6],[172,496,3.8],[184,494,.4]],.45);
+  const wall='var(--ivory)',roof='var(--merlot)';
+  const church='<g transform="translate(189 494.5) scale(.8) translate(-186 -510)">'+HD.patch('M175 510V494L186 485L197 494V510Z',wall,.7)
+    +`<path d="M173 495L186 483L199 495" fill="none" stroke="${roof}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+    +HD.patch('M182.5 488V474L186 466L189.5 474V488Z',wall,.4)+`<path d="M182 474.5L186 466L190 474.5" fill="none" stroke="${roof}" stroke-width="1.6" stroke-linejoin="round"/>`
+    +`<path d="M186 466V459M183.6 461.4H188.4" stroke="var(--champ)" stroke-width="1.1" stroke-linecap="round"/><circle cx="186" cy="478.5" r="1.6" fill="var(--champ)"/>`
+    +`<path d="M183.4 510V503.5A2.6 2.6 0 0 1 188.6 503.5V510Z" fill="${roof}"/><circle cx="186" cy="496.5" r="2" fill="color-mix(in srgb,var(--champ) 70%,var(--ivory))" stroke="${HD.INK}" stroke-width=".5"/></g>`;
+  L[2].innerHTML=HD.hill(HD.wave(-30,410,492,6,1.3,2,34),680,tone(20,'var(--sky-b)'),.7)+crowns([[30,1],[54,.7],[300,.8],[326,1.1],[350,.75]],496,18,tone(30,'var(--sky-b)'),tone(22,'var(--sky-b)'),.6)+road3+church;
+  L[3].innerHTML=crowns([[14,1.2],[60,.9],[98,.6],[278,.65],[318,.95],[362,1.25]],516,34,tone(50),tone(38),.8)+HD.hill(HD.wave(-30,410,512,5,2.1,3,32),680,tone(34),.8)+road2;
   L[4].innerHTML=HD.blob(34,500,12,44,tone(66),.9)+HD.blob(342,496,13,48,tone(66),.9)+`<ellipse cx="30" cy="488" rx="4" ry="24" fill="${tone(52)}"/><ellipse cx="338" cy="482" rx="4" ry="26" fill="${tone(52)}"/>`
     +HD.hill(HD.wave(-30,410,534,4,3.7,2,30),680,'url(#vlawn)',1)
-    +HD.patch('M178 532Q172 556 146 584T104 660H272Q236 600 222 580T198 532z','color-mix(in srgb,var(--champ) 38%,var(--ivory))',1);
+    +road;
   const bank=L[5].querySelector('path');if(bank)bank.outerHTML=HD.patch(bank.getAttribute('d'),bank.getAttribute('fill'),1.1);
 }}
 
