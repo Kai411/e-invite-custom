@@ -90,16 +90,50 @@ td.num,td.st{white-space:nowrap}
 #r-rows td:first-child{min-width:9em}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* gallery photos */
+/* gallery editor: the invitation's justified rows, with a [+] slot for each free place */
 .how{margin:12px 0 4px;padding-left:1.25em;display:grid;gap:4px;color:var(--ink-soft)}
-#photos-text{min-height:140px;font-size:max(16px,.9rem);overflow-wrap:anywhere}
-.gp{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
-.gp li{position:relative;display:grid;gap:4px;align-content:start;font-size:.875rem;color:var(--ink-soft)}
-.gp img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;background:var(--ivory-2);border:1px solid color-mix(in srgb,var(--champ) 50%,transparent)}
-.gp .n{position:absolute;top:6px;left:6px;min-width:1.6em;padding:1px 6px;border-radius:999px;background:var(--ivory);color:var(--merlot);font-size:.8125rem;text-align:center;font-variant-numeric:tabular-nums}
-.gp li.bad img{visibility:hidden}
-.gp li.bad .st{color:var(--warn)}
-.gp li.ok .st{color:var(--ok)}
+.ge{display:flex;flex-direction:column;gap:8px;margin-top:18px;-webkit-user-select:none;user-select:none}
+@media (min-width:640px){.ge,.ge-row{gap:12px}}
+.ge-row{display:flex;gap:8px}
+.slot{position:relative;display:block;flex:var(--ar,1) 1 0;min-width:0;aspect-ratio:var(--ar,1);padding:0;border:0;border-radius:4px;overflow:hidden;font:inherit;color:inherit;background:var(--ivory-2);cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .2s,box-shadow .2s}
+.slot.photo{cursor:zoom-in}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.slot.empty{background:color-mix(in srgb,var(--ivory) 60%,transparent);border:1.5px dashed color-mix(in srgb,var(--champ) 95%,transparent);color:var(--merlot);display:grid;place-items:center;cursor:pointer}
+.slot.empty:hover{background:var(--ivory);border-color:var(--merlot)}
+.slot .plus{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid currentColor;font:300 1.9rem/1 var(--text);background:var(--ivory)}
+.slot.empty.later{opacity:.55}
+.slot .n{position:absolute;top:6px;left:6px;min-width:1.6em;padding:1px 6px;border-radius:999px;background:var(--ivory);color:var(--merlot);font-size:.8125rem;text-align:center;font-variant-numeric:tabular-nums}
+.slot .st{position:absolute;left:6px;right:6px;bottom:6px;padding:3px 8px;border-radius:999px;background:var(--ivory);font-size:.8125rem;text-align:center;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.bad{background:color-mix(in srgb,var(--warn) 12%,var(--ivory-2))}
+.slot.bad .st{color:var(--warn)}
+.slot.loading{background:linear-gradient(100deg,var(--ivory-2) 40%,color-mix(in srgb,var(--ivory) 80%,white) 50%,var(--ivory-2) 60%) 0 0/300% 100%;animation:shine 1.4s linear infinite}
+@keyframes shine{to{background-position:-150% 0}}
+.slot.lifted{opacity:.3}
+.slot.target{box-shadow:0 0 0 3px var(--merlot);transform:scale(.97)}
+.dragghost{position:fixed;z-index:60;pointer-events:none;border-radius:4px;background:var(--ivory-2) center/cover no-repeat;box-shadow:0 14px 30px -8px rgba(51,20,31,.45),0 0 0 3px var(--ivory);transform:translate(-50%,-50%) rotate(-2deg) scale(1.04)}
+.ge-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px}
+.ge-tools .hint{margin:0}
+/* the two popups: add a photo, and the photo itself */
+.dlg{padding:0;border:0;border-radius:8px;background:var(--ivory);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100svh - 24px);box-shadow:0 24px 60px -12px rgba(51,20,31,.5)}
+.dlg::backdrop{background:color-mix(in srgb,var(--merlot-deep) 70%,transparent)}
+.dlg .in{padding:22px clamp(16px,4vw,26px) 20px}
+.dlg h3{font:400 1.4rem/1.2 var(--display);margin:0 0 6px}
+.dlg .btns{justify-content:flex-end}
+.pv{margin-top:14px;min-height:180px;border-radius:6px;border:1px dashed color-mix(in srgb,var(--champ) 90%,transparent);display:grid;place-items:center;padding:10px;color:var(--ink-soft);text-align:center;background:color-mix(in srgb,var(--ivory-2) 45%,var(--ivory))}
+.pv img{display:block;max-width:100%;max-height:min(46svh,360px);border-radius:4px}
+.pv .many{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%}
+.pv .many div{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:var(--ivory-2)}
+.pv .many img{width:100%;height:100%;max-height:none;object-fit:cover}
+.pv .many span{position:absolute;inset:auto 4px 4px;font-size:.75rem;background:var(--ivory);border-radius:999px;padding:1px 6px}
+.pv .bad{color:var(--warn)}
+.view{width:min(760px,calc(100vw - 24px))}
+.view .frame{display:grid;place-items:center;background:var(--merlot-deep);border-radius:8px 8px 0 0;min-height:200px;padding:8px}
+.view .frame img{display:block;max-width:100%;max-height:calc(100svh - 220px);border-radius:2px}
+.view .frame p{color:var(--on-dark);margin:0;padding:30px 16px;text-align:center}
+.view .in{padding-top:14px}
+.view .cap{margin:0;color:var(--ink-soft)}
+.view .btns{justify-content:space-between}
+.view .btns span{display:flex;flex-wrap:wrap;gap:10px}
 </style>
 </head>
 <body>
@@ -164,20 +198,40 @@ td.num,td.st{white-space:nowrap}
 
   <section class="card" id="photos" aria-labelledby="photos-h" hidden>
     <h2 id="photos-h">Gallery photos</h2>
-    <p class="lede">Show your own photos in “The memories”, straight from Google Drive. Paste one link per line; the order here is the order on the invitation.</p>
+    <p class="lede">This is “The memories” as guests will see it. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another to swap them. Every change is saved straight away.</p>
     <ol class="how">
       <li>Upload the photos to Drive. One folder keeps them together.</li>
       <li>Set the folder, or each photo, to “Anyone with the link”. Photos inside a shared folder share it too.</li>
-      <li>Right-click a photo, choose Share, then Copy link, and paste the links below.</li>
+      <li>Right-click a photo, choose Share, then Copy link, and paste it into a <b>+</b> box.</li>
     </ol>
-    <form id="photos-form">
-      <label>Photo links<textarea id="photos-text" spellcheck="false" placeholder="https://drive.google.com/file/d/…/view?usp=sharing"></textarea></label>
-      <div class="btns"><button class="btn solid" type="submit" id="photos-save">Save gallery</button></div>
-    </form>
-    <p class="msg" id="photos-msg" role="status"></p>
-    <ul class="gp" id="photos-grid"></ul>
-    <p class="hint">Each picture is loaded from Drive the way a guest’s phone will see it. If one says “Can’t open”, check it is shared with “Anyone with the link”; photos that can’t be opened are left out of the invitation. Changes show on the invitation within a minute. Clear the box and save to go back to the placeholder frames.</p>
+    <div class="ge" id="ge" aria-label="Gallery layout"></div>
+    <div class="ge-tools"><p class="hint" id="ge-count"></p></div>
+    <p class="msg" id="photos-msg" role="status" aria-live="polite"></p>
+    <p class="hint">A photo marked “Can’t open” isn’t shared with “Anyone with the link” yet; it is left out of the invitation until it opens. On a phone, hold a photo for a moment, then drag it. Changes show on the invitation within a minute.</p>
   </section>
+
+  <dialog class="dlg" id="add-dlg" aria-labelledby="add-h">
+    <form class="in" id="add-form" method="dialog">
+      <h3 id="add-h">Add a photo</h3>
+      <p class="hint" id="add-where">Paste the photo’s Google Drive share link.</p>
+      <label style="margin-top:12px">Drive link<input id="add-link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/file/d/…/view?usp=sharing"></label>
+      <div class="pv" id="add-pv" aria-live="polite">The photo shows here as soon as you paste its link.</div>
+      <p class="msg" id="add-msg" role="status"></p>
+      <div class="btns"><button class="btn" type="button" id="add-cancel">Cancel</button><button class="btn solid" type="submit" id="add-save" disabled>Save photo</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dlg view" id="view-dlg" aria-labelledby="view-cap">
+    <div class="frame" id="view-frame"></div>
+    <div class="in">
+      <p class="cap" id="view-cap"></p>
+      <p class="msg" id="view-msg" role="status"></p>
+      <div class="btns">
+        <span><button class="btn ghost" type="button" id="view-del">Delete photo</button><a class="btn" id="view-open" target="_blank" rel="noopener">Open in Drive</a></span>
+        <span><button class="btn" type="button" id="view-prev" aria-label="Move this photo one place earlier">Move earlier</button><button class="btn" type="button" id="view-next" aria-label="Move this photo one place later">Move later</button><button class="btn solid" type="button" id="view-close">Close</button></span>
+      </div>
+    </div>
+  </dialog>
 
   <section class="card" id="list" aria-labelledby="list-h" hidden>
     <h2 id="list-h">Replies</h2>
@@ -337,28 +391,164 @@ $('#lock-toggle').addEventListener('click',async()=>{const b=$('#lock-toggle'),t
 $('#lock-pw').addEventListener('submit',async e=>{e.preventDefault();const v=$('#lock-new').value.trim();
   if(v.length<4)return flash($('#lock-msg'),'The password needs 4 to 64 characters.',true);
   if(await saveLock({password:v})){$('#lock-new').value='';flash($('#lock-msg'),`Password saved. Share it with guests who use the plain link.`)}});
-/* gallery photos: links in the box, the saved list previewed below the way guests will see it */
-const ptext=$('#photos-text'),pgrid=$('#photos-grid');
+/* gallery editor. The saved list is shown in the invitation's own layout (justified rows, each photo keeps its shape),
+   followed by [+] boxes for free places. Adding, deleting and swapping each save the whole list to /api/settings. */
+const MAXP=40,GAR=[.8,1.5,1,.667,1.333,.75,1.778,.8];
+const ge=$('#ge'),pmsg=$('#photos-msg');
 const driveLink=e=>e.startsWith('drive:')?`https://drive.google.com/file/d/${e.slice(6)}/view`:e;
-let blobs=[],pgen=0;
-const showImg=(img,src)=>new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=src});
-const pool=async(tasks,n=4)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<tasks.length)await tasks[i++]()}))};
-const drawPhotos=list=>{const mine=++pgen;blobs.forEach(u=>URL.revokeObjectURL(u));blobs=[];
-  const items=list.map((e,i)=>({e,img:el('img',{alt:`Photo ${i+1}`,decoding:'async'}),st:el('span',{className:'st',textContent:'Loading…'}),li:el('li')}));
-  items.forEach((x,i)=>x.li.append(el('span',{className:'n',textContent:i+1}),x.img,x.st));
-  pgrid.replaceChildren(...items.map(x=>x.li));let bad=0;
-  pool(items.map(x=>async()=>{if(mine!==pgen)return;
-    try{if(x.e.startsWith('drive:')){const r=await fetch(`/api/photo-preview?id=${encodeURIComponent(x.e.slice(6))}&w=300`,{headers:{'x-dashboard-key':pw.value},cache:'no-store'});
-        if(!r.ok)throw new Error('closed');const u=URL.createObjectURL(await r.blob());blobs.push(u);await showImg(x.img,u)}
-      else await showImg(x.img,x.e);
-      if(mine===pgen){x.st.textContent='Opens';x.li.className='ok'}}
-    catch(_){bad++;if(mine===pgen){x.st.textContent='Can’t open';x.li.className='bad'}}})).then(()=>{
-    if(mine===pgen&&bad)flash($('#photos-msg'),`${plural(bad,'photo')} can’t be opened yet. Check ${bad===1?'it is':'they are'} shared with “Anyone with the link”.`,true)})};
-const setPhotos=list=>{ptext.value=list.map(driveLink).join('\n');drawPhotos(list)};
-$('#photos-form').addEventListener('submit',async e=>{e.preventDefault();const b=$('#photos-save'),msg=$('#photos-msg');b.disabled=true;b.textContent='Saving…';msg.textContent='';
-  try{lock=await api('POST','/api/settings',{gallery:ptext.value});drawLock();const list=lock.gallery||[];setPhotos(list);
-    flash(msg,list.length?`Saved ${plural(list.length,'photo')}. The invitation shows them within a minute.`:'Gallery cleared. The invitation shows its placeholder frames.')}
-  catch(err){flash(msg,err.message,true)}finally{b.disabled=false;b.textContent='Save gallery'}});
+const asLink=e=>e.startsWith('drive:')?e.slice(6):e; /* what /api/settings reads back into the same entry */
+/* same rules as netlify/lib/gallery.mjs (the server checks again before saving) */
+const PID=/^[A-Za-z0-9_-]{20,80}$/;
+const readOne=raw=>{const t=raw.replace(/^[<("'“‘\[]+|[>)"'”’;\]]+$/g,'');if(!t)return {skip:true};
+  if(PID.test(t))return {entry:`drive:${t}`};
+  let u;try{u=new URL(/^[a-z][a-z0-9+.-]*:/i.test(t)?t:`https://${t}`)}catch(e){return {why:'that isn’t a link'}}
+  if(u.protocol!=='https:')return {why:'links need to start with https://'};
+  const host=u.hostname.toLowerCase();if(!host.includes('.'))return {why:'that isn’t a link'};
+  if(host==='drive.google.com'||host==='docs.google.com'){
+    if(/\/folders\//.test(u.pathname))return {why:'that’s a folder link. Paste each photo’s own link instead'};
+    if(host==='docs.google.com')return {why:'that’s a Google Docs, Sheets or Slides link, not a photo'};
+    const id=u.pathname.match(/\/file\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)/)?.[1]||u.searchParams.get('id');
+    return PID.test(id||'')?{entry:`drive:${id}`}:{why:'I couldn’t find a file in that Drive link'}}
+  if(/^lh\d\.googleusercontent\.com$/.test(host)){const id=u.pathname.match(/^\/d\/([A-Za-z0-9_-]+)/)?.[1];if(PID.test(id||''))return {entry:`drive:${id}`}}
+  return u.href.length<=1000?{entry:u.href}:{why:'that link is too long'}};
+const readLinks=text=>{const photos=[],bad=[];
+  for(const raw of String(text).split(/[\s,]+/).filter(Boolean)){const r=readOne(raw);if(r.skip)continue;
+    if(r.entry){if(!photos.includes(r.entry))photos.push(r.entry)}else bad.push({text:raw.length>60?raw.slice(0,57)+'...':raw,why:r.why})}
+  return {photos,bad}};
+
+/* one picture per entry, kept while the entry is in the gallery: {state:'loading'|'ok'|'bad', src, ar, wait} */
+const pics=new Map();
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const pic=(e,w=600)=>{let p=pics.get(e);if(p)return p;p={state:'loading',src:'',ar:0};pics.set(e,p);
+  p.wait=(async()=>{try{let src=e;
+      if(e.startsWith('drive:')){const r=await fetch(`/api/photo-preview?id=${encodeURIComponent(e.slice(6))}&w=${w}`,{headers:{'x-dashboard-key':pw.value},cache:'no-store'});
+        if(!r.ok)throw new Error('closed');src=URL.createObjectURL(await r.blob());p.blob=src}
+      const im=await loadImg(src);p.src=src;p.ar=im.naturalWidth/im.naturalHeight||1;p.state='ok'}
+    catch(_){p.state='bad'}
+    return p})();
+  return p};
+const forget=keep=>{for(const [e,p] of pics)if(!keep.includes(e)){if(p.blob)URL.revokeObjectURL(p.blob);pics.delete(e)}};
+
+let photos=[],busy=false;
+const slotsFor=n=>Math.min(MAXP,Math.max(8,n+1));
+const arOf=(e,i)=>{const p=e&&pics.get(e);return p&&p.state==='ok'?p.ar:GAR[i%GAR.length]};
+let geW=0;
+const layout=force=>{const W=ge.clientWidth;if(!W||(W===geW&&!force))return;geW=W;
+  const slots=[...ge.querySelectorAll('.slot')],g=W>=600?12:8,target=W>=600?220:Math.max(110,W*.42),ar=slots.map(s=>parseFloat(s.style.getPropertyValue('--ar'))||1),n=ar.length;
+  const best=[0],cut=[0];
+  for(let i=1;i<=n;i++){best[i]=Infinity;let sum=0;
+    for(let j=i-1;j>=0&&i-j<=4;j--){sum+=ar[j];const h=(W-g*(i-j-1))/sum,c=best[j]+(h-target)**2;if(c<best[i]){best[i]=c;cut[i]=j}}}
+  const rows=[];for(let i=n;i>0;i=cut[i])rows.unshift([cut[i],i]);
+  ge.replaceChildren(...rows.map(([j,i])=>el('div',{className:'ge-row'},...slots.slice(j,i))))};
+const paint=(s,e,i)=>{const p=pic(e);s.className='slot photo '+(p.state==='ok'?'':p.state);s.style.setProperty('--ar',arOf(e,i));
+  s.setAttribute('aria-label',`Photo ${i+1}${p.state==='bad'?', can’t open':''}. Open it, or drag it onto another place to swap`);
+  s.replaceChildren(...(p.state==='ok'?[el('img',{src:p.src,alt:''})]:[]),el('span',{className:'n',textContent:i+1}),
+    ...(p.state==='bad'?[el('span',{className:'st',textContent:'Can’t open'})]:p.state==='loading'?[el('span',{className:'st',textContent:'Loading…'})]:[]))};
+const drawGallery=()=>{forget(photos);const total=slotsFor(photos.length),slots=[];
+  for(let i=0;i<total;i++){const s=el('button',{type:'button'});s.dataset.i=i;
+    if(i<photos.length){paint(s,photos[i],i);const p=pics.get(photos[i]);
+      if(p.state==='loading')p.wait.then(()=>{if(s.isConnected){paint(s,photos[i],i);layout(true);countBad()}})}
+    else{s.className='slot empty'+(i>photos.length?' later':'');s.style.setProperty('--ar',GAR[i%GAR.length]);
+      s.setAttribute('aria-label',`Add a photo${i===photos.length?'':' (it goes in place '+(photos.length+1)+')'}`);s.append(el('span',{className:'plus',textContent:'+'}))}
+    slots.push(s)}
+  ge.replaceChildren(...slots);layout(true);
+  $('#ge-count').textContent=photos.length?`${plural(photos.length,'photo')} of up to ${MAXP}.`:'No photos yet: the invitation shows its illustrated frames until you add one.';countBad()};
+const countBad=()=>{const bad=photos.filter(e=>pics.get(e)?.state==='bad').length;ge.dataset.bad=bad;
+  if(bad&&!pmsg.textContent)flash(pmsg,`${plural(bad,'photo')} can’t be opened yet. Check ${bad===1?'it is':'they are'} shared with “Anyone with the link”.`,true)};
+new ResizeObserver(()=>layout(false)).observe(ge);
+const setPhotos=list=>{photos=list.slice(0,MAXP);pmsg.textContent='';drawGallery()};
+/* saves the whole list; on failure the gallery goes back to what is saved */
+const saveList=async(list,done)=>{if(busy)return false;busy=true;const before=photos;photos=list;drawGallery();
+  try{lock=await api('POST','/api/settings',{gallery:list.map(asLink)});drawLock();photos=lock.gallery||[];drawGallery();if(done)flash(pmsg,done);return true}
+  catch(err){photos=before;drawGallery();flash(pmsg,err.message,true);return false}finally{busy=false}};
+
+/* add: paste a link, see it at once, save */
+const addDlg=$('#add-dlg'),addLink=$('#add-link'),addPv=$('#add-pv'),addSave=$('#add-save'),addMsg=$('#add-msg');
+let adding=[],addGen=0,addT=0;
+const openAdd=()=>{if(busy)return;const room=MAXP-photos.length;if(room<1)return flash(pmsg,`The gallery holds up to ${MAXP} photos. Delete one to add another.`,true);
+  addLink.value='';adding=[];addSave.disabled=true;addSave.textContent='Save photo';addMsg.textContent='';
+  addPv.replaceChildren('The photo shows here as soon as you paste its link.');
+  $('#add-where').textContent=`It goes in place ${photos.length+1}. Paste the photo’s Google Drive share link. You can paste several links at once.`;
+  try{addDlg.showModal()}catch(_){addDlg.setAttribute('open','')}addLink.focus()};
+const addPreview=()=>{const mine=++addGen,{photos:found,bad}=readLinks(addLink.value);adding=[];addSave.disabled=true;addMsg.textContent='';
+  if(!addLink.value.trim())return addPv.replaceChildren('The photo shows here as soon as you paste its link.');
+  if(bad.length){addPv.replaceChildren(el('span',{className:'bad',textContent:`I can’t use ${bad.length===1?'this link':bad.length+' of these links'}: `+bad.slice(0,3).map(b=>`“${b.text}” (${b.why})`).join('; ')+'.'}));return}
+  const dup=found.filter(e=>photos.includes(e)),fresh=found.filter(e=>!photos.includes(e)),room=MAXP-photos.length;
+  if(!fresh.length){addPv.replaceChildren(el('span',{className:'bad',textContent:found.length===1?`That photo is already in the gallery, in place ${photos.indexOf(found[0])+1}.`:'Those photos are already in the gallery.'}));return}
+  if(fresh.length>room){addPv.replaceChildren(el('span',{className:'bad',textContent:`There is room for ${plural(room,'more photo')} (up to ${MAXP}). Paste fewer links.`}));return}
+  adding=fresh;addSave.disabled=false;addSave.textContent=fresh.length>1?`Save ${fresh.length} photos`:'Save photo';
+  if(dup.length)flash(addMsg,`${plural(dup.length,'photo is','photos are')} already in the gallery and will be skipped.`);
+  const show=(e,box,big)=>{const p=pic(e,big?800:400);
+    const put=()=>{if(mine!==addGen)return;
+      if(p.state==='ok')box.replaceChildren(el('img',{src:p.src,alt:big?'Preview of the photo':''}),...(big?[]:[el('span',{textContent:'Opens'})]));
+      else if(p.state==='bad')box.replaceChildren(el('span',{className:'bad',textContent:big?'Can’t open this photo yet. You can still save it, but guests won’t see it until it is shared with “Anyone with the link” in Drive.':'Can’t open'}));
+      else box.replaceChildren(big?'Loading the photo…':'…')};
+    put();p.wait.then(put)};
+  if(fresh.length===1)show(fresh[0],addPv,true);
+  else{const grid=el('div',{className:'many'});addPv.replaceChildren(grid);fresh.forEach(e=>{const b=el('div');grid.append(b);show(e,b,false)})}};
+addLink.addEventListener('input',()=>{clearTimeout(addT);addT=setTimeout(addPreview,/\s$/.test(addLink.value)||addLink.value.length>20?60:300)});
+addLink.addEventListener('paste',e=>{const d=e.clipboardData;if(d&&!d.getData('text')&&[...d.items].some(i=>i.kind==='file')){e.preventDefault();
+  addPv.replaceChildren(el('span',{className:'bad',textContent:'That’s a picture, not a link. Upload it to Google Drive, share it with “Anyone with the link”, then paste its link here.'}))}});
+$('#add-cancel').addEventListener('click',()=>addDlg.close());
+$('#add-form').addEventListener('submit',async e=>{e.preventDefault();clearTimeout(addT);if(addLink.value.trim()&&!adding.length)addPreview();if(!adding.length||busy)return;
+  const n=adding.length,from=photos.length+1;addSave.disabled=true;addSave.textContent='Saving…';
+  if(await saveList([...photos,...adding],n>1?`Added photos ${from} to ${from+n-1}. The invitation shows them within a minute.`:`Added photo ${from}. The invitation shows it within a minute.`))addDlg.close();
+  else{flash(addMsg,pmsg.textContent,true);addSave.disabled=false;addSave.textContent=n>1?`Save ${n} photos`:'Save photo'}});
+
+/* view: the photo large, with delete and move */
+const viewDlg=$('#view-dlg'),viewDel=$('#view-del');let viewing=-1;
+const drawView=()=>{const e=photos[viewing],p=pic(e),frame=$('#view-frame');
+  $('#view-cap').textContent=`Photo ${viewing+1} of ${photos.length}`+(p.state==='bad'?'. Can’t open: check it is shared with “Anyone with the link”.':'');
+  $('#view-open').href=driveLink(e);$('#view-open').textContent=e.startsWith('drive:')?'Open in Drive':'Open link';
+  $('#view-prev').disabled=viewing===0;$('#view-next').disabled=viewing===photos.length-1;
+  viewDel.dataset.armed='';viewDel.textContent='Delete photo';$('#view-msg').textContent='';
+  if(p.state==='ok'){const im=el('img',{src:p.src,alt:`Photo ${viewing+1}`});frame.replaceChildren(im);
+    /* the grid picture shows at once, a sharper one follows */
+    if(e.startsWith('drive:'))fetch(`/api/photo-preview?id=${encodeURIComponent(e.slice(6))}&w=1600`,{headers:{'x-dashboard-key':pw.value},cache:'no-store'})
+      .then(r=>r.ok?r.blob():null).then(b=>{if(!b||photos[viewing]!==e||!viewDlg.open)return;const u=URL.createObjectURL(b);im.onload=()=>setTimeout(()=>URL.revokeObjectURL(u),0);im.src=u}).catch(()=>{})}
+  else{frame.replaceChildren(el('p',{textContent:p.state==='bad'?'This photo can’t be opened from Drive yet.':'Loading…'}));
+    if(p.state==='loading')p.wait.then(()=>{if(viewDlg.open&&photos[viewing]===e)drawView()})}};
+const openView=i=>{viewing=i;drawView();try{viewDlg.showModal()}catch(_){viewDlg.setAttribute('open','')}};
+$('#view-close').addEventListener('click',()=>viewDlg.close());
+viewDlg.addEventListener('click',e=>{if(e.target===viewDlg)viewDlg.close()});
+addDlg.addEventListener('click',e=>{if(e.target===addDlg)addDlg.close()});
+viewDel.addEventListener('click',async()=>{if(viewDel.dataset.armed!=='1'){viewDel.dataset.armed='1';viewDel.textContent='Delete for good?';setTimeout(()=>{if(viewDel.dataset.armed==='1'){viewDel.dataset.armed='';viewDel.textContent='Delete photo'}},4000);return}
+  const n=viewing+1;viewDel.disabled=true;viewDel.textContent='Deleting…';
+  const ok=await saveList(photos.filter((_,i)=>i!==viewing),`Deleted photo ${n}.`);viewDel.disabled=false;
+  if(ok)viewDlg.close();else{viewDel.dataset.armed='';viewDel.textContent='Delete photo';flash($('#view-msg'),pmsg.textContent,true)}});
+const move=async d=>{const j=viewing+d;if(j<0||j>=photos.length)return;const l=photos.slice();[l[viewing],l[j]]=[l[j],l[viewing]];
+  if(await saveList(l,`Moved to place ${j+1}.`)){viewing=j;drawView()}else flash($('#view-msg'),pmsg.textContent,true)};
+$('#view-prev').addEventListener('click',()=>move(-1));$('#view-next').addEventListener('click',()=>move(1));
+
+/* drag a photo onto another to swap them (onto a + box: move it to the end). Mouse: press and drag.
+   Touch: hold for a moment first, so a normal swipe still scrolls the page. */
+let drag=null,noClick=0;
+const slotAt=(x,y)=>document.elementFromPoint(x,y)?.closest?.('#ge .slot');
+const lift=()=>{const d=drag;d.on=true;d.s.classList.add('lifted');navigator.vibrate?.(12);
+  const r=d.s.getBoundingClientRect(),k=Math.min(1,150/r.width),p=pics.get(photos[d.i]);
+  d.g=el('div',{className:'dragghost'});Object.assign(d.g.style,{width:r.width*k+'px',height:r.height*k+'px',left:d.x+'px',top:d.y+'px',backgroundImage:p?.state==='ok'?`url("${p.src}")`:''});
+  document.body.append(d.g);const tick=()=>{if(!drag?.on)return;const m=60,v=drag.y<m?-(m-drag.y)/3:drag.y>innerHeight-m?(drag.y-innerHeight+m)/3:0;if(v){scrollBy(0,v);aim()}drag.raf=requestAnimationFrame(tick)};drag.raf=requestAnimationFrame(tick)};
+const aim=()=>{const t=slotAt(drag.x,drag.y),to=t&&t!==drag.s?t:null;if(to!==drag.to){drag.to?.classList.remove('target');to?.classList.add('target');drag.to=to}};
+const endDrag=async drop=>{const d=drag;if(!d)return;drag=null;clearTimeout(d.timer);cancelAnimationFrame(d.raf);d.g?.remove();d.s.classList.remove('lifted');d.to?.classList.remove('target');
+  if(!d.on)return;noClick=Date.now();if(!drop||!d.to)return;
+  const j=+d.to.dataset.i,l=photos.slice();
+  if(j>=photos.length){l.push(l.splice(d.i,1)[0]);await saveList(l,`Moved photo ${d.i+1} to the end.`)}
+  else{[l[d.i],l[j]]=[l[j],l[d.i]];await saveList(l,`Swapped photos ${d.i+1} and ${j+1}.`)}};
+ge.addEventListener('pointerdown',e=>{const s=e.target.closest('.slot.photo');if(!s||busy||drag||(e.pointerType==='mouse'&&e.button!==0))return;
+  drag={s,i:+s.dataset.i,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse',on:false};
+  if(drag.touch)drag.timer=setTimeout(()=>{if(drag&&!drag.on)lift()},300)});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.x=e.clientX;drag.y=e.clientY;
+  if(!drag.on){if(Math.hypot(drag.x-drag.x0,drag.y-drag.y0)<8)return;if(drag.touch)return endDrag(false);lift()}
+  e.preventDefault();drag.g.style.left=drag.x+'px';drag.g.style.top=drag.y+'px';aim()});
+addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)endDrag(true)});
+addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)endDrag(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&drag?.on)endDrag(false)});
+/* once a held photo is lifted, the finger drags it instead of scrolling the page */
+document.addEventListener('touchmove',e=>{if(drag?.on)e.preventDefault()},{passive:false});
+ge.addEventListener('contextmenu',e=>{if(e.target.closest('.slot'))e.preventDefault()});
+ge.addEventListener('dragstart',e=>e.preventDefault());
+ge.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||Date.now()-noClick<400||busy)return;
+  if(s.classList.contains('empty'))openAdd();else openView(+s.dataset.i)});
 $('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Invited pax','Status','Attending','Not attending','Replied as','Contact number','Link','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.max_pax,label(r.status),r.status==='Attending'?(r.pax??'to confirm'):r.status==='Not Attending'?0:'',r.status==='Attending'?(split(r).not??''):'',r.name,r.phone,r.url,r.created_at,r.responded_at])]));
 if(pw.value)$('#login').requestSubmit();
 }
