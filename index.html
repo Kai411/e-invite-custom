@@ -670,8 +670,7 @@ footer .btn{color:var(--ivory)}
     <div class="wrap">
       <h2>The celebration</h2>
       <p class="lede">From a morning of family blessing to a celebration of forever.</p>
-      <ol class="prog">
-        <li><time>8:00<small>am</small></time><div><h3>Tea Ceremony</h3><p>An intimate gathering with immediate family members as Ryan and Crystal honour their loved ones and receive their blessings.</p></div></li>
+      <ol class="prog" id="prog">
         <li><time>9:30<small>am</small></time><div><h3>Guest Arrival</h3><p>Guests arrive, settle in and enjoy welcome refreshments ahead of the solemnization.</p></div></li>
         <li><time>10:15<small>am</small></time><div><h3>Solemnization</h3><p>Witness Ryan and Crystal exchange their vows and begin their next chapter together.</p></div></li>
         <li><time>11:00<small>am</small></time><div><h3>Photos &amp; Mingling</h3><p>Time for photographs, congratulations and catching up with family and friends.</p></div></li>
@@ -916,7 +915,7 @@ const buildGal=list=>{GAL=list;
 /* /api/gallery also carries the timeline photos: one place per story stage, '' where the couple haven't added one */
 const okEntry=e=>typeof e==='string'&&/^(drive:[\w-]{20,80}|https:\/\/\S+)$/.test(e);
 const saved=(async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
-  const r=await fetch('/api/gallery',{signal:c.signal});clearTimeout(t);return r.ok?await r.json():null}catch(e){return null}})();
+  const r=await fetch('/api/gallery'+(INVITE.id?'?stc='+encodeURIComponent(INVITE.id):''),{signal:c.signal});clearTimeout(t);return r.ok?await r.json():null}catch(e){return null}})();
 const galleryList=saved.then(d=>{const l=(d&&Array.isArray(d.photos)?d.photos:[]).filter(okEntry).slice(0,40);return l.length?l:null});
 const storyList=saved.then(d=>(d&&Array.isArray(d.story)?d.story:[]).slice(0,4).map(e=>okEntry(e)?e:''));
 /* a story photo from the dashboard replaces that stage's illustration; one that can't be opened puts the illustration back */
@@ -1255,7 +1254,14 @@ addEventListener('pageshow',e=>{if(e.persisted&&location.hash!=='#guest')run()})
 route(true);
 
 /* programme markers: small doodle flowers */
-$$('.prog li').forEach((li,i)=>li.insertAdjacentHTML('afterbegin',`<svg class="pm" viewBox="0 0 40 40" aria-hidden="true"><use href="#${['df-tiny','df-bloom','df-daisy'][i%3]}" width="40" height="40" style="--pc:${['var(--blush)','var(--ivory)','color-mix(in srgb,var(--merlot) 50%,var(--ivory))'][i%3]}"/></svg>`));
+const progMarks=()=>$$('.prog li').forEach((li,i)=>li.insertAdjacentHTML('afterbegin',`<svg class="pm" viewBox="0 0 40 40" aria-hidden="true"><use href="#${['df-tiny','df-bloom','df-daisy'][i%3]}" width="40" height="40" style="--pc:${['var(--blush)','var(--ivory)','color-mix(in srgb,var(--merlot) 50%,var(--ivory))'][i%3]}"/></svg>`));
+progMarks();
+/* the timetable set in the dashboard. The page itself only carries the items everyone may see; family-only items
+   come from /api/gallery, which sends them only for a personal link flagged as family. */
+saved.then(d=>{const l=d&&Array.isArray(d.programme)?d.programme.filter(it=>it&&typeof it.event==='string'&&it.event):null;if(!l)return;
+  const tm=t=>{const m=/^(.*?\d)\s*([ap]\.?m\.?)$/i.exec(String(t||'').trim());return m?`${esc(m[1])}<small>${esc(m[2].toLowerCase())}</small>`:esc(t||'')};
+  $('#prog').innerHTML=l.map(it=>`<li><time>${tm(it.time)}</time><div><h3>${esc(it.event)}</h3>${it.desc?`<p>${esc(it.desc)}</p>`:''}</div></li>`).join('');
+  progMarks()});
 /* map: houses along the lanes, trees in the green patches */
 {let ms=5;const mr=()=>(ms=ms*16807%2147483647)/2147483647;
 const roads=[[[94,-10],[66,60],[28,130],[-12,222],7],[[68,56],[125,85],[200,122],[250,143],[325,180],[375,212],[430,250],5.5],[[264,-10],[228,55],[202,123],[142,290],4],[[452,-10],[390,130],[312,290],4],[[296,-10],[360,12],[420,40],4],[[120,-5],[175,15],[236,42],3],[[-10,126],[90,170],[168,200],3]];

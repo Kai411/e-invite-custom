@@ -143,6 +143,17 @@ td.fam,th.fam{text-align:center}
 .view .cap{margin:0;color:var(--ink-soft)}
 .view .btns{justify-content:space-between}
 .view .btns span{display:flex;flex-wrap:wrap;gap:10px}
+/* timetable: one row per programme item */
+.tt{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px;counter-reset:tt}
+.tt li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:10px 14px;padding:14px;border:1px solid color-mix(in srgb,var(--champ) 55%,transparent);border-radius:4px;background:var(--ivory)}
+.tt li.fam{border-color:color-mix(in srgb,var(--merlot) 45%,transparent);background:color-mix(in srgb,var(--merlot) 5%,var(--ivory))}
+.tt .wide{grid-column:1/-1}
+.tt textarea{min-height:64px}
+.tt .chk{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.tt .chk input{width:auto;accent-color:var(--merlot)}
+.tt .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.tt .acts .btn{padding:7px 12px;font-size:.9375rem}
+@media (max-width:560px){.tt li{grid-template-columns:1fr}}
 /* timeline photos: one labelled card per story stage, two per row */
 .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:600px;margin-top:18px;-webkit-user-select:none;user-select:none}
 @media (min-width:640px){.sg{gap:16px}}
@@ -252,6 +263,15 @@ td.fam,th.fam{text-align:center}
     <p class="msg" id="rb-msg" role="status"></p>
   </section>
 
+  <section class="card" id="timetable" data-view="settings" aria-labelledby="tt-h" hidden>
+    <h2 id="tt-h">Timetable</h2>
+    <p class="lede">The programme in “The celebration”, in this order. Tick <b>Family only</b> for items that only guests flagged as Family Member should see: everyone else never receives them, not even hidden in the page.</p>
+    <ol class="tt" id="tt"></ol>
+    <div class="btns"><button class="btn" type="button" id="tt-add">Add item</button><button class="btn solid" type="button" id="tt-save" disabled>Save timetable</button></div>
+    <p class="msg" id="tt-msg" role="status" aria-live="polite"></p>
+    <p class="hint">Write the time the way guests should read it, for example “8:00 am”. Changes show on the invitation within a minute.</p>
+  </section>
+
   <section class="card" id="photos" data-view="settings" aria-labelledby="photos-h" hidden>
     <h2 id="photos-h">Gallery photos</h2>
     <p class="lede">This is “Our Favourite Chapters” as guests will see it. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another to swap them. Every change is saved straight away.</p>
@@ -319,6 +339,7 @@ const problem=async res=>{const body=await res.json().catch(()=>({}));
   if(body.error==='not_configured')return 'The guest list isn’t set up on Netlify yet: add TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and DASHBOARD_PASSWORD to the site’s environment variables, then redeploy.';
   if(body.error==='bad_date')return 'That date isn’t valid. Pick a day from the calendar.';
   if(body.error==='bad_links'){const n=body.bad.length;return `I couldn’t read ${n===1?'this link':n+' of the links'}, so nothing was saved: `+body.bad.slice(0,4).map(b=>`“${b.text}” (${b.why})`).join('; ')+(n>4?`; and ${n-4} more.`:'.')}
+  if(body.error==='bad_programme')return 'The timetable wasn’t saved: '+body.bad.map(b=>`item ${b.place} ${b.why}`).join('; ')+'.';
   if(body.error==='too_many')return `The gallery holds up to ${body.max} photos.`;
   if(body.error==='no_password')return 'Set a password before locking.';
   if(body.error==='password_length')return 'The password needs 4 to 64 characters.';
@@ -453,11 +474,36 @@ const drawLock=()=>{const t=$('#lock-toggle');
 const saveLock=async body=>{const msg=$('#lock-msg');
   try{lock=await api('POST','/api/settings',body);drawLock();return true}
   catch(err){flash(msg,err.message,true);return false}};
-const loadLock=async()=>{try{lock=await api('GET','/api/settings');drawLock();if(lock.rsvp_by)$('#rb-date').value=lock.rsvp_by;setPhotos(lock.gallery||[]);setStory(lock.story||[])}catch(err){flash($('#lock-msg'),err.message,true)}};
+const loadLock=async()=>{try{lock=await api('GET','/api/settings');drawLock();if(lock.rsvp_by)$('#rb-date').value=lock.rsvp_by;setPhotos(lock.gallery||[]);setStory(lock.story||[]);if(Array.isArray(lock.programme))setTT(lock.programme)}catch(err){flash($('#lock-msg'),err.message,true)}};
 $('#rb-form').addEventListener('submit',async e=>{e.preventDefault();const v=$('#rb-date').value,msg=$('#rb-msg'),b=e.submitter;if(!v)return;if(b)b.disabled=true;
   try{lock=await api('POST','/api/settings',{rsvp_by:v});drawLock();$('#rb-date').value=lock.rsvp_by;
     flash(msg,'Saved. Guests now see “Kindly respond by '+new Date(lock.rsvp_by+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+'”.')}
   catch(err){flash(msg,err.message,true)}finally{if(b)b.disabled=false}});
+/* timetable editor: edit the rows, then Save sends the whole list to /api/settings */
+let tt=[],ttDirty=false;
+const ttBox=$('#tt'),ttSave=$('#tt-save');
+const ttMark=on=>{ttDirty=on;ttSave.disabled=!on;if(on)flash($('#tt-msg'),'Unsaved changes.')};
+const drawTT=()=>{ttBox.replaceChildren(...tt.map((it,i)=>{
+    const field=(label,key,props={})=>{const inp=el(props.tag||'input',{value:it[key]||'',maxLength:props.max,placeholder:props.ph||''});
+      inp.addEventListener('input',()=>{it[key]=inp.value;ttMark(true)});return el('label',{className:props.cls||''},label,inp)};
+    const fam=el('input',{type:'checkbox',checked:!!it.family});
+    const li=el('li',{className:it.family?'fam':''},
+      field('Time','time',{max:20,ph:'8:00 am'}),field('Event','event',{max:80,ph:'Tea Ceremony'}),
+      field('Description','desc',{tag:'textarea',max:400,cls:'wide'}));
+    fam.addEventListener('change',()=>{it.family=fam.checked;li.className=fam.checked?'fam':'';ttMark(true)});
+    const btn=(text,label,fn,cls='btn')=>{const b=el('button',{type:'button',className:cls,textContent:text});b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b};
+    const mv=d=>()=>{const j=i+d;if(j<0||j>=tt.length)return;[tt[i],tt[j]]=[tt[j],tt[i]];drawTT();ttMark(true)};
+    const up=btn('Move up',`Move item ${i+1} up`,mv(-1)),down=btn('Move down',`Move item ${i+1} down`,mv(1));up.disabled=!i;down.disabled=i===tt.length-1;
+    li.append(el('div',{className:'acts'},el('label',{className:'chk'},fam,'Family only'),
+      el('span',{className:'btns',style:'margin:0'},up,down,btn('Remove',`Remove item ${i+1}`,()=>{tt.splice(i,1);drawTT();ttMark(true)},'btn ghost'))));
+    return li}));
+  if(!tt.length)ttBox.append(el('li',{className:'wide'},el('span',{className:'hint',style:'margin:0',textContent:'No items. The celebration section will be empty until you add one.'})))};
+const setTT=list=>{if(ttDirty)return;tt=list.map(it=>({time:it.time||'',event:it.event||'',desc:it.desc||'',family:!!it.family}));drawTT()};
+$('#tt-add').addEventListener('click',()=>{tt.push({time:'',event:'',desc:'',family:false});drawTT();ttMark(true);ttBox.lastElementChild.querySelector('input').focus()});
+ttSave.addEventListener('click',async()=>{const msg=$('#tt-msg');ttSave.disabled=true;
+  try{lock=await api('POST','/api/settings',{programme:tt});ttDirty=false;setTT(lock.programme||[]);flash(msg,'Saved. Guests see the new timetable within a minute.')}
+  catch(err){ttSave.disabled=false;flash(msg,err.message,true)}});
+addEventListener('beforeunload',e=>{if(ttDirty){e.preventDefault();e.returnValue=''}});
 $('#lock-toggle').addEventListener('click',async()=>{const b=$('#lock-toggle'),to=!lock.locked;b.disabled=true;
   if(await saveLock({locked:to}))flash($('#lock-msg'),to?'Locked. It can take up to 15 seconds to apply.':'Unlocked. It can take up to 15 seconds to apply.');drawLock()});
 $('#lock-pw').addEventListener('submit',async e=>{e.preventDefault();const v=$('#lock-new').value.trim();
