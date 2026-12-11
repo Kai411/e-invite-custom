@@ -62,12 +62,16 @@ export const run = async (...stmts) => {
 // Keep in step with db/schema.sql.
 let ready = null;
 const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS submissions ( id TEXT PRIMARY KEY, guest_name TEXT NOT NULL, max_pax INTEGER NOT NULL CHECK (max_pax BETWEEN 1 AND 20), url TEXT, status TEXT NOT NULL DEFAULT 'No Response' CHECK (status IN ('No Response', 'Attending', 'Not Attending')), pax INTEGER, name TEXT, email TEXT, phone TEXT, suggestion TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), responded_at TEXT )`,
+  `CREATE TABLE IF NOT EXISTS submissions ( id TEXT PRIMARY KEY, guest_name TEXT NOT NULL, max_pax INTEGER NOT NULL CHECK (max_pax BETWEEN 1 AND 20), url TEXT, status TEXT NOT NULL DEFAULT 'No Response' CHECK (status IN ('No Response', 'Attending', 'Not Attending')), pax INTEGER, name TEXT, email TEXT, phone TEXT, suggestion TEXT, family INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')), responded_at TEXT )`,
   `CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status)`,
   `CREATE TABLE IF NOT EXISTS settings ( key TEXT PRIMARY KEY, value TEXT )`,
 ];
 // Columns added after launch: add them to older tables, ignoring "already there".
-const MIGRATIONS = ['ALTER TABLE submissions ADD COLUMN phone TEXT'];
+const MIGRATIONS = [
+  'ALTER TABLE submissions ADD COLUMN phone TEXT',
+  // family = 1 marks a family member (sees family-only programme items)
+  'ALTER TABLE submissions ADD COLUMN family INTEGER NOT NULL DEFAULT 0',
+];
 const setup = async () => {
   await run(...SCHEMA.map((s) => [s]));
   for (const m of MIGRATIONS) await run([m]).catch((e) => { if (!/duplicate column/i.test(e.message)) throw e; });
@@ -82,6 +86,8 @@ export const db = async (...stmts) => {
 export const cleanName = (v) =>
   String(v ?? '').replace(/_/g, ' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 48);
 export const encodeMax = (n) => (((n << 8) | ((n * 167 + 91) & 255)) ^ 0x5a3c).toString(16).padStart(4, '0');
+// family flag from a request body: true/1/'1'/'on' -> 1, anything else -> 0
+export const familyOf = (v) => (v === true || v === 1 || v === '1' || v === 'true' || v === 'on' ? 1 : 0);
 export const paxOf = (v) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 20 ? n : null; };
 
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
