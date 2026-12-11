@@ -117,10 +117,11 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .bird svg{display:block;width:100%;height:100%;overflow:visible;animation:bd-hop 4.6s ease-in-out 1s infinite}
 .bird .wing{transform-box:view-box;transform-origin:30px 33px}
 @keyframes bd-hop{0%,78%,92%,100%{transform:none}84%{transform:translateY(-6%) rotate(-4deg)}88%{transform:translateY(0) rotate(3deg)}}
-.open .bird{animation:bd-fly 1.7s cubic-bezier(.45,0,.7,.4) .15s forwards}
+.open .bird{animation:bd-fly 2.1s linear .1s forwards}
 .open .bird svg{animation:none}
-.open .bird .wing{animation:bd-flap .14s ease-in-out infinite alternate}
-@keyframes bd-fly{0%{transform:none;opacity:1}12%{transform:translate(-4px,-14px) scale(1.04)}100%{transform:translate(min(48vw,560px),-75svh) scale(.55) rotate(-12deg);opacity:0}}
+.open .bird .wing{animation:bd-flap .14s ease-in-out .42s infinite alternate}
+/* startled: a quick jump straight up, a turn to face right in mid-air, a short drop, then away to the right */
+@keyframes bd-fly{0%{transform:none;animation-timing-function:cubic-bezier(.2,.9,.3,1)}9%{transform:translateY(-55%) scale(1.06,.94);animation-timing-function:ease-in-out}17%{transform:translateY(-48%) scale(-1,1);animation-timing-function:ease-in}22%{transform:translateY(-30%) scale(-1,1);opacity:1;animation-timing-function:cubic-bezier(.4,0,.8,.5)}100%{transform:translate(min(52vw,620px),-70svh) rotate(-14deg) scale(-.55,.55);opacity:0}}
 @keyframes bd-flap{from{transform:rotate(18deg)}to{transform:rotate(-62deg) scaleY(1.15)}}
 @media (prefers-reduced-motion:reduce){.bird svg{animation:none}.open .bird{animation:none;opacity:0;transition:opacity .4s}}
 .hedge{position:absolute;left:0;right:0;bottom:0;height:clamp(100px,21svh,220px);z-index:1;pointer-events:none;width:100%}
