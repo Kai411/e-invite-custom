@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   email        TEXT,
   phone        TEXT,                             -- contact number, asked of guests who attend
   suggestion   TEXT,
+  family       INTEGER NOT NULL DEFAULT 0,       -- 1 = family member (sees family-only programme items)
   created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   responded_at TEXT
 );
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT
 );
 
--- Databases created before the contact number was added:
+-- Databases created before the contact number / family flag were added:
 --   ALTER TABLE submissions ADD COLUMN phone TEXT;
--- (the functions run this themselves and ignore it if the column is already there)
+--   ALTER TABLE submissions ADD COLUMN family INTEGER NOT NULL DEFAULT 0;
+-- (the functions run these themselves and ignore them if the column is already there)

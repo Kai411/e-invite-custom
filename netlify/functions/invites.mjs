@@ -1,9 +1,10 @@
 // Dashboard API (password required in the x-dashboard-key header).
 //   GET    /api/invites            list every guest with their status
-//   POST   /api/invites            { guests: [{ name, pax }] } -> creates "No Response" records and returns their links
-//   PATCH  /api/invites            { id, pax } -> records the confirmed number of guests for an attending reply
+//   POST   /api/invites            { guests: [{ name, pax, family? }] } -> creates "No Response" records and returns their links
+//   PATCH  /api/invites            { id, pax?, family? } -> pax: confirmed number of guests for an attending reply;
+//                                  family: true/false marks the guest as a family member (any status)
 //   DELETE /api/invites?id=<id>    removes one record
-import { json, configured, authorised, db, cleanName, paxOf, newId, baseUrl, inviteUrl } from '../lib/db.mjs';
+import { json, configured, authorised, db, cleanName, paxOf, familyOf, newId, baseUrl, inviteUrl } from '../lib/db.mjs';
 
 export default async (req) => {
   if (!Netlify.env.get('DASHBOARD_PASSWORD') || !configured()) return json({ error: 'not_configured' }, 500);
@@ -18,17 +19,17 @@ export default async (req) => {
     if (req.method === 'POST') {
       const body = await req.json().catch(() => ({}));
       const guests = (Array.isArray(body.guests) ? body.guests : [])
-        .map((g) => ({ name: cleanName(g?.name), pax: paxOf(g?.pax) }))
+        .map((g) => ({ name: cleanName(g?.name), pax: paxOf(g?.pax), family: familyOf(g?.family) }))
         .filter((g) => g.name && g.pax)
         .slice(0, 300);
       if (!guests.length) return json({ error: 'no_guests' }, 400);
       const created = guests.map((g) => {
         const id = newId();
-        return { id, guest_name: g.name, max_pax: g.pax, url: inviteUrl(base, id, g.name, g.pax), status: 'No Response' };
+        return { id, guest_name: g.name, max_pax: g.pax, url: inviteUrl(base, id, g.name, g.pax), status: 'No Response', family: g.family };
       });
       await db(...created.map((r) => [
-        'INSERT INTO submissions (id, guest_name, max_pax, url, status) VALUES (?, ?, ?, ?, ?)',
-        [r.id, r.guest_name, r.max_pax, r.url, r.status],
+        'INSERT INTO submissions (id, guest_name, max_pax, url, status, family) VALUES (?, ?, ?, ?, ?, ?)',
+        [r.id, r.guest_name, r.max_pax, r.url, r.status, r.family],
       ]));
       return json({ base, created }, 201);
     }
@@ -37,14 +38,24 @@ export default async (req) => {
       // the RSVP form no longer asks for numbers: the couple call the guest, then confirm pax here
       const body = await req.json().catch(() => ({}));
       const id = String(body.id || '');
+      const hasPax = body.pax !== undefined && body.pax !== null;
+      const hasFamily = typeof body.family === 'boolean' || body.family === 0 || body.family === 1;
       const pax = paxOf(body.pax);
-      if (!id || !pax) return json({ error: 'bad_request' }, 400);
+      if (!id || (!hasPax && !hasFamily) || (hasPax && !pax)) return json({ error: 'bad_request' }, 400);
       const [{ rows }] = await db(['SELECT status, max_pax FROM submissions WHERE id = ?', [id]]);
       if (!rows.length) return json({ error: 'not_found' }, 404);
-      if (rows[0].status !== 'Attending') return json({ error: 'not_attending' }, 409);
-      if (pax > rows[0].max_pax) return json({ error: 'over_max', max: rows[0].max_pax }, 400);
-      await db(['UPDATE submissions SET pax = ? WHERE id = ?', [pax, id]]);
-      return json({ ok: true, id, pax });
+      const out = { ok: true, id };
+      if (hasPax) {
+        if (rows[0].status !== 'Attending') return json({ error: 'not_attending' }, 409);
+        if (pax > rows[0].max_pax) return json({ error: 'over_max', max: rows[0].max_pax }, 400);
+        await db(['UPDATE submissions SET pax = ? WHERE id = ?', [pax, id]]);
+        out.pax = pax;
+      }
+      if (hasFamily) {
+        out.family = familyOf(body.family);
+        await db(['UPDATE submissions SET family = ? WHERE id = ?', [out.family, id]]);
+      }
+      return json(out);
     }
 
     if (req.method === 'DELETE') {
