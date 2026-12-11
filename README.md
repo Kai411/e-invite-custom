@@ -67,8 +67,9 @@ What keeps it fast:
 
 - Decorative animations (petals, light rays, motes, nodding doodles, the garden crowd and bunting) only run while their section is on screen. Off screen they stop, so the browser keeps no layers for them.
 - Sections far from the screen (`#destination` down to the footer, and the garden finale) use `content-visibility: auto`, so the browser skips their style, layout and paint until they come near.
-- Scrolling only updates the growing plant while the story is on screen and the dawn while the finale is, and only writes what changed.
-- The story's sky draws pre-made sprites instead of new gradients on every frame, and stops drawing once the dawn has covered it.
+- The growing plant is built from small separate layers (seed halves, stem, leaves, bud, bloom) that only scale, slide and fade, so nothing is repainted while it grows. Where the browser supports scroll-linked CSS animations (Chrome, Edge, Safari 26+), the growth is generated from the same curves as a `view-timeline` animation, so the browser moves it without running any script. Older browsers, and visitors with reduced motion, get the same values from the scroll handler.
+- The story's drifting light specks and petals are plain elements moved by CSS (translate, rotate, scale, opacity), so they run on the GPU and cost nothing while idle.
+- Scrolling only updates the dawn while the finale is on screen, and only writes what changed.
 - Calm mode for slower phones: if scrolling runs below about 40 fps for a stretch (or the phone has very little memory or Data Saver on), the decoration stays still and the petals and motes are hidden. The artwork is the same. `?lite=1` or `?lite=0` forces it on or off for testing.
 - Fonts are served from `assets/fonts` (SIL Open Font License, licence files alongside), with the two first-screen fonts preloaded, so there is no extra connection before the first paint.
 
