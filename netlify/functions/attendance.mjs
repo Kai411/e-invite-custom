@@ -1,0 +1,79 @@
+// Dashboard API for the Attendance List tab (password required in the x-dashboard-key header).
+//   GET   /api/attendance            { venue: [{id, label?, x, y, w, h}], grid, seats, tables, ceremony_max }
+//   POST  /api/attendance { venue }  save the seating plan layout (grid cells; 400 bad_layout if it doesn't fit)
+//   POST  /api/attendance { reset }  back to the preset layout
+//   PATCH /api/attendance { id, attended?, angpao?, ceremony?, table? }
+//                                    update one attending invitation: attended (bool), angpao ('Ryan' | 'Crystal' | null),
+//                                    ceremony (bool; 409 ceremony_full past 80 pax), table (1-20 or null; 409 table_full past 10)
+// Pax counted for an invitation = the confirmed pax, or its max pax until the couple confirm it.
+// Guest rows themselves come from GET /api/invites (SELECT * carries the new columns).
+import { json, configured, authorised, db, putSetting } from '../lib/db.mjs';
+import { readVenue, parseVenue, GRID, SEATS, TABLES, CEREMONY_MAX } from '../lib/venue.mjs';
+
+const PAX = 'COALESCE(pax, max_pax)';
+const layout = async () => {
+  const [{ rows }] = await db(["SELECT value FROM settings WHERE key = 'venue'"]);
+  return { venue: readVenue(rows[0]?.value), grid: GRID, seats: SEATS, tables: TABLES, ceremony_max: CEREMONY_MAX };
+};
+
+export default async (req) => {
+  if (!Netlify.env.get('DASHBOARD_PASSWORD') || !configured()) return json({ error: 'not_configured' }, 500);
+  if (!authorised(req)) return json({ error: 'unauthorized' }, 401);
+  try {
+    if (req.method === 'GET') return json(await layout());
+
+    if (req.method === 'POST') {
+      const b = await req.json().catch(() => ({}));
+      if (b.reset === true) await db(["DELETE FROM settings WHERE key = 'venue'"]);
+      else {
+        const venue = parseVenue(b.venue);
+        if (!venue) return json({ error: 'bad_layout' }, 400);
+        await putSetting('venue', JSON.stringify(venue));
+      }
+      return json(await layout());
+    }
+
+    if (req.method === 'PATCH') {
+      const b = await req.json().catch(() => ({}));
+      const id = String(b.id || '');
+      const [{ rows }] = await db([`SELECT id, status, ${PAX} AS seats FROM submissions WHERE id = ?`, [id]]);
+      if (!rows.length) return json({ error: 'not_found' }, 404);
+      if (rows[0].status !== 'Attending') return json({ error: 'not_attending' }, 409);
+      const seats = rows[0].seats;
+      const sets = [];
+      const args = [];
+      if (typeof b.attended === 'boolean') { sets.push('attended = ?'); args.push(b.attended ? 1 : 0); }
+      if ('angpao' in b) {
+        if (![null, 'Ryan', 'Crystal'].includes(b.angpao)) return json({ error: 'bad_request' }, 400);
+        sets.push('angpao = ?'); args.push(b.angpao);
+      }
+      if (typeof b.ceremony === 'boolean') {
+        if (b.ceremony) {
+          const [{ rows: [c] }] = await db([`SELECT COALESCE(SUM(${PAX}), 0) AS n FROM submissions WHERE status = 'Attending' AND ceremony = 1 AND id <> ?`, [id]]);
+          if (c.n + seats > CEREMONY_MAX) return json({ error: 'ceremony_full', used: c.n, max: CEREMONY_MAX }, 409);
+        }
+        sets.push('ceremony = ?'); args.push(b.ceremony ? 1 : 0);
+      }
+      if ('table' in b) {
+        const t = b.table;
+        if (t !== null && !(Number.isInteger(t) && t >= 1 && t <= TABLES)) return json({ error: 'bad_request' }, 400);
+        if (t !== null) {
+          const [{ rows: [c] }] = await db([`SELECT COALESCE(SUM(${PAX}), 0) AS n FROM submissions WHERE status = 'Attending' AND table_no = ? AND id <> ?`, [t, id]]);
+          if (c.n + seats > SEATS) return json({ error: 'table_full', used: c.n, seats: SEATS }, 409);
+        }
+        sets.push('table_no = ?'); args.push(t);
+      }
+      if (!sets.length) return json({ error: 'bad_request' }, 400);
+      await db([`UPDATE submissions SET ${sets.join(', ')} WHERE id = ?`, [...args, id]]);
+      const [{ rows: [r] }] = await db(['SELECT * FROM submissions WHERE id = ?', [id]]);
+      return json({ ok: true, row: r });
+    }
+
+    return json({ error: 'method_not_allowed' }, 405);
+  } catch (e) {
+    console.error(e);
+    return json({ error: 'database' }, 502);
+  }
+};
+
+export const config = { path: '/api/attendance' };
