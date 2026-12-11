@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2e8d3">
 <title>A Journey in Bloom, Ryan &amp; Crystal</title>
 <meta name="claude:search" content="A mobile-first wedding e-invitation for Ryan and Crystal called A Journey in Bloom: a daylight garden in merlot, olive, ivory and champagne. A garden gate opens onto a welcome, the couple's story follows a path through four seasons, then the venue, programme, gallery and a short RSVP.">
 <meta name="description" content="Ryan and Crystal invite you to celebrate their wedding on 17 July 2027 at K’Seena House.">
@@ -42,7 +43,7 @@ html,body{overflow-x:clip}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%}
 html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 html.locked body{touch-action:none}
-body{margin:0;background:var(--merlot);color:var(--ink);font:400 1.125rem/1.55 var(--text)}
+body{margin:0;background:#f2e8d3;color:var(--ink);font:400 1.125rem/1.55 var(--text)}
 h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;overflow-wrap:break-word}
 h2{font-size:clamp(2.1rem,8.5vw,2.8rem);line-height:1.1;letter-spacing:-.01em}
 h3{font-size:1.45rem;line-height:1.2}
@@ -72,19 +73,18 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .gatewrap{position:relative;z-index:1;width:min(86vw,400px,calc((100svh - 120px) / 1.48));filter:drop-shadow(0 3px 2px color-mix(in srgb,var(--night) 55%,transparent)) drop-shadow(0 30px 26px color-mix(in srgb,var(--night) 70%,transparent))}
 .g-arch{position:relative;aspect-ratio:400/592;padding:12px;border-radius:50% 50% 4px 4px/34% 34% 4px 4px;background:var(--paper),linear-gradient(180deg,var(--ivory),var(--ivory-2))}
 .g-arch::after{content:"";position:absolute;inset:5px;border-radius:inherit;border:1px solid color-mix(in srgb,var(--champ) 80%,transparent);pointer-events:none}
-.g-open{position:relative;height:100%;border-radius:50% 50% 2px 2px/33% 33% 2px 2px;overflow:hidden;background:var(--paper),radial-gradient(ellipse 90% 60% at 50% 40%,var(--ivory),var(--ivory-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--champ) 70%,transparent),inset 0 10px 30px color-mix(in srgb,var(--merlot-deep) 18%,transparent)}
+.g-open{position:relative;height:100%;container-type:inline-size;border-radius:50% 50% 2px 2px/33% 33% 2px 2px;overflow:hidden;background:var(--paper),radial-gradient(ellipse 90% 60% at 50% 40%,var(--ivory),var(--ivory-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--champ) 70%,transparent),inset 0 10px 30px color-mix(in srgb,var(--merlot-deep) 18%,transparent)}
 .view{position:absolute;inset:0;width:100%;height:100%}
-.inside{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10% 9% 27%;color:var(--ink)}
-.g-tag{margin:0;font-style:italic;color:var(--olive);font-size:clamp(.95rem,4vw,1.05rem);line-height:1.3}
-.bloom{margin:6px 0 0;font-size:clamp(1.65rem,8vw,2.2rem);line-height:1.08;letter-spacing:-.01em;color:var(--merlot);text-wrap:balance}
-.inside .rule{width:96px;height:22px;margin:10px auto 8px}
-.welcome{margin:0;font-size:clamp(.98rem,4.3vw,1.1rem);line-height:1.45;color:var(--ink-soft);max-width:22em;text-wrap:balance}
-.g-names{margin:12px 0 0;font-family:var(--display);font-size:clamp(1.45rem,6.6vw,1.8rem);line-height:1.1;color:var(--merlot)}
-.g-names span{font-size:.7em;color:var(--champ)}
-.g-date{margin:8px 0 0;font-size:clamp(.92rem,3.9vw,1rem);line-height:1.35;color:var(--ink-soft)}
+.inside{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9% 8% 27%;color:var(--ink)}
+.g-tag{margin:0;font-style:italic;color:var(--olive);font-size:clamp(.8rem,4.3cqi,1.05rem);line-height:1.3}
+.bloom{margin:4px 0 0;font-size:clamp(1.4rem,9cqi,2.2rem);line-height:1.08;letter-spacing:-.01em;color:var(--merlot);text-wrap:balance}
+.inside .rule{width:96px;height:22px;margin:6px auto 4px}
+.welcome{margin:0;font-size:clamp(.84rem,4.4cqi,1.1rem);line-height:1.42;color:var(--ink-soft);max-width:22em;text-wrap:balance}
+.g-verse{margin:clamp(18px,7cqi,30px) 0 0;max-width:20em;font-style:italic;font-size:clamp(.74rem,3.6cqi,.92rem);line-height:1.35;color:var(--olive);text-wrap:balance}
+.g-verse cite{display:block;margin-top:1px;font-style:normal;font-size:.86em;letter-spacing:.04em;color:color-mix(in srgb,var(--olive) 80%,var(--ink))}
 .doors{display:none;position:absolute;inset:0;perspective:2600px;pointer-events:none}
 .js .doors{display:block}
-.door{position:absolute;top:0;bottom:0;width:50%;background:var(--paper),linear-gradient(180deg,var(--olive),var(--olive-deep));transition:transform 2.6s cubic-bezier(.42,0,.3,1),filter 2.6s,opacity .7s ease-in 1.7s;backface-visibility:hidden}
+.door{position:absolute;top:0;bottom:0;width:50%;background:var(--paper),linear-gradient(180deg,color-mix(in srgb,var(--merlot) 88%,var(--champ)),var(--merlot) 45%,var(--merlot-deep));transition:transform 2.6s cubic-bezier(.42,0,.3,1),filter 2.6s,opacity .7s ease-in 1.7s;backface-visibility:hidden}
 .door.l{left:0;transform-origin:0 50%;clip-path:polygon(0% 100%,0% 33%,0.2% 30.8%,0.9% 28.7%,1.9% 26.6%,3.4% 24.5%,5.3% 22.4%,7.6% 20.4%,10.3% 18.4%,13.4% 16.5%,16.9% 14.7%,20.7% 12.9%,24.8% 11.2%,29.3% 9.7%,34.1% 8.2%,39.1% 6.8%,44.4% 5.6%,50% 4.4%,55.8% 3.4%,61.7% 2.5%,67.9% 1.8%,74.1% 1.1%,80.5% 0.6%,86.9% 0.3%,93.5% 0.1%,100% 0%,100% 100%);box-shadow:inset -1px 0 0 color-mix(in srgb,var(--night) 50%,transparent)}
 .door.r{right:0;transform-origin:100% 50%;clip-path:polygon(100% 100%,100% 33%,99.8% 30.8%,99.1% 28.7%,98.1% 26.6%,96.6% 24.5%,94.7% 22.4%,92.4% 20.4%,89.7% 18.4%,86.6% 16.5%,83.1% 14.7%,79.3% 12.9%,75.2% 11.2%,70.7% 9.7%,65.9% 8.2%,60.9% 6.8%,55.6% 5.6%,50% 4.4%,44.2% 3.4%,38.3% 2.5%,32.1% 1.8%,25.9% 1.1%,19.5% 0.6%,13.1% 0.3%,6.5% 0.1%,0% 0%,0% 100%);box-shadow:inset 1px 0 0 color-mix(in srgb,var(--night) 50%,transparent)}
 .door svg{position:absolute;inset:0;width:100%;height:100%}
@@ -93,6 +93,15 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .door .bar{stroke:color-mix(in srgb,var(--champ) 70%,transparent);stroke-width:1.4}
 .door .ring{fill:none;stroke:var(--champ);stroke-width:2.2}
 .plaque{position:absolute;left:50%;top:44%;z-index:2;transform:translate(-50%,-50%);min-width:56%;max-width:76%;padding:12px 16px 13px;text-align:center;border-radius:999px;background:var(--paper),var(--ivory);box-shadow:0 0 0 1px var(--champ),0 0 0 4px var(--ivory),0 0 0 5px color-mix(in srgb,var(--champ) 70%,transparent),0 10px 18px color-mix(in srgb,var(--night) 45%,transparent);transition:opacity .5s,transform .6s}
+.tap{position:absolute;left:50%;top:63%;z-index:2;margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 14px 7px 10px;border-radius:999px;background:color-mix(in srgb,var(--ivory) 92%,transparent);box-shadow:0 0 0 1px var(--champ),0 6px 14px color-mix(in srgb,var(--night) 40%,transparent);color:var(--merlot);font-size:clamp(.9rem,4.2cqi,1rem);font-style:italic;opacity:0;transition:opacity .5s}
+.tap i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--champ)}
+.tap i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid var(--champ);animation:tap-ping 1.8s ease-out infinite}
+@keyframes tap-ping{from{transform:scale(.5);opacity:1}to{transform:scale(1.5);opacity:0}}
+.ready .tap{opacity:1;transition-delay:.3s}
+.ready .gatewrap{cursor:pointer}
+.ready .door.l{animation:door-l 2.6s ease-in-out 1.2s infinite}.ready .door.r{animation:door-r 2.6s ease-in-out 1.2s infinite}
+@keyframes door-l{0%,70%,100%{transform:none}80%{transform:rotateY(3deg)}}@keyframes door-r{0%,70%,100%{transform:none}80%{transform:rotateY(-3deg)}}
+.gatewrap:focus-visible{outline:2px solid var(--champ);outline-offset:6px;border-radius:50% 50% 6px 6px/34% 34% 6px 6px}
 .plaque small{display:block;font-style:italic;color:var(--olive);font-size:.95rem;line-height:1.2}
 .plaque b{display:block;font:400 clamp(1.05rem,4.8vw,1.3rem)/1.2 var(--display);color:var(--merlot);overflow-wrap:break-word}
 .vines{position:absolute;inset:-14px -10px auto;width:calc(100% + 20px);height:auto;aspect-ratio:420/360;pointer-events:none;z-index:3;overflow:visible}
@@ -104,6 +113,17 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .unlatch .door.l{transform:rotateY(4deg)}
 .unlatch .door.r{transform:rotateY(-4deg)}
 .unlatch .door{transition-duration:.5s}
+.bird{position:absolute;left:55%;top:-9.4%;width:16%;aspect-ratio:1;z-index:4;pointer-events:none;rotate:8deg}
+.bird svg{display:block;width:100%;height:100%;overflow:visible;animation:bd-hop 4.6s ease-in-out 1s infinite}
+.bird .wing{transform-box:view-box;transform-origin:30px 33px}
+@keyframes bd-hop{0%,78%,92%,100%{transform:none}84%{transform:translateY(-6%) rotate(-4deg)}88%{transform:translateY(0) rotate(3deg)}}
+.open .bird{animation:bd-fly 2.1s linear .1s forwards}
+.open .bird svg{animation:none}
+.open .bird .wing{animation:bd-flap .14s ease-in-out .42s infinite alternate}
+/* startled: a quick jump straight up, a turn to face right in mid-air, a short drop, then away to the right */
+@keyframes bd-fly{0%{transform:none;animation-timing-function:cubic-bezier(.2,.9,.3,1)}9%{transform:translateY(-55%) scale(1.06,.94);animation-timing-function:ease-in-out}17%{transform:translateY(-48%) scale(-1,1);animation-timing-function:ease-in}22%{transform:translateY(-30%) scale(-1,1);opacity:1;animation-timing-function:cubic-bezier(.4,0,.8,.5)}100%{transform:translate(min(52vw,620px),-70svh) rotate(-14deg) scale(-.55,.55);opacity:0}}
+@keyframes bd-flap{from{transform:rotate(18deg)}to{transform:rotate(-62deg) scaleY(1.15)}}
+@media (prefers-reduced-motion:reduce){.bird svg{animation:none}.open .bird{animation:none;opacity:0;transition:opacity .4s}}
 .hedge{position:absolute;left:0;right:0;bottom:0;height:clamp(100px,21svh,220px);z-index:1;pointer-events:none;width:100%}
 .cue{z-index:3;position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:var(--on-dark-soft);font-size:1rem;opacity:0;transition:opacity .6s}
 .gone .cue{opacity:1}
@@ -134,8 +154,9 @@ footer .credit a:hover{text-decoration-style:solid}
 .arch-sprig{display:block;width:150px;height:36px;margin:-18px auto 0;position:relative}
 .opening{font-style:italic;font-size:clamp(1.45rem,5.6vw,1.8rem);line-height:1.35;color:var(--on-dark);max-width:22em;margin:34px auto 0;text-wrap:balance}
 .inv-body{font-size:1.2rem;color:var(--on-dark-soft);max-width:26em;margin:18px auto 0;text-wrap:balance}
+.inv-body .dear{display:block;margin-bottom:4px;font-style:italic;color:var(--on-dark)}
 .inv-names{font-family:var(--display);font-size:clamp(2.6rem,11vw,3.6rem);line-height:1.05;color:var(--champ);margin:26px 0 6px;letter-spacing:-.01em}
-.inv-date{color:var(--on-dark-soft);font-size:1.05rem}
+.inv-date{color:var(--on-dark-soft);font-size:1.3rem}
 
 /* story */
 .sky{background:var(--night);color:var(--on-dark);overflow:clip}
@@ -489,10 +510,12 @@ footer .btn{color:var(--ivory)}
 }
 /* Performance: a section that is off screen stops its decorative animations, so the browser keeps no layers for them (JS adds .idle).
    A phone that can't keep up with scrolling gets the calm version, with the same artwork standing still (JS adds .lite). */
-.idle :is(.specks i,.motes i,.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.petals i,.btn.big){animation:none!important}
+.idle .tap i::after,.idle .bird svg{animation:none!important}
+.idle :is(.ready .door,.specks i,.motes i,.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.petals i,.btn.big){animation:none!important}
 .lite :is(.motes,.petals){display:none}
 .lite .specks i:nth-child(n+11){display:none}
-.lite :is(.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.btn.big){animation:none!important}
+.lite .tap i::after,.lite .bird svg{animation:none!important}
+.lite :is(.ready .door,.rays i,.vrays,.doodles use,.plant .bob,.ring .spark,.garden .p,.garden .wave,.garden .flag,.garden .veil,.btn.big){animation:none!important}
 .lite .rays i{filter:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.specks i{translate:0 var(--y0)}}
 </style>
@@ -518,7 +541,7 @@ footer .btn{color:var(--ivory)}
 
 <header class="cover" id="cover">
   <svg class="hedge" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="hedge"></svg>
-  <div class="gatewrap" id="gate">
+  <div class="gatewrap" id="gate" aria-label="Open the garden gate">
     <div class="g-arch">
       <div class="g-open">
         <svg class="view" viewBox="0 0 376 568" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -543,18 +566,19 @@ footer .btn{color:var(--ivory)}
           <p class="g-tag">Rooted in Love, Guided by Grace</p>
           <h1 class="bloom">A Journey in Bloom</h1>
           <svg class="rule" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
-          <p class="welcome">With grateful hearts, we invite you to walk alongside us as we celebrate the beginning of our forever.</p>
-          <div class="g-names">Ryan <span>&amp;</span> Crystal</div>
-          <p class="g-date">Saturday, 17 July 2027<br>K’Seena House</p>
+          <p class="welcome">With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.</p>
+          <p class="g-verse">“I have found the one whom my soul loves.”<cite>Song of Solomon 3:4</cite></p>
         </div>
         <div class="doors" aria-hidden="true">
           <div class="door l"><svg viewBox="0 0 100 300" preserveAspectRatio="none"><path class="mould" d="M12 286V99A88 87 0 0 1 88 12.8V286Z" vector-effect="non-scaling-stroke"/><path class="mould fine" d="M20 144V99A80 79 0 0 1 80 22.5V144Z" vector-effect="non-scaling-stroke"/><rect class="mould fine" x="20" y="164" width="60" height="104" vector-effect="non-scaling-stroke"/><path class="bar" d="M35 52.9V144M50 37.3V144M65 28V144" vector-effect="non-scaling-stroke"/><circle class="ring" cx="90" cy="168" r="5" vector-effect="non-scaling-stroke"/></svg></div>
           <div class="door r"><svg viewBox="0 0 100 300" preserveAspectRatio="none"><g transform="matrix(-1 0 0 1 100 0)"><path class="mould" d="M12 286V99A88 87 0 0 1 88 12.8V286Z" vector-effect="non-scaling-stroke"/><path class="mould fine" d="M20 144V99A80 79 0 0 1 80 22.5V144Z" vector-effect="non-scaling-stroke"/><rect class="mould fine" x="20" y="164" width="60" height="104" vector-effect="non-scaling-stroke"/><path class="bar" d="M35 52.9V144M50 37.3V144M65 28V144" vector-effect="non-scaling-stroke"/><circle class="ring" cx="90" cy="168" r="5" vector-effect="non-scaling-stroke"/></g></svg></div>
           <div class="plaque"><small>Welcome</small><b id="plaque">Ryan &amp; Crystal</b></div>
+          <p class="tap" id="tap"><i></i><span id="taptxt">Tap to open</span></p>
         </div>
       </div>
     </div>
     <svg class="vines" id="vines" viewBox="0 0 420 360" aria-hidden="true"></svg>
+    <div class="bird" aria-hidden="true"><svg viewBox="0 0 60 60" id="bird"></svg></div>
   </div>
   <div class="rays" aria-hidden="true"><i></i><i></i></div>
   <div class="motes" id="motes" aria-hidden="true"></div>
@@ -567,8 +591,8 @@ footer .btn{color:var(--ivory)}
     <div class="wrap">
       <div class="arch ph" data-photo="hero" data-art="0" data-alt="Ryan and Crystal laughing together in front of a wooden garden gate"></div>
       <svg class="arch-sprig" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
-      <p class="opening">Rooted in love, guided by grace.</p>
-      <p class="inv-body" id="invbody">With grateful hearts, Ryan &amp; Crystal invite you to walk alongside them as they celebrate the beginning of their forever.</p>
+      <p class="opening">Rooted in Love, Guided by Grace.</p>
+      <p class="inv-body"><span class="dear">Dearest <span id="invname">family and friends</span>,</span>We’re inviting you to celebrate the beginning of our forever.</p>
       <h2 class="inv-names">Ryan &amp; Crystal</h2>
       <p class="inv-date">Saturday, 17 July 2027, at K’Seena House</p>
     </div>
@@ -808,7 +832,7 @@ const INVITE=(()=>{const q=new URLSearchParams(location.search);
     $('#gslbl').textContent=n>1?`Guests attending, including you (up to ${n})`:'Guests attending';tag()};
   /* "Reserved for Kai and Family, up to 4 seats" above the RSVP form */
   let who='';const tag=()=>{const t=$('#rsvpfor');if(!who){t.hidden=true;return}t.hidden=false;t.textContent=`Reserved for ${who}`+(max?`, up to ${max} ${max>1?'seats':'seat'}`:'')};
-  const setGuest=g=>{if(!g)return;who=g;$('#invbody').textContent=`Hi ${g}! We’re inviting you to celebrate the beginning of our forever.`;$('#plaque').textContent=g;
+  const setGuest=g=>{if(!g)return;who=g;$('#invname').textContent=g;$('#plaque').textContent=g;
     const hi=$('#ldhi');if(hi){hi.textContent=`Dear ${g}`;hi.hidden=false;$('#ldnote').textContent='Your invitation is opening'}tag()};
   setMax(max);setGuest(guest);
   const inv={get max(){return max},guest,id,ok};
@@ -903,24 +927,48 @@ const ease=t=>t<.5?4*t**3:1-(-2*t+2)**3/2;
 const glide=(to,ms)=>{const from=scrollY,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/ms);scrollTo(0,from+(to-from)*ease(k));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const run=()=>{
   timers.forEach(clearTimeout);timers=[];
-  cover.classList.remove('unlatch','open','gone');
+  cover.classList.remove('unlatch','open','gone','ready');
   root.classList.add('locked');scrollTo(0,0);
   const at=(ms,fn)=>timers.push(setTimeout(fn,reduce?Math.min(ms,600):ms));
-  at(1500,()=>cover.classList.add('unlatch'));
-  at(2050,()=>{cover.classList.remove('unlatch');cover.classList.add('open');try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}});
-  at(3900,()=>{cover.classList.add('gone');root.classList.remove('locked')});
+  /* the gate waits for the guest: a tap or click (Enter or Space on a keyboard) opens it; a swipe or wheel on the locked page does too */
+  at(600,()=>{cover.classList.add('ready');gate.tabIndex=0;gate.setAttribute('role','button')});
 };
+const gate=$('#gate');
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('#taptxt').textContent='Click to open';
+const openGate=()=>{if(!cover.classList.contains('ready'))return;
+  cover.classList.remove('ready');gate.removeAttribute('tabindex');gate.removeAttribute('role');
+  const at=(ms,fn)=>timers.push(setTimeout(fn,reduce?Math.min(ms,300):ms));
+  cover.classList.add('unlatch');
+  at(550,()=>{cover.classList.remove('unlatch');cover.classList.add('open');try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}});
+  at(2400,()=>{cover.classList.add('gone');root.classList.remove('locked')})};
+cover.addEventListener('click',openGate);
+gate.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGate()}});
+addEventListener('wheel',e=>{if(e.deltaY>0)openGate()},{passive:true});
+{let y0=null;addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+  addEventListener('touchmove',e=>{if(y0!==null&&y0-e.touches[0].clientY>30){y0=null;openGate()}},{passive:true})}
 $('#replay').addEventListener('click',()=>{root.classList.remove('locked');reduce?scrollTo(0,0):glide(0,900);setTimeout(run,reduce?0:950)});
 
 /* garden through the gate: layered, hand-drawn (layers 0 sky, 1 rays, 2 far, 3 middle, 4 near, 5 front) */
 {const L=$$('.view .ly');if(L.length>5){
   const tone=(p,b='var(--ivory)')=>`color-mix(in srgb,var(--olive) ${p}%,${b})`;
   const crowns=(list,base,size,fill,hi,w)=>list.map(([x,sc])=>{const h=size*sc;return HD.blob(x,base-h*.55,h*.42,h*.55,fill,w)+`<ellipse cx="${(x-h*.13).toFixed(1)}" cy="${(base-h*.68).toFixed(1)}" rx="${(h*.15).toFixed(1)}" ry="${(h*.22).toFixed(1)}" fill="${hi}"/>`}).join('');
-  L[2].innerHTML=HD.hill(HD.wave(-30,410,492,6,1.3,2,34),680,tone(20,'var(--sky-b)'),.7)+crowns([[30,1],[54,.7],[300,.8],[326,1.1],[350,.75]],496,18,tone(30,'var(--sky-b)'),tone(22,'var(--sky-b)'),.6);
-  L[3].innerHTML=crowns([[14,1.2],[60,.9],[98,.6],[278,.65],[318,.95],[362,1.25]],516,34,tone(50),tone(38),.8)+HD.hill(HD.wave(-30,410,512,5,2.1,3,32),680,tone(34),.8);
+  /* the path winds up the valley, first to the right, then back to the left, to a little church on the far hill.
+     It is three separate patches, one per hill layer, so each crest hides where the path dips out of sight. */
+  const seg=(rc,w)=>{const a=rc.map(([x,y,h])=>[x-h,y]),b=rc.map(([x,y,h])=>[x+h,y]).reverse();return HD.patch(HD.curve(a)+'L'+HD.curve(b).slice(1)+'Z','color-mix(in srgb,var(--champ) 38%,var(--ivory))',w)};
+  const road=seg([[178,672,92],[186,620,58],[206,580,30],[222,556,16],[230,543,8],[232,537,.5]],.8),
+    road2=seg([[248,542,18],[232,530,14],[204,521,10],[174,515,7],[156,510,.5]],.6),
+    road3=seg([[148,506,7.5],[158,500,5.6],[172,496,3.8],[184,494,.4]],.45);
+  const wall='var(--ivory)',roof='var(--merlot)';
+  const church='<g transform="translate(189 494.5) scale(.8) translate(-186 -510)">'+HD.patch('M175 510V494L186 485L197 494V510Z',wall,.7)
+    +`<path d="M173 495L186 483L199 495" fill="none" stroke="${roof}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+    +HD.patch('M182.5 488V474L186 466L189.5 474V488Z',wall,.4)+`<path d="M182 474.5L186 466L190 474.5" fill="none" stroke="${roof}" stroke-width="1.6" stroke-linejoin="round"/>`
+    +`<path d="M186 466V459M183.6 461.4H188.4" stroke="var(--champ)" stroke-width="1.1" stroke-linecap="round"/><circle cx="186" cy="478.5" r="1.6" fill="var(--champ)"/>`
+    +`<path d="M183.4 510V503.5A2.6 2.6 0 0 1 188.6 503.5V510Z" fill="${roof}"/><circle cx="186" cy="496.5" r="2" fill="color-mix(in srgb,var(--champ) 70%,var(--ivory))" stroke="${HD.INK}" stroke-width=".5"/></g>`;
+  L[2].innerHTML=HD.hill(HD.wave(-30,410,492,6,1.3,2,34),680,tone(20,'var(--sky-b)'),.7)+crowns([[30,1],[54,.7],[300,.8],[326,1.1],[350,.75]],496,18,tone(30,'var(--sky-b)'),tone(22,'var(--sky-b)'),.6)+road3+church;
+  L[3].innerHTML=crowns([[14,1.2],[60,.9],[98,.6],[278,.65],[318,.95],[362,1.25]],516,34,tone(50),tone(38),.8)+HD.hill(HD.wave(-30,410,512,5,2.1,3,32),680,tone(34),.8)+road2;
   L[4].innerHTML=HD.blob(34,500,12,44,tone(66),.9)+HD.blob(342,496,13,48,tone(66),.9)+`<ellipse cx="30" cy="488" rx="4" ry="24" fill="${tone(52)}"/><ellipse cx="338" cy="482" rx="4" ry="26" fill="${tone(52)}"/>`
     +HD.hill(HD.wave(-30,410,534,4,3.7,2,30),680,'url(#vlawn)',1)
-    +HD.patch('M178 532Q172 556 146 584T104 660H272Q236 600 222 580T198 532z','color-mix(in srgb,var(--champ) 38%,var(--ivory))',1);
+    +road;
   const bank=L[5].querySelector('path');if(bank)bank.outerHTML=HD.patch(bank.getAttribute('d'),bank.getAttribute('fill'),1.1);
 }}
 
@@ -942,16 +990,32 @@ $('#motes').innerHTML=Array.from({length:18},()=>`<i style="left:${(8+rnd()*84).
       if(i%3===1)out+=bloom(x+(rnd()-.5)*8,y+(rnd()-.5)*8,6+rnd()*3.5,blooms[(i>>1)%3])})}
   out+=bloom(188,18,8,'var(--blush)','df-bloom')+bloom(232,18,8,'var(--blush)','df-bloom')+bloom(210,10,12,'var(--ivory)','df-daisy');
   $('#vines').innerHTML=stem+out;
+  /* a little bird perched on the arch; it flies off when the doors open (CSS .open .bird) */
+  {const body='color-mix(in srgb,var(--merlot) 50%,var(--ivory))',wing='var(--merlot)',leg=`stroke="${HD.INK}" stroke-width="1.1" stroke-linecap="round" fill="none"`;
+   $('#bird').innerHTML=`<path d="M29 45L28 52.5M26 52.5H30.5M34 45L35 52.5M33 52.5H37.5" ${leg}/>`
+    +HD.patch('M40 33Q50 28 57 25.5Q56 31 53 35Q48 38.5 43 40Z',wing,.55)
+    +HD.blob(32,36,13,10,body,.6)
+    +`<ellipse cx="29" cy="40" rx="8" ry="5" fill="var(--ivory)" opacity=".75"/>`
+    +HD.blob(20,26.5,8.4,8,body,.6,false)
+    +`<path d="M12.6 24.6L6.5 26.8L12.6 28.8Z" fill="var(--champ)" stroke="${HD.INK}" stroke-width=".7" stroke-linejoin="round"/><circle cx="17.6" cy="24.8" r="1.4" fill="var(--ink)"/><circle cx="17.2" cy="24.3" r=".45" fill="var(--ivory)"/><ellipse cx="17" cy="29.5" rx="2.2" ry="1.3" fill="var(--blush)" opacity=".9"/>`
+    +`<g class="wing">${HD.patch('M27 32Q37 26.5 46 33Q38 41.5 27 38.5Z',wing,.55)}</g>`}
   /* hedge: layered vectors, far to near: pale tree line, back hedge, front hedge, then doodle flowers */
   const tone=p=>`color-mix(in srgb,var(--olive) ${p}%,var(--ivory))`;
-  let far='',back='',front='',fl='';
+  let far='',trees='',bush='',front='',fl='';
   for(let i=0;i<22;i++){const x=i*58+rnd()*30-20,th=60+rnd()*70;far+=HD.blob(x,250-th*.55,th*.32,th*.5,tone(26+Math.round(rnd()*8)),1.2)}
-  for(const [tx,th] of [[70,190],[175,150],[1025,155],[1130,195]]){back+=`<path d="M${tx-3} 260Q${tx-5} ${260-th*.25} ${tx-2} ${260-th*.45}H${tx+3}Q${tx+5} ${260-th*.25} ${tx+4} 260Z" fill="color-mix(in srgb,var(--olive-deep) 70%,var(--merlot-deep))" stroke="${HD.INK}" stroke-width="1.2"/>`+HD.blob(tx,260-th*.62,th*.3,th*.42,tone(62),1.4)+`<ellipse cx="${tx-th*.08}" cy="${260-th*.7}" rx="${th*.14}" ry="${th*.22}" fill="${tone(50)}"/>`}
-  for(let i=0;i<40;i++){const x=i*31+rnd()*12-12,r=24+rnd()*22;back+=HD.blob(x,226-r*.3,r*1.15,r,tone(50+Math.round(rnd()*10)),1.3)}
+  for(const [tx,th] of [[70,190],[175,150],[1025,155],[1130,195]]){trees+=`<path d="M${tx-3} 260Q${tx-5} ${260-th*.25} ${tx-2} ${260-th*.45}H${tx+3}Q${tx+5} ${260-th*.25} ${tx+4} 260Z" fill="color-mix(in srgb,var(--olive-deep) 70%,var(--merlot-deep))" stroke="${HD.INK}" stroke-width="1.2"/>`+HD.blob(tx,260-th*.62,th*.3,th*.42,tone(62),1.4)+`<ellipse cx="${tx-th*.08}" cy="${260-th*.7}" rx="${th*.14}" ry="${th*.22}" fill="${tone(50)}"/>`}
+  for(let i=0;i<40;i++){const x=i*31+rnd()*12-12,r=24+rnd()*22;bush+=HD.blob(x,226-r*.3,r*1.15,r,tone(50+Math.round(rnd()*10)),1.3)}
   for(let i=0;i<46;i++){const x=i*27+rnd()*10-10,r=22+rnd()*22;front+=HD.blob(x,262-r*.35,r*1.1,r,greens[i%3],1.4)}
   for(let i=0;i<30;i++){const x=rnd()*1200,y=205+rnd()*45;fl+=(i%5===0?`<use href="#df-leaf" x="${(x-14).toFixed(0)}" y="${(y-22).toFixed(0)}" width="28" height="28" style="--pc:var(--olive)"/>`:'')+(i%7===3?`<use href="#df-tulip" x="${(x-11).toFixed(0)}" y="${(y-16).toFixed(0)}" width="22" height="22" style="--pc:${blooms[(i+1)%3]}"/>`:bloom(x,y,5+rnd()*4,blooms[i%3]))}
-  const h=`<g opacity=".9">${far}</g><g>${back}</g><g>${front}</g><g>${fl}</g>`;
-  $('#hedge').innerHTML=h;
+  /* wide screens: the row repeats left and right and the viewBox widens to the screen's shape, so the
+     trees and bushes are never cropped at the top (slice used to crop them on laptops and large monitors).
+     Copies are only added when the screen is wide enough to show them, so phones draw the single row as before. */
+  const hedge=$('#hedge');let wingN=-1;
+  const wings=(id,k)=>Array.from({length:k*2},(_,i)=>`<use href="#${id}" x="${(i<k?-(i+1):i-k+1)*1200}"/>`).join('');
+  const drawHedge=k=>{wingN=k;hedge.innerHTML=`<g opacity=".9"><g id="hg-far">${far}</g>${wings('hg-far',k)}</g><g>${trees}</g><g id="hg-bush">${bush}</g>${wings('hg-bush',k)}<g id="hg-front">${front}</g>${wings('hg-front',k)}<g id="hg-fl">${fl}</g>${wings('hg-fl',k)}`};
+  const fitHedge=()=>{const w=hedge.clientWidth,ht=hedge.clientHeight;if(!w||!ht){if(wingN<0)drawHedge(0);return}const vw=Math.max(1200,Math.min(6000,260*w/ht)),k=Math.ceil((vw-1200)/2400);
+    if(k>wingN)drawHedge(k);hedge.setAttribute('viewBox',`${((1200-vw)/2).toFixed(1)} 0 ${vw.toFixed(1)} 260`)};
+  fitHedge();new ResizeObserver(fitHedge).observe(hedge);
   const cluster=k=>`<svg class="doodles ${k}" viewBox="0 0 160 120" aria-hidden="true"><use href="#df-leaf" x="38" y="-2" width="46" height="46" transform="rotate(40 61 21)" style="--pc:var(--olive)"/><use href="#df-leaf" x="-6" y="44" width="44" height="44" transform="rotate(-70 16 66)" style="--pc:color-mix(in srgb,var(--olive) 70%,var(--ivory))"/><use href="#df-daisy" x="2" y="2" width="56" height="56" style="--pc:var(--ivory);--ps:color-mix(in srgb,var(--champ) 75%,transparent)"/><use href="#df-bloom" x="52" y="10" width="40" height="40" style="--pc:var(--blush)"/><use href="#df-tiny" x="22" y="54" width="28" height="28" style="--pc:color-mix(in srgb,var(--merlot) 55%,var(--ivory))"/><use href="#df-tulip" x="84" y="-4" width="30" height="30" transform="rotate(30 99 11)" style="--pc:var(--merlot)"/></svg>`;
   $$('.sunlit').forEach((sec,i)=>sec.insertAdjacentHTML('afterbegin',cluster(i%2?'br':'tl')))}
 
