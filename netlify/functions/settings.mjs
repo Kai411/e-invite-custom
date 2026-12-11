@@ -1,12 +1,13 @@
 // Dashboard API for the invitation lock and the gallery (password required in the x-dashboard-key header).
-//   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''] }
+//   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''], rsvp_by }
 //   POST /api/settings { password?, locked?, gallery?, story? }
 //                                                         set a new invitation password, lock or unlock, and/or replace
 //                                                         the gallery with the pasted Google Drive links (text or array;
 //                                                         400 bad_links with the lines it couldn't read, nothing saved),
-//                                                         and/or the timeline photos (array, one link or '' per story stage)
+//                                                         and/or the timeline photos (array, one link or '' per story stage),
+//                                                         and/or the reply-by date (rsvp_by 'YYYY-MM-DD'; 400 bad_date)
 // A new password gets a new salt, so everyone who opened the invitation with the old one is asked again.
-import { json, configured, authorised, getSettings, putSetting, hashPassword } from '../lib/db.mjs';
+import { json, configured, authorised, getSettings, putSetting, hashPassword, readRsvpBy } from '../lib/db.mjs';
 import { parseGallery, parseStory, MAX_PHOTOS } from '../lib/gallery.mjs';
 
 export default async (req) => {
@@ -31,6 +32,11 @@ export default async (req) => {
       const { story, bad } = parseStory(b.story);
       if (bad.length) return json({ error: 'bad_links', bad }, 400);
       await putSetting('story', JSON.stringify(story));
+    }
+    if (typeof b.rsvp_by === 'string') {
+      const v = b.rsvp_by.trim();
+      if (readRsvpBy(v) !== v) return json({ error: 'bad_date' }, 400);
+      await putSetting('rsvp_by', v);
     }
     if (typeof b.locked === 'boolean') {
       if (b.locked && !(await getSettings()).has_password) return json({ error: 'no_password' }, 400);

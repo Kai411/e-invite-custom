@@ -204,9 +204,19 @@ td.num,td.st{white-space:nowrap}
     <p class="msg" id="lock-msg" role="status"></p>
   </section>
 
+  <section class="card" id="replyby" aria-labelledby="replyby-h" hidden>
+    <h2 id="replyby-h">Reply-by date</h2>
+    <p class="lede">Shown above the RSVP form as “Kindly respond by …”.</p>
+    <form class="login" id="rb-form">
+      <label>Kindly respond by<input id="rb-date" type="date" required value="2027-04-15"></label>
+      <button class="btn" type="submit">Save date</button>
+    </form>
+    <p class="msg" id="rb-msg" role="status"></p>
+  </section>
+
   <section class="card" id="photos" aria-labelledby="photos-h" hidden>
     <h2 id="photos-h">Gallery photos</h2>
-    <p class="lede">This is “The memories” as guests will see it. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another to swap them. Every change is saved straight away.</p>
+    <p class="lede">This is “Our Favourite Chapters” as guests will see it. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another to swap them. Every change is saved straight away.</p>
     <ol class="how">
       <li>Upload the photos to Drive. One folder keeps them together.</li>
       <li>Set the folder, or each photo, to “Anyone with the link”. Photos inside a shared folder share it too.</li>
@@ -289,6 +299,7 @@ const KEY='atlas-dash-key';const pw=$('#pw');try{pw.value=sessionStorage.getItem
 const problem=async res=>{const body=await res.json().catch(()=>({}));
   if(res.status===401)return 'That password isn’t right.';
   if(body.error==='not_configured')return 'The guest list isn’t set up on Netlify yet: add TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and DASHBOARD_PASSWORD to the site’s environment variables, then redeploy.';
+  if(body.error==='bad_date')return 'That date isn’t valid. Pick a day from the calendar.';
   if(body.error==='bad_links'){const n=body.bad.length;return `I couldn’t read ${n===1?'this link':n+' of the links'}, so nothing was saved: `+body.bad.slice(0,4).map(b=>`“${b.text}” (${b.why})`).join('; ')+(n>4?`; and ${n-4} more.`:'.')}
   if(body.error==='too_many')return `The gallery holds up to ${body.max} photos.`;
   if(body.error==='no_password')return 'Set a password before locking.';
@@ -300,7 +311,7 @@ const api=async(method,path,body)=>{let res;
   catch(e){throw new Error('Couldn’t reach the guest list. It only works on the Netlify site.')}
   if(!res.ok){const m=await problem(res);if(res.status===401)signOut(m);throw new Error(m)}
   return res.json()};
-const signOut=m=>{['#gen','#lock','#photos','#story','#list'].forEach(s=>$(s).hidden=true);$('#gate').hidden=false;flash($('#gate-msg'),m,true);try{sessionStorage.removeItem(KEY)}catch(e){}};
+const signOut=m=>{['#gen','#lock','#replyby','#photos','#story','#list'].forEach(s=>$(s).hidden=true);$('#gate').hidden=false;flash($('#gate-msg'),m,true);try{sessionStorage.removeItem(KEY)}catch(e){}};
 
 /* tabs */
 const tabs=[['#t-one','#p-one'],['#t-many','#p-many']];
@@ -388,7 +399,7 @@ const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…')
   catch(err){flash(msg,err.message,true);return false}};
 $('#login').addEventListener('submit',async e=>{e.preventDefault();const b=$('#load');b.disabled=true;flash($('#gate-msg'),'Checking…');
   try{const body=await api('GET','/api/invites');try{sessionStorage.setItem(KEY,pw.value)}catch(e){}
-    $('#gate').hidden=true;$('#gen').hidden=$('#lock').hidden=$('#photos').hidden=$('#story').hidden=$('#list').hidden=false;loadLock();rows=body.submissions||[];draw();flash($('#r-msg'),`Links point to ${body.base}.`)}
+    $('#gate').hidden=true;$('#gen').hidden=$('#lock').hidden=$('#replyby').hidden=$('#photos').hidden=$('#story').hidden=$('#list').hidden=false;loadLock();rows=body.submissions||[];draw();flash($('#r-msg'),`Links point to ${body.base}.`)}
   catch(err){flash($('#gate-msg'),err.message,true)}finally{b.disabled=false}});
 $('#r-refresh').addEventListener('click',()=>load());
 
@@ -401,7 +412,11 @@ const drawLock=()=>{const t=$('#lock-toggle');
 const saveLock=async body=>{const msg=$('#lock-msg');
   try{lock=await api('POST','/api/settings',body);drawLock();return true}
   catch(err){flash(msg,err.message,true);return false}};
-const loadLock=async()=>{try{lock=await api('GET','/api/settings');drawLock();setPhotos(lock.gallery||[]);setStory(lock.story||[])}catch(err){flash($('#lock-msg'),err.message,true)}};
+const loadLock=async()=>{try{lock=await api('GET','/api/settings');drawLock();if(lock.rsvp_by)$('#rb-date').value=lock.rsvp_by;setPhotos(lock.gallery||[]);setStory(lock.story||[])}catch(err){flash($('#lock-msg'),err.message,true)}};
+$('#rb-form').addEventListener('submit',async e=>{e.preventDefault();const v=$('#rb-date').value,msg=$('#rb-msg'),b=e.submitter;if(!v)return;if(b)b.disabled=true;
+  try{lock=await api('POST','/api/settings',{rsvp_by:v});drawLock();$('#rb-date').value=lock.rsvp_by;
+    flash(msg,'Saved. Guests now see “Kindly respond by '+new Date(lock.rsvp_by+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+'”.')}
+  catch(err){flash(msg,err.message,true)}finally{if(b)b.disabled=false}});
 $('#lock-toggle').addEventListener('click',async()=>{const b=$('#lock-toggle'),to=!lock.locked;b.disabled=true;
   if(await saveLock({locked:to}))flash($('#lock-msg'),to?'Locked. It can take up to 15 seconds to apply.':'Unlocked. It can take up to 15 seconds to apply.');drawLock()});
 $('#lock-pw').addEventListener('submit',async e=>{e.preventDefault();const v=$('#lock-new').value.trim();
