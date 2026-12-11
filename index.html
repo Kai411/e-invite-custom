@@ -427,6 +427,20 @@ footer .btn{color:var(--ivory)}
 @keyframes ldhi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rsvp-for{display:inline-block;margin:14px 0 2px;padding:8px 16px 9px;border-radius:999px;background:var(--ivory);color:var(--merlot);font:400 1.05rem/1.3 var(--display);box-shadow:0 0 0 2px var(--ivory),0 0 0 3px color-mix(in srgb,var(--ink) 35%,transparent);outline:1.2px dashed color-mix(in srgb,var(--champ) 90%,transparent);outline-offset:-5px}
 .rsvp-for[hidden]{display:none}
+/* venue map link, scripture lines, reply-by date, footer quote */
+.maplink{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 0;color:var(--merlot);text-decoration:underline dotted;text-decoration-thickness:from-font;text-underline-offset:.22em;width:fit-content}
+.maplink:hover{text-decoration-style:solid}
+.maplink svg{width:.7em;height:.7em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.info dd .maplink{display:flex}
+.verse{margin:26px auto 0;max-width:26em;text-align:center}
+.verse blockquote{margin:0;font:italic 400 1.1rem/1.45 var(--text);color:var(--ink-soft);text-wrap:balance}
+.verse figcaption{margin-top:6px;font-size:.8125rem;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--ink-soft) 85%,transparent)}
+.rsvp-by{margin:14px 0 0;font:400 .875rem/1.4 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.rsvp-by time{color:var(--merlot);font-weight:500}
+.rsvp-for:not([hidden]){display:block;margin:12px 0 0;padding:0;border-radius:0;background:none;box-shadow:none;outline:0;font:400 1.05rem/1.45 var(--text);color:var(--ink-soft)}
+.rsvp-for .nw{white-space:nowrap}
+.rsvp-for strong{font-family:var(--display);font-weight:400;color:var(--merlot)}
+.foot-quote{margin:22px auto 0;max-width:22em;font:italic 400 1.15rem/1.45 var(--text);color:var(--ivory);text-wrap:balance}
 /* daylight countdown: ivory flip cards in a sage frame */
 :root{--card-a:#fbf7ee;--card-b:#f1e9da;--card-c:#ece3d2;--card-d:#f5eee2;--card-e:#fffaf0;--card-gap:color-mix(in srgb,var(--olive) 35%,var(--ivory));--card-hinge:color-mix(in srgb,var(--champ) 70%,var(--ivory))}
 .clock{background:linear-gradient(160deg,var(--ivory),color-mix(in srgb,var(--champ) 35%,var(--ivory)));box-shadow:0 18px 36px color-mix(in srgb,var(--olive) 22%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--champ) 70%,transparent)}
@@ -590,13 +604,13 @@ footer .btn{color:var(--ivory)}
     <div class="wrap">
       <h2>Where the journey blooms</h2>
       <div class="bigdate" aria-label="17 July 2027"><b>17</b><i></i><b>07</b><i></i><b>2027</b></div>
-      <p>Saturday morning</p>
       <dl class="info">
-        <div><dt>Ceremony</dt><dd><strong>K’Seena House</strong>8:00&nbsp;am, guests seated by 7:45&nbsp;am</dd></div>
+        <div><dt>Ceremony</dt><dd><strong>K’Seena House</strong>Solemnization at 10:15&nbsp;am, guests arrive from 9:30&nbsp;am<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=K%27Seena+House" target="_blank" rel="noopener">Open in Google Maps<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9"/></svg></a></dd></div>
         <div><dt>Reception</dt><dd><strong>The Garden Hall</strong>K’Seena House, from 11:30&nbsp;am</dd></div>
         <div><dt>Dress code</dt><dd><strong>Garden formal</strong>Merlot, olive, champagne or ivory<div class="dots" aria-hidden="true"><span style="background:var(--merlot)"></span><span style="background:var(--olive)"></span><span style="background:var(--champ)"></span><span style="background:var(--ivory-2)"></span></div></dd></div>
       </dl>
       <div class="clock"><div class="clock-in"><div class="cd" id="cd" role="timer" aria-label="Countdown to the wedding"></div></div></div>
+      <figure class="verse"><blockquote>“Unless the Lord builds the house, the builders labor in vain.”</blockquote><figcaption>Psalm 127:1</figcaption></figure>
       <p class="fine">Reception room and dress code are placeholders for the couple to confirm.</p>
     </div>
   </section>
@@ -605,16 +619,15 @@ footer .btn{color:var(--ivory)}
     <div class="rays" aria-hidden="true"><i></i><i></i></div>
     <div class="wrap">
       <h2>The celebration</h2>
-      <p class="lede">A morning to remember, from first light to the last toast.</p>
+      <p class="lede">From a morning of family blessing to a celebration of forever.</p>
       <ol class="prog">
-        <li><time>7:45<small>am</small></time><div><h3>Guests arrive</h3><p>Coffee and welcome drinks in the courtyard</p></div></li>
-        <li><time>8:00<small>am</small></time><div><h3>The ceremony</h3><p>Vows beneath the garden arch</p></div></li>
-        <li><time>9:00<small>am</small></time><div><h3>Tea ceremony</h3><p>Family blessings and photographs</p></div></li>
-        <li><time>10:30<small>am</small></time><div><h3>Garden hour</h3><p>Light bites, music and lawn games</p></div></li>
-        <li><time>11:30<small>am</small></time><div><h3>Wedding lunch</h3><p>Speeches, toasts and the first dance</p></div></li>
-        <li><time>2:30<small>pm</small></time><div><h3>Farewell</h3><p>A sparkler send-off for the newlyweds</p></div></li>
+        <li><time>8:00<small>am</small></time><div><h3>Tea Ceremony</h3><p>An intimate gathering with immediate family members as Ryan and Crystal honour their loved ones and receive their blessings.</p></div></li>
+        <li><time>9:30<small>am</small></time><div><h3>Guest Arrival</h3><p>Guests arrive, settle in and enjoy welcome refreshments ahead of the solemnization.</p></div></li>
+        <li><time>10:15<small>am</small></time><div><h3>Solemnization</h3><p>Witness Ryan and Crystal exchange their vows and begin their next chapter together.</p></div></li>
+        <li><time>11:00<small>am</small></time><div><h3>Photos &amp; Mingling</h3><p>Time for photographs, congratulations and catching up with family and friends.</p></div></li>
+        <li><time>11:30<small>am</small></time><div><h3>Wedding Reception</h3><p>Enjoy a meal together, accompanied by speeches, toasts and special moments with the newlyweds.</p></div></li>
+        <li><time>2:30<small>pm</small></time><div><h3>Farewell</h3><p>A final opportunity to share your well wishes and send the newlyweds off as they begin their married life.</p></div></li>
       </ol>
-      <p class="fine">Programme times are a sample for the couple to adjust.</p>
     </div>
   </section>
 
@@ -629,12 +642,13 @@ footer .btn{color:var(--ivory)}
   <section class="sunlit band wine rsvp" id="rsvp">
     <div class="rays" aria-hidden="true"><i></i><i></i></div>
     <div class="wrap">
-      <h2>Save your place along the path</h2>
+      <h2>Save your place in our garden</h2>
+      <p class="rsvp-by">Kindly respond by <time id="rsvpby" datetime="2027-04-15">15 April 2027</time></p>
+      <p class="lede">Your presence would mean so much to us. Kindly let us know if you’ll be joining us as we celebrate this special day.</p>
       <p class="rsvp-for" id="rsvpfor" hidden></p>
-      <p class="lede">Your presence would mean so much to us. Kindly let us know if you’ll be joining our celebration.</p>
       <form id="f" novalidate>
         <p class="hp" aria-hidden="true"><label>Leave this empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-        <fieldset><legend>Will you be there?</legend>
+        <fieldset><legend>Will you be celebrating with us?</legend>
           <div class="opts"><label class="opt" for="yes"><input type="radio" id="yes" name="att" value="yes" checked><span>Joyfully accept</span></label>
           <label class="opt" for="no"><input type="radio" id="no" name="att" value="no"><span>Regretfully decline</span></label></div>
         </fieldset>
@@ -645,7 +659,6 @@ footer .btn{color:var(--ivory)}
         <p class="err" id="err" role="alert"></p>
         <button class="btn solid" type="submit">Send my reply</button>
       </form>
-      <p class="fine">Kindly reply by 1 June 2027.</p>
     </div>
   </section>
 
@@ -653,7 +666,8 @@ footer .btn{color:var(--ivory)}
     <svg class="rule" style="margin:0 auto 18px" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
     <div class="fn">Ryan &amp; Crystal</div>
     <div>17 July 2027, K’Seena House</div>
-    <button class="btn" id="replay" type="button">Open the gate again</button>
+    <p class="foot-quote">Two lives. One promise. A lifetime of grace.</p>
+    <button class="btn" id="replay" type="button">Walk through our story again</button>
     <p class="credit">Created by <a href="https://kai411-portfolio.netlify.app" target="_blank" rel="noopener">Kai</a></p>
   </footer>
 </main>
@@ -781,8 +795,8 @@ const INVITE=(()=>{const q=new URLSearchParams(location.search);
   /* the RSVP no longer asks for numbers (the couple confirm them personally); max is kept for the guest list */
   const setMax=n=>{if(!n)return;max=n;$('#gs').replaceChildren(...Array.from({length:n},(_,i)=>{const o=document.createElement('option');o.textContent=i+1;return o}));
     $('#gslbl').textContent=n>1?`Guests attending, including you (up to ${n})`:'Guests attending';tag()};
-  /* "Reserved for Kai and Family, up to 4 seats" above the RSVP form */
-  let who='';const tag=()=>{const t=$('#rsvpfor');if(!who){t.hidden=true;return}t.hidden=false;t.textContent=`Reserved for ${who}`+(max?`, up to ${max} ${max>1?'seats':'seat'}`:'')};
+  /* "This invitation is reserved for Kai and Family (up to 4 guests)." above the RSVP form */
+  let who='';const tag=()=>{const t=$('#rsvpfor');if(!who){t.hidden=true;return}t.hidden=false;t.replaceChildren('This invitation is reserved for ',Object.assign(document.createElement('strong'),{textContent:who}),...(max?[' ',Object.assign(document.createElement('span'),{className:'nw',textContent:`(up to ${max} ${max>1?'guests':'guest'}).`})]:['.']))};
   const setGuest=g=>{if(!g)return;who=g;$('#invbody').textContent=`Hi ${g}! We’re inviting you to celebrate the beginning of our forever.`;$('#plaque').textContent=g;
     const hi=$('#ldhi');if(hi){hi.textContent=`Dear ${g}`;hi.hidden=false;$('#ldnote').textContent='Your invitation is opening'}tag()};
   setMax(max);setGuest(guest);
@@ -859,6 +873,9 @@ const storyList=saved.then(d=>(d&&Array.isArray(d.story)?d.story:[]).slice(0,3).
 storyList.then(l=>l.forEach((e,i)=>{const ph=$(`[data-photo="story${i}"]`);if(!e||!ph)return;
   fill(ph,gsrc(e,900),+ph.dataset.art,ph.dataset.alt||'',ph.dataset.tag);
   const im=ph.querySelector('img');if(im)im.addEventListener('error',()=>fill(ph,'',+ph.dataset.art,'',ph.dataset.tag))}));
+/* reply-by date set in the dashboard */
+saved.then(d=>{const v=d&&d.rsvp_by,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return;const t=$('#rsvpby');
+  t.dateTime=v;t.textContent=new Date(Date.UTC(+m[1],m[2]-1,+m[3])).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})});
 buildGal(GAL);new ResizeObserver(()=>layoutGal(false)).observe(gal);
 galleryList.then(l=>{if(l)buildGal(l)});
 
@@ -1195,11 +1212,11 @@ const buildPdf=JsPDF=>{
   leaf(x+18,y+66,0,1);leaf(x+w-18,y+66,0,-1);
   doc.setFillColor(...M);doc.rect(x+12,y+80,w-24,1,'F');
   doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(x+12,y+102,x+w-12,y+102);doc.line(x+46,y+82,x+46,y+102);doc.line(x+w-46,y+82,x+w-46,y+102);
-  doc.setTextColor(...K);doc.setFont('times','italic');doc.setFontSize(11);doc.text(['Saturday','at eight o’clock'],x+29,y+90,{align:'center'});
+  doc.setTextColor(...K);doc.setFont('times','italic');doc.setFontSize(11);doc.text(['Saturday','from half past nine'],x+29,y+90,{align:'center'});
   doc.setTextColor(...M);doc.setFont('times','normal');doc.setFontSize(30);doc.text('17',cxm,y+97,{align:'center'});
   doc.setFontSize(12);doc.text(['JULY','2027'],x+w-29,y+90,{align:'center'});
   doc.setFontSize(15);doc.text('K’Seena House',cxm,y+112,{align:'center'});
-  doc.setTextColor(...KS);doc.setFontSize(10);doc.text('Ceremony 8:00 am. Reception in the Garden Hall from 11:30 am.',cxm,y+118,{align:'center'});
+  doc.setTextColor(...KS);doc.setFontSize(10);doc.text('Solemnization 10:15 am. Reception from 11:30 am.',cxm,y+118,{align:'center'});
   doc.setDrawColor(...C);doc.setLineWidth(.4);doc.circle(x+24,stubY+23,10);doc.setLineWidth(.2);doc.circle(x+24,stubY+23,11.5);
   doc.setTextColor(...M);doc.setFontSize(13);doc.text('R&C',x+24,stubY+25,{align:'center'});
   const sx=x+42;doc.setFontSize(15);doc.setCharSpace(.5);
