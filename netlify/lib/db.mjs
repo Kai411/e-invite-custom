@@ -6,6 +6,7 @@
 //   INVITE_BASE_URL     optional, e.g. https://ryan-crystal-invitation.netlify.app (defaults to the site the dashboard runs on)
 import { createHash, timingSafeEqual, randomInt, randomBytes, pbkdf2Sync } from 'node:crypto';
 import { readGallery, readStory } from './gallery.mjs';
+import { readProgramme } from './programme.mjs';
 
 export const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -132,6 +133,7 @@ export const hashPassword = (password) => {
   return `${salt}$${pbkdf2Sync(String(password), salt, PBKDF2_ROUNDS, 32, 'sha256').toString('hex')}`;
 };
 //   gallery        JSON list of gallery photo entries, see netlify/lib/gallery.mjs
+//   programme      JSON list of timetable items, see netlify/lib/programme.mjs
 //   rsvp_by        reply-by date shown above the RSVP form, 'YYYY-MM-DD' (RSVP_BY_DEFAULT until the couple set one)
 export const RSVP_BY_DEFAULT = '2027-04-15';
 export const readRsvpBy = (value) => {
@@ -141,9 +143,9 @@ export const readRsvpBy = (value) => {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v ? v : RSVP_BY_DEFAULT;
 };
 export const getSettings = async () => {
-  const [{ rows }] = await db(["SELECT key, value FROM settings WHERE key IN ('invite_locked', 'invite_pw', 'gallery', 'story', 'rsvp_by')"]);
+  const [{ rows }] = await db(["SELECT key, value FROM settings WHERE key IN ('invite_locked', 'invite_pw', 'gallery', 'story', 'rsvp_by', 'programme')"]);
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-  return { locked: m.invite_locked === '1' && Boolean(m.invite_pw), has_password: Boolean(m.invite_pw), gallery: readGallery(m.gallery), story: readStory(m.story), rsvp_by: readRsvpBy(m.rsvp_by) };
+  return { locked: m.invite_locked === '1' && Boolean(m.invite_pw), has_password: Boolean(m.invite_pw), gallery: readGallery(m.gallery), story: readStory(m.story), rsvp_by: readRsvpBy(m.rsvp_by), programme: readProgramme(m.programme) };
 };
 export const putSetting = (key, value) =>
   db(['INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, value]]);
