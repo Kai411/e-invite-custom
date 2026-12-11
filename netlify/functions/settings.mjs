@@ -1,14 +1,17 @@
 // Dashboard API for the invitation lock and the gallery (password required in the x-dashboard-key header).
-//   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''], rsvp_by }
-//   POST /api/settings { password?, locked?, gallery?, story? }
+//   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''], rsvp_by, programme: [items] }
+//   POST /api/settings { password?, locked?, gallery?, story?, rsvp_by?, programme? }
 //                                                         set a new invitation password, lock or unlock, and/or replace
 //                                                         the gallery with the pasted Google Drive links (text or array;
 //                                                         400 bad_links with the lines it couldn't read, nothing saved),
 //                                                         and/or the timeline photos (array, one link or '' per story stage),
-//                                                         and/or the reply-by date (rsvp_by 'YYYY-MM-DD'; 400 bad_date)
+//                                                         and/or the reply-by date (rsvp_by 'YYYY-MM-DD'; 400 bad_date),
+//                                                         and/or the timetable (programme: [{ time, event, desc, family }];
+//                                                         400 bad_programme with the rows it couldn't save, nothing saved)
 // A new password gets a new salt, so everyone who opened the invitation with the old one is asked again.
 import { json, configured, authorised, getSettings, putSetting, hashPassword, readRsvpBy } from '../lib/db.mjs';
 import { parseGallery, parseStory, MAX_PHOTOS } from '../lib/gallery.mjs';
+import { parseProgramme } from '../lib/programme.mjs';
 
 export default async (req) => {
   if (!Netlify.env.get('DASHBOARD_PASSWORD') || !configured()) return json({ error: 'not_configured' }, 500);
@@ -37,6 +40,11 @@ export default async (req) => {
       const v = b.rsvp_by.trim();
       if (readRsvpBy(v) !== v) return json({ error: 'bad_date' }, 400);
       await putSetting('rsvp_by', v);
+    }
+    if (Array.isArray(b.programme)) {
+      const { items, bad } = parseProgramme(b.programme);
+      if (bad.length) return json({ error: 'bad_programme', bad }, 400);
+      await putSetting('programme', JSON.stringify(items));
     }
     if (typeof b.locked === 'boolean') {
       if (b.locked && !(await getSettings()).has_password) return json({ error: 'no_password' }, 400);
