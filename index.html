@@ -121,7 +121,8 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 @keyframes bd-flap{from{transform:rotate(18deg)}to{transform:rotate(-62deg) scaleY(1.15)}}
 @media (prefers-reduced-motion:reduce){.bird svg{animation:none}.open .bird{animation:none;opacity:0;transition:opacity .4s}}
 .hedge{position:absolute;left:0;right:0;bottom:0;height:clamp(100px,21svh,220px);z-index:1;pointer-events:none;width:100%}
-.cue{z-index:3;position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;color:var(--on-dark-soft);font-size:1rem;opacity:0;transition:opacity .6s}
+.cue{margin:clamp(14px,5cqi,22px) 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-style:italic;font-size:clamp(.68rem,3cqi,.8rem);letter-spacing:.06em;color:color-mix(in srgb,var(--olive) 70%,transparent);opacity:0;transition:opacity .8s .2s}
+.cue svg{width:12px;height:8px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .gone .cue{opacity:1}
 @media (min-width:820px){
   .cover::before{background:radial-gradient(ellipse 52% 62% at 50% 47%,color-mix(in srgb,var(--lamp) 42%,transparent) 0%,color-mix(in srgb,var(--champ) 30%,transparent) 42%,color-mix(in srgb,var(--champ) 8%,transparent) 62%,transparent 78%)}
@@ -419,7 +420,6 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .cover::after{background:radial-gradient(ellipse 90% 80% at 50% 45%,transparent 60%,color-mix(in srgb,var(--olive) 12%,transparent) 100%)}
 .gatewrap{filter:drop-shadow(0 2px 2px color-mix(in srgb,var(--olive-deep) 25%,transparent)) drop-shadow(0 26px 24px color-mix(in srgb,var(--olive-deep) 28%,transparent))}
 .motes i{background:var(--blush);width:6px;height:4px;border-radius:60% 40%}
-.cue{color:var(--ink);left:50%;right:auto;transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:color-mix(in srgb,var(--ivory) 85%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--champ) 60%,transparent)}
 .arch{box-shadow:0 0 0 6px var(--ivory),0 0 0 7px var(--champ)}
 .sky{background:linear-gradient(180deg,var(--sky-a),var(--ivory) 40%,var(--sage) 100%);color:var(--ink)}
 .sky-bg::after{background:radial-gradient(ellipse 110% 70% at 50% -10%,color-mix(in srgb,var(--lamp) 85%,transparent),transparent 70%)}
@@ -581,6 +581,7 @@ footer .btn{color:var(--ivory)}
           <svg class="rule" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
           <p class="welcome">With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.</p>
           <p class="g-verse">“I have found the one whom my soul loves.”<cite>Song of Solomon 3:4</cite></p>
+          <p class="cue">Scroll down<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></p>
         </div>
         <div class="doors" aria-hidden="true">
           <div class="door l"><svg viewBox="0 0 100 300" preserveAspectRatio="none"><path class="mould" d="M12 286V99A88 87 0 0 1 88 12.8V286Z" vector-effect="non-scaling-stroke"/><path class="mould fine" d="M20 144V99A80 79 0 0 1 80 22.5V144Z" vector-effect="non-scaling-stroke"/><rect class="mould fine" x="20" y="164" width="60" height="104" vector-effect="non-scaling-stroke"/><path class="bar" d="M35 52.9V144M50 37.3V144M65 28V144" vector-effect="non-scaling-stroke"/><circle class="ring" cx="90" cy="168" r="5" vector-effect="non-scaling-stroke"/></svg></div>
@@ -594,7 +595,6 @@ footer .btn{color:var(--ivory)}
   </div>
   <div class="rays" aria-hidden="true"><i></i><i></i></div>
   <div class="motes" id="motes" aria-hidden="true"></div>
-  <p class="cue">Scroll down</p>
 </header>
 
 <main>
