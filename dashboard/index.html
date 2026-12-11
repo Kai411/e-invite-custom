@@ -193,7 +193,6 @@ td.fam,th.fam{text-align:center}
 .vi.tbl.some>span{background:color-mix(in srgb,var(--champ) 30%,white)}
 .vi.tbl.full>span{background:color-mix(in srgb,var(--olive) 30%,white);border-color:var(--olive-deep)}
 .vi.tbl[aria-pressed=true]>span{box-shadow:0 0 0 3px var(--merlot);border-color:var(--merlot)}
-.vi.tbl.hit>span{box-shadow:0 0 0 3px var(--champ)}
 .vi.blk>span{border-radius:3px;background:color-mix(in srgb,var(--ivory-2) 70%,white);font-size:clamp(.5rem,1.2vw,.625rem);letter-spacing:.06em;overflow:hidden;padding:2px;text-transform:uppercase;color:var(--ink-soft);cursor:default}
 .vi.blk.tall>span{writing-mode:vertical-rl;transform:rotate(180deg)}
 .venue:not(.edit) .vi.blk{cursor:default}
@@ -249,6 +248,7 @@ tr.arrived td:first-child span{color:var(--ok)}
   <nav class="views" id="views" role="tablist" aria-label="Dashboard sections" hidden>
     <button role="tab" type="button" data-view="replies" aria-selected="true">Replies</button>
     <button role="tab" type="button" data-view="settings" aria-selected="false" tabindex="-1">Invitation settings</button>
+    <button role="tab" type="button" data-view="seating" aria-selected="false" tabindex="-1">Seat arrangement</button>
     <button role="tab" type="button" data-view="attend" aria-selected="false" tabindex="-1">Attendance list</button>
   </nav>
 
@@ -383,15 +383,16 @@ tr.arrived td:first-child span{color:var(--ok)}
     </div>
   </dialog>
 
-  <section class="card" id="attend" data-view="attend" aria-labelledby="attend-h" hidden>
-    <h2 id="attend-h">Attendance list</h2>
-    <p class="lede">Guests who replied Attending. Seat them from the venue plan, then on the day mark who arrived, whose side received their angpao, and how many of each RSVP have a solemnisation seat. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
-    <div class="at-stats" id="at-stats"></div>
+  <section class="card" id="seating" data-view="seating" aria-labelledby="seating-h" hidden>
+    <h2 id="seating-h">Seat arrangement</h2>
+    <p class="lede">Seat the guests who replied Attending from the venue plan: press a table to see who sits there and to add or remove invitations. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
+    <p class="showing" id="v-sum"></p>
     <div class="at-grid">
       <div>
         <div class="venue-tools">
           <button class="btn" type="button" id="v-edit" aria-pressed="false">Move tables</button>
           <button class="btn" type="button" id="v-reset" hidden>Reset layout</button>
+          <button class="btn" type="button" id="v-refresh">Refresh</button>
           <p class="hint" id="v-hint">Press a table to see and seat its guests.</p>
         </div>
         <div class="venue" id="venue" aria-label="Venue seating plan"></div>
@@ -399,6 +400,12 @@ tr.arrived td:first-child span{color:var(--ok)}
       </div>
       <div class="panel" id="v-panel" aria-live="polite"></div>
     </div>
+  </section>
+
+  <section class="card" id="attend" data-view="attend" aria-labelledby="attend-h" hidden>
+    <h2 id="attend-h">Attendance list</h2>
+    <p class="lede">Guests who replied Attending, with the table each one sits at (seat them in Seat arrangement). On the day, mark who arrived, whose side received their angpao, and how many of each RSVP have a solemnisation seat. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
+    <div class="at-stats" id="at-stats"></div>
     <div class="at-head">
       <h3>Guests attending</h3>
       <input type="search" id="at-q" placeholder="Search guests" aria-label="Search guests" autocomplete="off">
@@ -455,7 +462,7 @@ const VKEY='dash-view',vbtns=[...document.querySelectorAll('#views [data-view]')
 const showView=v=>{if(!vbtns.some(b=>b.dataset.view===v))v=vbtns[0].dataset.view;
   vbtns.forEach(b=>{const on=b.dataset.view===v;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   sections().forEach(s=>s.hidden=s.dataset.view!==v);try{sessionStorage.setItem(VKEY,v)}catch(e){}
-  if(v==='attend')openAttend();
+  if(v==='attend')drawAttend();if(v==='seating')openSeating();
   if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)};
 vbtns.forEach((b,i)=>{b.addEventListener('click',()=>showView(b.dataset.view));
   b.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const n=vbtns[(i+d+vbtns.length)%vbtns.length];n.focus();showView(n.dataset.view)})});
@@ -552,7 +559,7 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
       r.status==='Attending'?paxCell(r):el('td',{className:'num',textContent:r.status==='Not Attending'?0:'–'}),
       el('td',{className:'num',textContent:r.status==='Attending'?(split(r).not??'–'):'–'}),
       el('td',{textContent:r.name||''}),el('td',{className:'tel',textContent:r.phone||''}),link,el('td',{},del))}));
-  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:10,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})));drawAttend()};
+  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:10,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})));drawAttend();drawSeating()};
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
   try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
@@ -834,18 +841,22 @@ const used=list=>list.reduce((t,r)=>t+seatsOf(r),0);
 const tableNo=id=>Number(id.slice(1));
 const vmsg=$('#v-msg'),amsg=$('#at-msg');
 
-const openAttend=()=>{drawAttend();if(!venueLoaded)loadVenue()};
+const openSeating=()=>{drawSeating();if(!venueLoaded)loadVenue()};
+/* Seat arrangement tab: the plan, the table panel and a one-line summary */
+const drawSeating=()=>{if($('#seating').hidden)return;drawVenue();drawPanel();
+  const a=attending(),seated=a.filter(r=>r.table_no),un=a.filter(r=>!r.table_no);
+  $('#v-sum').textContent=a.length?`${used(seated)} of ${used(a)} attending pax seated at ${new Set(seated.map(r=>r.table_no)).size} of ${VENUE.tables} tables. ${un.length?plural(un.length,'invitation')+` (${used(un)} pax) still without a table.`:'Everyone attending has a table.'}`:'No one has replied Attending yet.'};
 
 /* the plan */
 const vbox=$('#venue');vbox.style.setProperty('--cols',VENUE.cols);vbox.style.setProperty('--rows',VENUE.rows);
 const place=(node,i)=>Object.assign(node.style,{left:i.x/VENUE.cols*100+'%',top:i.y/VENUE.rows*100+'%',width:i.w/VENUE.cols*100+'%',height:i.h/VENUE.rows*100+'%'});
 const deco=(cls,x,y,w,h,text='')=>{const d=el('div',{className:cls,textContent:text});place(d,{x,y,w,h});return d};
-const drawVenue=()=>{const hit=atFilter?new Set(atRows().map(r=>r.table_no).filter(Boolean)):null;
+const drawVenue=()=>{
   vbox.replaceChildren(deco('hall',1,2,12,25),deco('side',13,6,3,12,'Cocktail tables'),...venue.map(i=>{
     const b=el('button',{type:'button',className:'vi '+(i.label?'blk'+(i.h>i.w?' tall':''):'tbl')});b.dataset.id=i.id;place(b,i);
     if(i.label){b.append(el('span',{textContent:i.label}));b.tabIndex=editing?0:-1;b.setAttribute('aria-label',i.label)}
     else{const n=tableNo(i.id),s=used(atTable(n));b.classList.toggle('some',s>0&&s<VENUE.seats);b.classList.toggle('full',s>=VENUE.seats);
-      if(hit&&hit.has(n))b.classList.add('hit');b.setAttribute('aria-pressed',picked===n);b.setAttribute('aria-label',`Table ${n}, ${s} of ${VENUE.seats} seated`);
+      b.setAttribute('aria-pressed',picked===n);b.setAttribute('aria-label',`Table ${n}, ${s} of ${VENUE.seats} seated`);
       b.append(el('span',{},el('b',{textContent:n}),el('small',{textContent:`${s}/${VENUE.seats}`})))}
     b.addEventListener('pointerdown',e=>dragItem(e,i,b));
     b.addEventListener('click',()=>{if(b._moved)return;if(!i.label)pickTable(tableNo(i.id))});
@@ -900,7 +911,7 @@ const drawPanel=()=>{const p=$('#v-panel');
 const patch=async(r,body,done,msgNode=amsg)=>{try{const {row}=await api('PATCH','/api/attendance',{id:r.id,...body});Object.assign(r,row);if(done)flash(msgNode,done)}
   catch(err){flash(msgNode,err.message,true)}draw()};
 
-/* stats: each one is a filter for the list below (and lights up its tables on the plan) */
+/* stats: each one is a filter for the list below */
 const STATS=[
   ['','Attending',l=>l,a=>`${used(a)}`,a=>plural(a.length,'invitation')],
   ['seated','Seated',l=>l.filter(r=>r.table_no),(a,l)=>`${used(l)}<em> / ${used(a)}</em>`,(a,l)=>`pax at ${new Set(l.map(r=>r.table_no)).size} of ${VENUE.tables} tables`],
@@ -927,19 +938,20 @@ const cerPick=r=>{const n=seatsOf(r),cur=cerOf(r),left=VENUE.ceremony-cerTotal(a
 const angpao=r=>{const g=el('div',{className:'seg'});g.setAttribute('role','group');g.setAttribute('aria-label',`Angpao side for ${r.guest_name}`);
   ['Ryan','Crystal'].forEach(side=>{const b=el('button',{type:'button',textContent:side});b.setAttribute('aria-pressed',r.angpao===side);
     b.addEventListener('click',()=>{const to=r.angpao===side?null:side;b.disabled=true;patch(r,{angpao:to},to?`${r.guest_name}: angpao to ${to}’s side.`:`${r.guest_name}: angpao side cleared.`)});g.append(b)});return g};
-const drawAttend=()=>{if($('#attend').hidden)return;drawStats();drawVenue();drawPanel();
+const drawAttend=()=>{if($('#attend').hidden)return;drawStats();
   const shown=atRows(),st=STATS.find(s=>s[0]===atFilter);
   const sh=$('#at-showing');sh.hidden=!atFilter;if(atFilter){const c=el('button',{type:'button',className:'btn mini',textContent:'Show everyone'});c.addEventListener('click',()=>{atFilter='';drawAttend()});
-    sh.replaceChildren(`Showing ${st[1].toLowerCase()}: ${plural(shown.length,'invitation')}, ${atFilter==='ceremony'?plural(cerTotal(shown),'seat'):used(shown)+' pax'}. Their tables are ringed on the plan.`,c)}
+    sh.replaceChildren(`Showing ${st[1].toLowerCase()}: ${plural(shown.length,'invitation')}, ${atFilter==='ceremony'?plural(cerTotal(shown),'seat'):used(shown)+' pax'}.`,c)}
   $('#at-rows').replaceChildren(...shown.map(r=>{let t=el('td',{className:'tno'});
-    if(r.table_no){const b=el('button',{type:'button',textContent:`Table ${r.table_no}`});b.addEventListener('click',()=>{picked=null;pickTable(r.table_no);$('#venue').scrollIntoView({behavior:'smooth',block:'nearest'})});t.append(b)}
+    if(r.table_no){const b=el('button',{type:'button',textContent:`Table ${r.table_no}`});b.setAttribute('aria-label',`Table ${r.table_no}: open it in Seat arrangement`);b.addEventListener('click',()=>{showView('seating');picked=null;pickTable(r.table_no);$('#venue').scrollIntoView({behavior:'smooth',block:'nearest'})});t.append(b)}
     return el('tr',{className:r.attended?'arrived':''},
       el('td',{},el('span',{textContent:r.guest_name}),el('small',{textContent:[r.name&&r.name!==r.guest_name?`Replied as ${r.name}`:'',r.phone||''].filter(Boolean).join(' · ')})),
       el('td',{className:'num pax'},String(seatsOf(r)),...(r.pax==null?[el('small',{textContent:'to confirm'})]:[])),
       t,el('td',{},check(r,'attended','Arrived')),el('td',{},angpao(r)),el('td',{},cerPick(r)))}));
   if(!shown.length)$('#at-rows').append(el('tr',{},el('td',{colSpan:6,className:'empty',textContent:attending().length?'No guests match.':'No one has replied Attending yet.'})))};
 $('#at-q').addEventListener('input',drawAttend);
-$('#at-refresh').addEventListener('click',async()=>{if(await load())flash(amsg,'Updated.');loadVenue()});
+$('#at-refresh').addEventListener('click',async()=>{if(await load())flash(amsg,'Updated.')});
+$('#v-refresh').addEventListener('click',async()=>{if(await load())flash(vmsg,'Updated.');loadVenue()});
 /* CSV for printing: the action columns are empty boxes to tick by hand; no personal links */
 $('#at-csv').addEventListener('click',()=>{const box='☐',l=atRows();
   download('attendance-list.csv',[['Table','Guest','Pax','Solemnisation seats','Replied as','Contact number','Arrived','Angpao Ryan','Angpao Crystal'],
