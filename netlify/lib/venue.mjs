@@ -14,7 +14,7 @@ export const presetVenue = () => {
   col(2, [0, 1, 2, 3, 4, 5]);       // tables 1-6
   col(6, [0, 1, 4, 5, 6, 7]);       // tables 7-12, around the bridal table
   col(10, [0, 1, 2, 3, 4, 5, 6, 7]); // tables 13-20
-  items.push(block('bridal', 'Bridal table', 6, 9, 2, 5), block('buffet', 'Buffet line', 2, 21, 2, 5), block('reg', 'Registration', 12, 0, 3, 2));
+  items.push(block('bridal', 'Bridal table', 6, 9, 2, 5), block('buffet', 'Buffet line', 2, 21, 2, 5), block('reg', 'Registration', 12, 0, 4, 2));
   return items;
 };
 
