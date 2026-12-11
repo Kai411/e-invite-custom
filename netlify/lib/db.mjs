@@ -72,6 +72,11 @@ const MIGRATIONS = [
   'ALTER TABLE submissions ADD COLUMN phone TEXT',
   // family = 1 marks a family member (sees family-only programme items)
   'ALTER TABLE submissions ADD COLUMN family INTEGER NOT NULL DEFAULT 0',
+  // Attendance List tab (netlify/functions/attendance.mjs)
+  'ALTER TABLE submissions ADD COLUMN attended INTEGER',
+  'ALTER TABLE submissions ADD COLUMN angpao TEXT',
+  'ALTER TABLE submissions ADD COLUMN ceremony INTEGER',
+  'ALTER TABLE submissions ADD COLUMN table_no INTEGER',
 ];
 const setup = async () => {
   await run(...SCHEMA.map((s) => [s]));
