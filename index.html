@@ -401,6 +401,9 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .loader{display:none}
 .js .loader{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--grain),radial-gradient(ellipse 70% 50% at 50% 45%,var(--merlot),var(--merlot-deep) 60%,var(--night));color:var(--on-dark);transition:opacity .7s ease,visibility 0s linear .7s}
 .loader.done{opacity:0;visibility:hidden}
+.js .loader[hidden]{display:none}
+/* back from the full gallery: the gate stays open, so its doors and the bird skip their swing while the loader covers the page */
+.snap,.snap *{transition:none!important}
 .ld-star{width:34px;height:34px;color:var(--champ);animation:ldpulse 1.8s ease-in-out infinite alternate}
 .ld-name{font:400 1.5rem/1.2 var(--display);color:var(--ivory);margin:0}
 .ld-bar{width:150px;height:1px;background:color-mix(in srgb,var(--champ) 30%,transparent);overflow:hidden}
@@ -927,6 +930,8 @@ storyList.then(l=>l.forEach((e,i)=>{const ph=$(`[data-photo="story${i}"]`);if(!e
 saved.then(d=>{const v=d&&d.rsvp_by,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return;const t=$('#rsvpby');
   t.dateTime=v;t.textContent=new Date(Date.UTC(+m[1],m[2]-1,+m[3])).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})});
 $('#galall').href='gallery.html'+location.search; /* keeps a personal link's name and code */
+/* marks the trip so coming back (browser back or the gallery's back link) returns here with the gate open; see fromGallery */
+$('#galall').addEventListener('click',()=>{try{sessionStorage.setItem('from-gallery','1')}catch(e){}});
 buildGal(GAL);new ResizeObserver(()=>layoutGal(false)).observe(gal);
 galleryList.then(l=>{if(l)buildGal(l)});
 
@@ -1232,6 +1237,15 @@ const showGuest=()=>{
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
 };
 const isImg=v=>v&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(v);
+/* the loader is kept (hidden) after the first load so it can cover the page again when the guest comes back from the full gallery */
+const hideLoader=()=>{const L=$('#loader');setTimeout(()=>L.classList.add('done'),250);setTimeout(()=>{L.hidden=true},1300)};
+const showLoader=()=>{const L=$('#loader');L.style.transition='none';L.hidden=false;L.classList.remove('done');$('#ldbar').style.setProperty('--p',0);L.offsetWidth;L.style.transition=''};
+/* "View all photos" sets this flag. A back navigation that lands here with it set (the in-page back link uses history.back(), or the browser's back button)
+   returns the guest to the gallery section with the gate already open instead of playing the gate again. */
+const fromGallery=()=>{let f=false;try{f=sessionStorage.getItem('from-gallery')==='1';sessionStorage.removeItem('from-gallery')}catch(e){}return f};
+const backFromGallery=fromGallery()&&(performance.getEntriesByType('navigation')[0]||{}).type==='back_forward';
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const toGallery=()=>{tick();const m=$('#memories');scrollTo(0,m.getBoundingClientRect().top+scrollY)};
 const loaded=(()=>{const base=[PHOTOS.hero,PHOTOS.story0,PHOTOS.story1,PHOTOS.story2,PHOTOS.story3].filter(isImg);
   const preload=src=>new Promise(ok=>{const im=new Image();im.onload=()=>(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(ok);im.onerror=ok;im.src=src});
   const jobs=base.map(preload);
@@ -1241,15 +1255,23 @@ const loaded=(()=>{const base=[PHOTOS.hero,PHOTOS.story0,PHOTOS.story1,PHOTOS.st
   if(document.fonts&&document.fonts.ready)jobs.push(document.fonts.ready.catch(()=>{}));
   let n=0;const bar=$('#ldbar'),tot=jobs.length||1;jobs.forEach(j=>j.then(()=>{n++;bar&&bar.style.setProperty('--p',(n/tot).toFixed(3))}));
   const t0=performance.now();
-  return Promise.race([Promise.all(jobs),new Promise(ok=>setTimeout(ok,12000))]).then(()=>new Promise(ok=>setTimeout(ok,Math.max(0,(INVITE.guest?2600:1200)-(performance.now()-t0))))).then(()=>{bar&&bar.style.setProperty('--p',1);const L=$('#loader');if(L){setTimeout(()=>L.classList.add('done'),250);setTimeout(()=>L.remove(),1300)}});
+  return Promise.race([Promise.all(jobs),new Promise(ok=>setTimeout(ok,12000))]).then(()=>new Promise(ok=>setTimeout(ok,Math.max(0,(backFromGallery?600:INVITE.guest?2600:1200)-(performance.now()-t0))))).then(()=>{bar&&bar.style.setProperty('--p',1);hideLoader()});
 })();
 const route=first=>{const g=location.hash==='#guest'&&rsvp;
   if(g){timers.forEach(clearTimeout);root.classList.remove('locked');document.body.classList.add('on-guest');showGuest();scrollTo(0,0);return}
   const was=document.body.classList.contains('on-guest');document.body.classList.remove('on-guest');
+  if(first&&backFromGallery){root.classList.add('locked');cover.classList.add('snap','open','gone');loaded.then(()=>{toGallery();root.classList.remove('locked');requestAnimationFrame(()=>requestAnimationFrame(()=>cover.classList.remove('snap')))});return}
   if(first){root.classList.add('locked');scrollTo(0,0);loaded.then(()=>setTimeout(()=>requestAnimationFrame(run),450));return}
   if(was){requestAnimationFrame(()=>{tick();const t=document.getElementById(location.hash.slice(1))||$('#invite');scrollTo(0,t.getBoundingClientRect().top+scrollY)})}};
 addEventListener('hashchange',()=>route(false));
-addEventListener('pageshow',e=>{if(e.persisted&&location.hash!=='#guest')run()});
+/* restored from the back/forward cache: cover the page with the loader until the photos on screen are decoded again, so a half-drawn page never shows.
+   Back from the gallery keeps the guest where they were; anything else closes the gate again (snapped shut, not swinging) for the guest to open. */
+addEventListener('pageshow',e=>{if(!e.persisted||location.hash==='#guest')return;
+  const gal=fromGallery();showLoader();
+  if(gal)toGallery();else{cover.classList.add('snap');run()}
+  requestAnimationFrame(()=>{const vh=innerHeight,ims=[...document.images].filter(i=>{const r=i.getBoundingClientRect();return r.bottom>-vh&&r.top<vh*2&&r.width>0});
+    Promise.race([Promise.all(ims.map(i=>i.decode?i.decode().catch(()=>{}):0)),new Promise(ok=>setTimeout(ok,3000))])
+      .then(()=>new Promise(ok=>setTimeout(ok,400))).then(()=>{$('#ldbar').style.setProperty('--p',1);cover.classList.remove('snap');hideLoader()})})});
 /* a section that is off screen stops its decorative animations (see .idle in the styles) */
 {const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('idle',!e.isIntersecting)),{rootMargin:'160px 0px'});
   $$('#cover,main>section,main>footer,#finale').forEach(s=>{s.classList.add('idle');io.observe(s)})}
