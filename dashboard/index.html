@@ -89,6 +89,15 @@ td.empty{text-align:center;color:var(--ink-soft);padding:22px}
 td.num,td.st{white-space:nowrap}
 #r-rows td:first-child{min-width:9em}
 [hidden]{display:none!important}
+/* dashboard sections: one tab per view. To add a tab, add a button with data-view="x" to #views and give its card(s) data-view="x". */
+.views{display:flex;gap:4px 22px;flex-wrap:wrap;overflow-x:auto;padding:0 2px;border-bottom:1px solid color-mix(in srgb,var(--champ) 70%,transparent)}
+.views button{font:400 1.125rem/1.2 var(--display);white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 2px;color:var(--ink-soft);cursor:pointer}
+.views button:hover{color:var(--merlot)}
+.views button[aria-selected=true]{color:var(--merlot);border-bottom-color:var(--merlot)}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--ink);font-size:1rem;cursor:pointer;width:fit-content}
+.check input,td.fam input{width:20px;height:20px;margin:0;padding:0;accent-color:var(--merlot);cursor:pointer}
+.check small{color:var(--ink-soft);font-size:.9375rem}
+td.fam,th.fam{text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* gallery editor: the invitation's justified rows, with a [+] slot for each free place */
 .how{margin:12px 0 4px;padding-left:1.25em;display:grid;gap:4px;color:var(--ink-soft)}
@@ -161,7 +170,12 @@ td.num,td.st{white-space:nowrap}
     <p class="msg" id="gate-msg" role="status"></p>
   </section>
 
-  <section class="card" id="gen" aria-labelledby="gen-h" hidden>
+  <nav class="views" id="views" role="tablist" aria-label="Dashboard sections" hidden>
+    <button role="tab" type="button" data-view="replies" aria-selected="true">Replies</button>
+    <button role="tab" type="button" data-view="settings" aria-selected="false" tabindex="-1">Invitation settings</button>
+  </nav>
+
+  <section class="card" id="gen" data-view="replies" aria-labelledby="gen-h" hidden>
     <h2 id="gen-h">Create guest</h2>
     <p class="lede">Each guest you create gets a personal invitation link and is added to the list below as No response. Their reply updates it. The name is shown exactly as you type it.</p>
     <div class="tabs" role="tablist">
@@ -174,6 +188,7 @@ td.num,td.st{white-space:nowrap}
           <label>Guest name<input id="g-name" placeholder="Kai and Family" autocomplete="off" required></label>
           <label>Max pax<input id="g-pax" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="4" required></label>
         </div>
+        <label class="check"><input type="checkbox" id="g-family"> Family member <small>sees the family-only parts of the programme</small></label>
         <p class="hint" id="g-greet">The greeting will read “Hi Kai and Family!”</p>
         <div class="btns"><button class="btn solid" type="submit" id="g-make">Create guest</button></div>
       </form>
@@ -186,13 +201,36 @@ td.num,td.st{white-space:nowrap}
     <div id="p-many" role="tabpanel" aria-labelledby="t-many" hidden>
       <label>One guest per line: name, then a comma, then max pax<textarea id="bulk" placeholder="Kai and Family, 4&#10;Mei Ling, 2&#10;The O’Neils, 5"></textarea></label>
       <p class="hint" id="b-hint">Lines without a number get 1 seat. You can also paste two columns straight from a spreadsheet.</p>
+      <label class="check"><input type="checkbox" id="b-family"> Mark these guests as family members</label>
       <div class="btns"><button class="btn solid" type="button" id="b-make" disabled>Create guests</button><button class="btn" type="button" id="b-copy" hidden>Copy all links</button><button class="btn" type="button" id="b-csv" hidden>Download CSV</button></div>
       <p class="msg" id="b-msg" role="status"></p>
-      <div class="tablewrap" id="b-wrap" hidden><table><thead><tr><th>Guest name</th><th class="num">Max pax</th><th>Link</th><th><span class="sr">Copy</span></th></tr></thead><tbody id="b-rows"></tbody></table></div>
+      <div class="tablewrap" id="b-wrap" hidden><table><thead><tr><th>Guest name</th><th class="num">Max pax</th><th class="fam">Family</th><th>Link</th><th><span class="sr">Copy</span></th></tr></thead><tbody id="b-rows"></tbody></table></div>
     </div>
   </section>
 
-  <section class="card" id="lock" aria-labelledby="lock-h" hidden>
+  <section class="card" id="list" data-view="replies" aria-labelledby="list-h" hidden>
+    <h2 id="list-h">Replies</h2>
+    <div class="stats">
+      <div class="stat"><b id="s-pax">0</b><span>Pax invited</span><small id="s-inv"></small></div>
+      <div class="stat"><b id="s-att">0</b><span>Attending</span><small id="s-att-sub">pax confirmed</small></div>
+      <div class="stat"><b id="s-not">0</b><span>Not attending</span><small>pax, from accepted invitations</small></div>
+      <div class="stat"><b id="s-rej">0</b><span>Rejected</span><small id="s-rej-pax"></small></div>
+      <div class="stat"><b id="s-wait">0</b><span>No response</span><small id="s-wait-inv"></small><em class="seats"><b id="s-wait-pax">0</b> seats allocated</em></div>
+    </div>
+    <p class="tally" id="tally"></p>
+    <div class="tabs" role="tablist" id="filters">
+      <button role="tab" type="button" data-f="" aria-selected="true">All</button>
+      <button role="tab" type="button" data-f="No Response" aria-selected="false">No response</button>
+      <button role="tab" type="button" data-f="Attending" aria-selected="false">Attending</button>
+      <button role="tab" type="button" data-f="Not Attending" aria-selected="false">Rejected</button>
+      <button role="tab" type="button" data-f="family" aria-selected="false">Family</button>
+    </div>
+    <div class="btns"><button class="btn" type="button" id="r-refresh">Refresh</button><button class="btn" type="button" id="r-csv">Download CSV</button></div>
+    <p class="msg" id="r-msg" role="status"></p>
+    <div class="tablewrap"><table><thead><tr><th>Guest</th><th class="fam">Family</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Contact number</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
+  </section>
+
+  <section class="card" id="lock" data-view="settings" aria-labelledby="lock-h" hidden>
     <h2 id="lock-h">Invitation lock</h2>
     <p class="lede" id="lock-state">Checking…</p>
     <div class="btns"><button class="btn solid" type="button" id="lock-toggle" disabled>Lock invitation</button></div>
@@ -204,7 +242,7 @@ td.num,td.st{white-space:nowrap}
     <p class="msg" id="lock-msg" role="status"></p>
   </section>
 
-  <section class="card" id="replyby" aria-labelledby="replyby-h" hidden>
+  <section class="card" id="replyby" data-view="settings" aria-labelledby="replyby-h" hidden>
     <h2 id="replyby-h">Reply-by date</h2>
     <p class="lede">Shown above the RSVP form as “Kindly respond by …”.</p>
     <form class="login" id="rb-form">
@@ -214,7 +252,7 @@ td.num,td.st{white-space:nowrap}
     <p class="msg" id="rb-msg" role="status"></p>
   </section>
 
-  <section class="card" id="photos" aria-labelledby="photos-h" hidden>
+  <section class="card" id="photos" data-view="settings" aria-labelledby="photos-h" hidden>
     <h2 id="photos-h">Gallery photos</h2>
     <p class="lede">This is “Our Favourite Chapters” as guests will see it. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another to swap them. Every change is saved straight away.</p>
     <ol class="how">
@@ -228,7 +266,7 @@ td.num,td.st{white-space:nowrap}
     <p class="hint">A photo marked “Can’t open” isn’t shared with “Anyone with the link” yet; it is left out of the invitation until it opens. On a phone, hold a photo for a moment, then drag it. Changes show on the invitation within a minute.</p>
   </section>
 
-  <section class="card" id="story" aria-labelledby="story-h" hidden>
+  <section class="card" id="story" data-view="settings" aria-labelledby="story-h" hidden>
     <h2 id="story-h">Timeline photos</h2>
     <p class="lede">One photo for each part of “Our story”. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another stage to swap them. Every change is saved straight away.</p>
     <div class="sg" id="sg" aria-label="Timeline photos"></div>
@@ -259,26 +297,6 @@ td.num,td.st{white-space:nowrap}
     </div>
   </dialog>
 
-  <section class="card" id="list" aria-labelledby="list-h" hidden>
-    <h2 id="list-h">Replies</h2>
-    <div class="stats">
-      <div class="stat"><b id="s-pax">0</b><span>Pax invited</span><small id="s-inv"></small></div>
-      <div class="stat"><b id="s-att">0</b><span>Attending</span><small id="s-att-sub">pax confirmed</small></div>
-      <div class="stat"><b id="s-not">0</b><span>Not attending</span><small>pax, from accepted invitations</small></div>
-      <div class="stat"><b id="s-rej">0</b><span>Rejected</span><small id="s-rej-pax"></small></div>
-      <div class="stat"><b id="s-wait">0</b><span>No response</span><small id="s-wait-inv"></small><em class="seats"><b id="s-wait-pax">0</b> seats allocated</em></div>
-    </div>
-    <p class="tally" id="tally"></p>
-    <div class="tabs" role="tablist" id="filters">
-      <button role="tab" type="button" data-f="" aria-selected="true">All</button>
-      <button role="tab" type="button" data-f="No Response" aria-selected="false">No response</button>
-      <button role="tab" type="button" data-f="Attending" aria-selected="false">Attending</button>
-      <button role="tab" type="button" data-f="Not Attending" aria-selected="false">Rejected</button>
-    </div>
-    <div class="btns"><button class="btn" type="button" id="r-refresh">Refresh</button><button class="btn" type="button" id="r-csv">Download CSV</button></div>
-    <p class="msg" id="r-msg" role="status"></p>
-    <div class="tablewrap"><table><thead><tr><th>Guest</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Contact number</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
-  </section>
 </main>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
 <script>
@@ -311,9 +329,22 @@ const api=async(method,path,body)=>{let res;
   catch(e){throw new Error('Couldn’t reach the guest list. It only works on the Netlify site.')}
   if(!res.ok){const m=await problem(res);if(res.status===401)signOut(m);throw new Error(m)}
   return res.json()};
-const signOut=m=>{['#gen','#lock','#replyby','#photos','#story','#list'].forEach(s=>$(s).hidden=true);$('#gate').hidden=false;flash($('#gate-msg'),m,true);try{sessionStorage.removeItem(KEY)}catch(e){}};
+const sections=()=>document.querySelectorAll('main>[data-view]');
+const signOut=m=>{sections().forEach(s=>s.hidden=true);$('#views').hidden=true;$('#gate').hidden=false;flash($('#gate-msg'),m,true);try{sessionStorage.removeItem(KEY)}catch(e){}};
 
-/* tabs */
+/* dashboard tabs (#views): each button shows the cards with the same data-view. The choice is kept for this browser tab. */
+const VKEY='dash-view',vbtns=[...document.querySelectorAll('#views [data-view]')];
+const showView=v=>{if(!vbtns.some(b=>b.dataset.view===v))v=vbtns[0].dataset.view;
+  vbtns.forEach(b=>{const on=b.dataset.view===v;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  sections().forEach(s=>s.hidden=s.dataset.view!==v);try{sessionStorage.setItem(VKEY,v)}catch(e){}
+  if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)};
+vbtns.forEach((b,i)=>{b.addEventListener('click',()=>showView(b.dataset.view));
+  b.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const n=vbtns[(i+d+vbtns.length)%vbtns.length];n.focus();showView(n.dataset.view)})});
+const openDashboard=()=>{let v=location.hash.slice(1);if(!v)try{v=sessionStorage.getItem(VKEY)||''}catch(e){}
+  $('#gate').hidden=true;$('#views').hidden=false;showView(v)};
+addEventListener('hashchange',()=>{if(!$('#views').hidden)showView(location.hash.slice(1))});
+
+/* create guest: one / many */
 const tabs=[['#t-one','#p-one'],['#t-many','#p-many']];
 tabs.forEach(([t,p])=>$(t).addEventListener('click',()=>tabs.forEach(([t2,p2])=>{const on=t2===t;$(t2).setAttribute('aria-selected',on);$(p2).hidden=!on})));
 
@@ -325,8 +356,9 @@ const preview=()=>{const n=cleanName(gName.value),p=paxOf(gPax.value);
 $('#one').addEventListener('submit',async e=>{e.preventDefault();const name=cleanName(gName.value),pax=paxOf(gPax.value),msg=$('#g-msg');
   if(!name)return flash(msg,'Add the guest’s name.',true);if(!pax)return flash(msg,'Max pax must be a whole number from 1 to 20.',true);
   const b=$('#g-make');b.disabled=true;b.textContent='Creating…';
-  try{const {created}=await api('POST','/api/invites',{guests:[{name,pax}]});const r=created[0];
-    $('#g-link').textContent=r.url;$('#g-open').href=r.url;$('#g-out').hidden=false;flash(msg,`Created ${r.guest_name}. Their link is ready to copy.`);gName.value='';gPax.value='';preview();load(true)}
+  const family=$('#g-family').checked;
+  try{const {created}=await api('POST','/api/invites',{guests:[{name,pax,family}]});const r=created[0];
+    $('#g-link').textContent=r.url;$('#g-open').href=r.url;$('#g-out').hidden=false;flash(msg,`Created ${r.guest_name}${r.family?' (family)':''}. Their link is ready to copy.`);gName.value='';gPax.value='';$('#g-family').checked=false;preview();load(true)}
   catch(err){flash(msg,err.message,true)}finally{b.disabled=false;b.textContent='Create guest'}});
 $('#g-copy').addEventListener('click',async()=>flash($('#g-msg'),await copy($('#g-link').textContent)?'Link copied.':'Copy failed. Select the link and copy it by hand.'));
 
@@ -335,7 +367,8 @@ let pending=[],made=[];
 const parseLine=line=>{const parts=line.split(/\t|,(?=[^,]*$)/);let name=line,pax=null;
   if(parts.length>1&&paxOf(parts[parts.length-1].trim())){pax=paxOf(parts.pop().trim());name=parts.join(',')}
   name=cleanName(name);return name?{name,pax:pax||1}:null};
-const drawBulk=rows=>{$('#b-rows').replaceChildren(...rows.map(g=>{const cells=[el('td',{textContent:g.guest_name||g.name}),el('td',{className:'num',textContent:g.max_pax||g.pax})];
+const drawBulk=rows=>{$('#b-rows').replaceChildren(...rows.map(g=>{const fam=g.url?g.family:$('#b-family').checked;
+    const cells=[el('td',{textContent:g.guest_name||g.name}),el('td',{className:'num',textContent:g.max_pax||g.pax}),el('td',{className:'fam',textContent:fam?'Yes':''})];
     if(g.url){const b=el('button',{type:'button',className:'btn mini',textContent:'Copy'});b.addEventListener('click',async()=>{b.textContent=await copy(g.url)?'Copied':'Failed';setTimeout(()=>b.textContent='Copy',1600)});cells.push(el('td',{className:'link',textContent:g.url}),el('td',{},b))}
     else cells.push(el('td',{className:'link',textContent:'Not created yet'}),el('td'));
     return el('tr',{},...cells)}));$('#b-wrap').hidden=!rows.length};
@@ -343,11 +376,12 @@ $('#bulk').addEventListener('input',()=>{pending=$('#bulk').value.split(/\r?\n/)
   const b=$('#b-make');b.disabled=!pending.length;b.textContent=pending.length?`Create ${pending.length} ${pending.length>1?'guests':'guest'}`:'Create guests';
   $('#b-copy').hidden=$('#b-csv').hidden=true;drawBulk(pending)});
 $('#b-make').addEventListener('click',async()=>{const b=$('#b-make'),msg=$('#b-msg');b.disabled=true;b.textContent='Creating…';
-  try{const {created}=await api('POST','/api/invites',{guests:pending});made=created;drawBulk(made);
-    $('#bulk').value='';pending=[];$('#b-copy').hidden=$('#b-csv').hidden=false;flash(msg,`Created ${made.length} guests. Their links are below.`);load(true)}
+  const family=$('#b-family').checked;
+  try{const {created}=await api('POST','/api/invites',{guests:pending.map(g=>({...g,family}))});made=created;drawBulk(made);
+    $('#bulk').value='';pending=[];$('#b-family').checked=false;$('#b-copy').hidden=$('#b-csv').hidden=false;flash(msg,`Created ${made.length} guests. Their links are below.`);load(true)}
   catch(err){flash(msg,err.message,true);b.disabled=false}finally{b.textContent=pending.length?`Create ${pending.length} guests`:'Create guests'}});
 $('#b-copy').addEventListener('click',async()=>flash($('#b-msg'),await copy(made.map(g=>`${g.guest_name}: ${g.url}`).join('\n'))?`${made.length} links copied.`:'Copy failed.'));
-$('#b-csv').addEventListener('click',()=>download('invitation-links.csv',[['Guest name','Max pax','Link'],...made.map(g=>[g.guest_name,g.max_pax,g.url])]));
+$('#b-csv').addEventListener('click',()=>download('invitation-links.csv',[['Guest name','Max pax','Family','Link'],...made.map(g=>[g.guest_name,g.max_pax,g.family?'Yes':'',g.url])]));
 
 /* guest list */
 let rows=[],filter='';
@@ -369,6 +403,12 @@ const paxCell=r=>{const td=el('td',{className:'num pax'}),f=el('form',{className
     if(!n||n>r.max_pax)return flash($('#r-msg'),`Enter a whole number from 1 to ${r.max_pax} for ${r.guest_name}.`,true);
     b.disabled=true;try{await api('PATCH','/api/invites',{id:r.id,pax:n});r.pax=n;draw();flash($('#r-msg'),`${r.guest_name}: ${plural(n,'guest')} confirmed.`)}catch(err){flash($('#r-msg'),err.message,true);b.disabled=false}});
   return td};
+/* Family column: tick to mark the guest as a family member (they see family-only programme items). Saves straight away. */
+const famCell=r=>{const i=el('input',{type:'checkbox',checked:Boolean(r.family)});i.setAttribute('aria-label',`${r.guest_name} is a family member`);
+  i.addEventListener('change',async()=>{const to=i.checked;i.disabled=true;
+    try{const res=await api('PATCH','/api/invites',{id:r.id,family:to});r.family=res.family;flash($('#r-msg'),`${r.guest_name} ${r.family?'marked as family':'is no longer marked as family'}.`);if(filter==='family')draw()}
+    catch(err){i.checked=!to;flash($('#r-msg'),err.message,true)}finally{i.disabled=false}});
+  return el('td',{className:'fam'},i)};
 const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
   const acc=rows.filter(r=>r.status==='Attending'),rej=rows.filter(r=>r.status==='Not Attending'),wait=rows.filter(r=>r.status==='No Response');
   const todo=acc.filter(r=>r.pax==null),todoPax=sum(todo,r=>r.max_pax);
@@ -378,7 +418,7 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
   $('#s-rej').textContent=rej.length;$('#s-rej-pax').textContent=`invitations, ${plural(rejPax,'seat')}`;
   $('#s-wait').textContent=wait.length;$('#s-wait-inv').textContent=wait.length===1?'invitation':'invitations';$('#s-wait-pax').textContent=waitPax;$('#s-wait-pax').parentNode.lastChild.textContent=waitPax===1?' seat allocated':' seats allocated';
   $('#tally').textContent=rows.length?`${pax} pax invited = ${att} attending + ${not} not attending + ${todoPax} on replies to confirm + ${rejPax} on rejected invitations + ${waitPax} awaiting a reply.`:'';
-  const shown=filter?rows.filter(r=>r.status===filter):rows;
+  const shown=filter==='family'?rows.filter(r=>r.family):filter?rows.filter(r=>r.status===filter):rows;
   $('#r-rows').replaceChildren(...shown.map(r=>{
     const link=el('td',{className:'link'});
     if(r.url){const b=el('button',{type:'button',className:'btn mini',textContent:'Copy link',title:r.url});b.addEventListener('click',async()=>{b.textContent=await copy(r.url)?'Copied':'Failed';setTimeout(()=>b.textContent='Copy link',1600)});link.append(b)}else link.textContent='Plain link';
@@ -387,19 +427,20 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
       del.disabled=true;try{await api('DELETE','/api/invites?id='+encodeURIComponent(r.id));rows=rows.filter(x=>x.id!==r.id);draw()}catch(err){flash($('#r-msg'),err.message,true);del.disabled=false}});
     return el('tr',{},
       el('td',{},el('span',{textContent:r.guest_name}),el('small',{textContent:`Invited ${when(r.created_at)}`})),
+      famCell(r),
       el('td',{className:'st '+(statusCls[r.status]||'')},el('span',{textContent:label(r.status)}),el('small',{textContent:r.responded_at?when(r.responded_at):''})),
       el('td',{className:'num',textContent:r.max_pax}),
       r.status==='Attending'?paxCell(r):el('td',{className:'num',textContent:r.status==='Not Attending'?0:'–'}),
       el('td',{className:'num',textContent:r.status==='Attending'?(split(r).not??'–'):'–'}),
       el('td',{textContent:r.name||''}),el('td',{className:'tel',textContent:r.phone||''}),link,el('td',{},del))}));
-  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:9,className:'empty',textContent:rows.length?'No guests with this status.':'No guests yet. Create a guest above to start the list.'})))};
+  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:10,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})))};
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
   try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
   catch(err){flash(msg,err.message,true);return false}};
 $('#login').addEventListener('submit',async e=>{e.preventDefault();const b=$('#load');b.disabled=true;flash($('#gate-msg'),'Checking…');
   try{const body=await api('GET','/api/invites');try{sessionStorage.setItem(KEY,pw.value)}catch(e){}
-    $('#gate').hidden=true;$('#gen').hidden=$('#lock').hidden=$('#replyby').hidden=$('#photos').hidden=$('#story').hidden=$('#list').hidden=false;loadLock();rows=body.submissions||[];draw();flash($('#r-msg'),`Links point to ${body.base}.`)}
+    openDashboard();loadLock();rows=body.submissions||[];draw();flash($('#r-msg'),`Links point to ${body.base}.`)}
   catch(err){flash($('#gate-msg'),err.message,true)}finally{b.disabled=false}});
 $('#r-refresh').addEventListener('click',()=>load());
 
@@ -630,7 +671,7 @@ ge.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||Date.no
   if(s.classList.contains('empty'))openAdd();else openView(+s.dataset.i)});
 sg.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||Date.now()-noClick<400||busy)return;
   if(s.classList.contains('empty'))openAdd(+s.dataset.i);else openView(+s.dataset.i,true)});
-$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Invited pax','Status','Attending','Not attending','Replied as','Contact number','Link','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.max_pax,label(r.status),r.status==='Attending'?(r.pax??'to confirm'):r.status==='Not Attending'?0:'',r.status==='Attending'?(split(r).not??''):'',r.name,r.phone,r.url,r.created_at,r.responded_at])]));
+$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Family','Invited pax','Status','Attending','Not attending','Replied as','Contact number','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.family?'Yes':'',r.max_pax,label(r.status),r.status==='Attending'?(r.pax??'to confirm'):r.status==='Not Attending'?0:'',r.status==='Attending'?(split(r).not??''):'',r.name,r.phone,r.created_at,r.responded_at])]));
 if(pw.value)$('#login').requestSubmit();
 }
 </script>
