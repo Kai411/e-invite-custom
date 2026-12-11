@@ -249,6 +249,7 @@ tr.arrived td:first-child span{color:var(--ok)}
   <nav class="views" id="views" role="tablist" aria-label="Dashboard sections" hidden>
     <button role="tab" type="button" data-view="replies" aria-selected="true">Replies</button>
     <button role="tab" type="button" data-view="settings" aria-selected="false" tabindex="-1">Invitation settings</button>
+    <button role="tab" type="button" data-view="photos" aria-selected="false" tabindex="-1">Photos</button>
     <button role="tab" type="button" data-view="attend" aria-selected="false" tabindex="-1">Attendance list</button>
   </nav>
 
@@ -338,7 +339,14 @@ tr.arrived td:first-child span{color:var(--ok)}
     <p class="hint">Write the time the way guests should read it, for example “8:00 am”. Changes show on the invitation within a minute.</p>
   </section>
 
-  <section class="card" id="photos" data-view="settings" aria-labelledby="photos-h" hidden>
+  <section class="card" id="story" data-view="photos" aria-labelledby="story-h" hidden>
+    <h2 id="story-h">Timeline photos</h2>
+    <p class="lede">One photo for each part of “Our story”. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another stage to swap them. Every change is saved straight away.</p>
+    <div class="sg" id="sg" aria-label="Timeline photos"></div>
+    <p class="msg" id="story-msg" role="status" aria-live="polite"></p>
+    <p class="hint">Share each photo with “Anyone with the link”, the same as the gallery. A stage without a photo shows its illustration. Portrait photos fit best: the invitation shows them in a 4 by 5 frame.</p>
+  </section>
+  <section class="card" id="photos" data-view="photos" aria-labelledby="photos-h" hidden>
     <h2 id="photos-h">Gallery photos</h2>
     <p class="lede">This is “Our Favourite Chapters” as guests will see it. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another to swap them. Every change is saved straight away.</p>
     <ol class="how">
@@ -352,13 +360,6 @@ tr.arrived td:first-child span{color:var(--ok)}
     <p class="hint">A photo marked “Can’t open” isn’t shared with “Anyone with the link” yet; it is left out of the invitation until it opens. On a phone, hold a photo for a moment, then drag it. Changes show on the invitation within a minute.</p>
   </section>
 
-  <section class="card" id="story" data-view="settings" aria-labelledby="story-h" hidden>
-    <h2 id="story-h">Timeline photos</h2>
-    <p class="lede">One photo for each part of “Our story”. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another stage to swap them. Every change is saved straight away.</p>
-    <div class="sg" id="sg" aria-label="Timeline photos"></div>
-    <p class="msg" id="story-msg" role="status" aria-live="polite"></p>
-    <p class="hint">Share each photo with “Anyone with the link”, the same as the gallery. A stage without a photo shows its illustration. Portrait photos fit best: the invitation shows them in a 4 by 5 frame.</p>
-  </section>
 
   <dialog class="dlg" id="add-dlg" aria-labelledby="add-h">
     <form class="in" id="add-form" method="dialog">
