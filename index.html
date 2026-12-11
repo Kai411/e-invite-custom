@@ -80,11 +80,8 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .bloom{margin:4px 0 0;font-size:clamp(1.4rem,9cqi,2.2rem);line-height:1.08;letter-spacing:-.01em;color:var(--merlot);text-wrap:balance}
 .inside .rule{width:96px;height:22px;margin:6px auto 4px}
 .welcome{margin:0;font-size:clamp(.84rem,4.4cqi,1.1rem);line-height:1.42;color:var(--ink-soft);max-width:22em;text-wrap:balance}
-.g-names{margin:10px 0 0;font-family:var(--display);font-size:clamp(1.2rem,7.2cqi,1.8rem);line-height:1.1;color:var(--merlot)}
-.g-names span{font-size:.7em;color:var(--champ)}
-.g-verse{margin:9px 0 0;max-width:20em;font-style:italic;font-size:clamp(.74rem,3.6cqi,.92rem);line-height:1.35;color:var(--olive);text-wrap:balance}
+.g-verse{margin:clamp(18px,7cqi,30px) 0 0;max-width:20em;font-style:italic;font-size:clamp(.74rem,3.6cqi,.92rem);line-height:1.35;color:var(--olive);text-wrap:balance}
 .g-verse cite{display:block;margin-top:1px;font-style:normal;font-size:.86em;letter-spacing:.04em;color:color-mix(in srgb,var(--olive) 80%,var(--ink))}
-.g-date{margin:6px 0 0;font-size:clamp(.8rem,4cqi,1rem);line-height:1.35;color:var(--ink-soft)}
 .doors{display:none;position:absolute;inset:0;perspective:2600px;pointer-events:none}
 .js .doors{display:block}
 .door{position:absolute;top:0;bottom:0;width:50%;background:var(--paper),linear-gradient(180deg,color-mix(in srgb,var(--merlot) 88%,var(--champ)),var(--merlot) 45%,var(--merlot-deep));transition:transform 2.6s cubic-bezier(.42,0,.3,1),filter 2.6s,opacity .7s ease-in 1.7s;backface-visibility:hidden}
@@ -148,7 +145,7 @@ footer .credit a:hover{text-decoration-style:solid}
 .inv-body{font-size:1.2rem;color:var(--on-dark-soft);max-width:26em;margin:18px auto 0;text-wrap:balance}
 .inv-body .dear{display:block;margin-bottom:4px;font-style:italic;color:var(--on-dark)}
 .inv-names{font-family:var(--display);font-size:clamp(2.6rem,11vw,3.6rem);line-height:1.05;color:var(--champ);margin:26px 0 6px;letter-spacing:-.01em}
-.inv-date{color:var(--on-dark-soft);font-size:1.05rem}
+.inv-date{color:var(--on-dark-soft);font-size:1.3rem}
 
 /* story */
 .sky{background:var(--night);color:var(--on-dark);overflow:clip}
@@ -538,8 +535,6 @@ footer .btn{color:var(--ivory)}
           <h1 class="bloom">A Journey in Bloom</h1>
           <svg class="rule" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
           <p class="welcome">With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.</p>
-          <div class="g-names">Ryan <span>&amp;</span> Crystal</div>
-          <p class="g-date">Saturday, 17 July 2027<br>K’Seena House</p>
           <p class="g-verse">“I have found the one whom my soul loves.”<cite>Song of Solomon 3:4</cite></p>
         </div>
         <div class="doors" aria-hidden="true">
