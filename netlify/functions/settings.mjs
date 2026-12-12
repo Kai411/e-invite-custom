@@ -1,6 +1,6 @@
 // Dashboard API for the invitation lock and the gallery (password required in the x-dashboard-key header).
-//   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''], rsvp_by, programme: [items] }
-//   POST /api/settings { password?, locked?, gallery?, story?, rsvp_by?, programme? }
+//   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''], rsvp_by, programme: [items], story_text: [stages] }
+//   POST /api/settings { password?, locked?, gallery?, story?, rsvp_by?, programme?, story_text? }
 //                                                         set a new invitation password, lock or unlock, and/or replace
 //                                                         the gallery with the pasted Google Drive links (text or array;
 //                                                         400 bad_links with the lines it couldn't read, nothing saved),
@@ -8,10 +8,13 @@
 //                                                         and/or the reply-by date (rsvp_by 'YYYY-MM-DD'; 400 bad_date),
 //                                                         and/or the timetable (programme: [{ time, event, desc, family }];
 //                                                         400 bad_programme with the rows it couldn't save, nothing saved)
+//                                                         and/or the Our Story words (story_text: [{ label, title, kicker, text, caption }]
+//                                                         one per stage; 400 bad_story_text when too long, nothing saved)
 // A new password gets a new salt, so everyone who opened the invitation with the old one is asked again.
 import { json, configured, authorised, getSettings, putSetting, hashPassword, readRsvpBy } from '../lib/db.mjs';
 import { parseGallery, parseStory, MAX_PHOTOS } from '../lib/gallery.mjs';
 import { parseProgramme } from '../lib/programme.mjs';
+import { parseStoryText } from '../lib/story.mjs';
 
 export default async (req) => {
   if (!Netlify.env.get('DASHBOARD_PASSWORD') || !configured()) return json({ error: 'not_configured' }, 500);
@@ -45,6 +48,11 @@ export default async (req) => {
       const { items, bad } = parseProgramme(b.programme);
       if (bad.length) return json({ error: 'bad_programme', bad }, 400);
       await putSetting('programme', JSON.stringify(items));
+    }
+    if (Array.isArray(b.story_text)) {
+      const { items, bad } = parseStoryText(b.story_text);
+      if (bad.length) return json({ error: 'bad_story_text', bad }, 400);
+      await putSetting('story_text', JSON.stringify(items));
     }
     if (typeof b.locked === 'boolean') {
       if (b.locked && !(await getSettings()).has_password) return json({ error: 'no_password' }, 400);

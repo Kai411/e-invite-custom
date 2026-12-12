@@ -162,6 +162,17 @@ td.fam,th.fam{text-align:center}
 .sc-yr{margin:0;font-size:.8125rem;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
 .sc h3{margin:0;font:400 clamp(1.05rem,3.6vw,1.3rem)/1.2 var(--display);color:var(--merlot)}
 .sc .slot{flex:none;width:100%;aspect-ratio:4/5;margin-top:auto} /* photos line up even when a title wraps */
+/* timeline text: one card per story stage with a live character count */
+.st-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+@media (max-width:760px){.st-list{grid-template-columns:1fr}}
+.st-card{display:grid;gap:10px;align-content:start;padding:14px;border:1px solid color-mix(in srgb,var(--champ) 55%,transparent);border-radius:6px;background:var(--ivory)}
+.st-card h3{margin:0;font:400 1.15rem/1.2 var(--display);color:var(--merlot)}
+.st-card textarea{min-height:120px}
+.st-card .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:420px){.st-card .two{grid-template-columns:1fr}}
+.st-n{justify-self:end;font-size:.875rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.st-n.over{color:var(--warn);font-weight:600}
+.st-card.over{border-color:var(--warn)}
 /* Attendance List tab: a second view of the dashboard. body[data-view] picks which cards show. */
 .at-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:16px}
 @media (max-width:1000px){.at-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -346,6 +357,14 @@ tr.arrived td:first-child span{color:var(--ok)}
     <p class="msg" id="story-msg" role="status" aria-live="polite"></p>
     <p class="hint">Share each photo with “Anyone with the link”, the same as the gallery. A stage without a photo shows its illustration. Portrait photos fit best: the invitation shows them in a 4 by 5 frame.</p>
   </section>
+  <section class="card" id="storytext" data-view="photos" aria-labelledby="st-h" hidden>
+    <h2 id="st-h">Timeline text</h2>
+    <p class="lede">The words for each part of “Our story”. On phones the words share the screen with the photo and the growing plant, so each stage holds up to <b><span class="st-max">200</span> characters</b> of short line and story together.</p>
+    <div class="st-list" id="st-list"></div>
+    <div class="btns"><button class="btn" type="button" id="st-reset">Use the default words</button><button class="btn solid" type="button" id="st-save" disabled>Save timeline text</button></div>
+    <p class="msg" id="st-msg" role="status" aria-live="polite"></p>
+    <p class="hint">The short line is optional and shows in bigger letters above the story. Line breaks become spaces. Changes show on the invitation within a minute.</p>
+  </section>
   <section class="card" id="photos" data-view="photos" aria-labelledby="photos-h" hidden>
     <h2 id="photos-h">Gallery photos</h2>
     <p class="lede">This is “Our Favourite Chapters” as guests will see it. Press a <b>+</b> box to add a photo from Google Drive, press a photo to see it large or delete it, and drag a photo onto another to swap them. Every change is saved straight away.</p>
@@ -440,6 +459,7 @@ const problem=async res=>{const body=await res.json().catch(()=>({}));
   if(body.error==='bad_date')return 'That date isn’t valid. Pick a day from the calendar.';
   if(body.error==='bad_links'){const n=body.bad.length;return `I couldn’t read ${n===1?'this link':n+' of the links'}, so nothing was saved: `+body.bad.slice(0,4).map(b=>`“${b.text}” (${b.why})`).join('; ')+(n>4?`; and ${n-4} more.`:'.')}
   if(body.error==='bad_programme')return 'The timetable wasn’t saved: '+body.bad.map(b=>`item ${b.place} ${b.why}`).join('; ')+'.';
+  if(body.error==='bad_story_text')return 'The timeline text wasn’t saved: '+body.bad.map(b=>`stage ${b.place} ${b.why}`).join('; ')+'.';
   if(body.error==='too_many')return `The gallery holds up to ${body.max} photos.`;
   if(body.error==='table_full')return `That table has ${body.seats-body.used} of ${body.seats} seats free, not enough for this invitation.`;
   if(body.error==='ceremony_full')return `The solemnisation already has ${body.used} of ${body.max} pax, only ${body.max-body.used} seats left.`;
@@ -580,7 +600,7 @@ const drawLock=()=>{const t=$('#lock-toggle');
 const saveLock=async body=>{const msg=$('#lock-msg');
   try{lock=await api('POST','/api/settings',body);drawLock();return true}
   catch(err){flash(msg,err.message,true);return false}};
-const loadLock=async()=>{try{lock=await api('GET','/api/settings');drawLock();if(lock.rsvp_by)$('#rb-date').value=lock.rsvp_by;setPhotos(lock.gallery||[]);setStory(lock.story||[]);if(Array.isArray(lock.programme))setTT(lock.programme)}catch(err){flash($('#lock-msg'),err.message,true)}};
+const loadLock=async()=>{try{lock=await api('GET','/api/settings');drawLock();if(lock.rsvp_by)$('#rb-date').value=lock.rsvp_by;setPhotos(lock.gallery||[]);setStory(lock.story||[]);if(Array.isArray(lock.programme))setTT(lock.programme);if(Array.isArray(lock.story_text))setST(lock.story_text)}catch(err){flash($('#lock-msg'),err.message,true)}};
 $('#rb-form').addEventListener('submit',async e=>{e.preventDefault();const v=$('#rb-date').value,msg=$('#rb-msg'),b=e.submitter;if(!v)return;if(b)b.disabled=true;
   try{lock=await api('POST','/api/settings',{rsvp_by:v});drawLock();$('#rb-date').value=lock.rsvp_by;
     flash(msg,'Saved. Guests now see “Kindly respond by '+new Date(lock.rsvp_by+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+'”.')}
@@ -609,7 +629,37 @@ $('#tt-add').addEventListener('click',()=>{tt.push({time:'',event:'',desc:'',fam
 ttSave.addEventListener('click',async()=>{const msg=$('#tt-msg');ttSave.disabled=true;
   try{lock=await api('POST','/api/settings',{programme:tt});ttDirty=false;setTT(lock.programme||[]);flash(msg,'Saved. Guests see the new timetable within a minute.')}
   catch(err){ttSave.disabled=false;flash(msg,err.message,true)}});
-addEventListener('beforeunload',e=>{if(ttDirty){e.preventDefault();e.returnValue=''}});
+/* timeline text editor: same limits as netlify/lib/story.mjs (the server checks again). STORY_MAX counts the short line
+   and the story together; it keeps the phone layout (photo and words either side of the centred plant) from overflowing. */
+const STORY_MAX=200,ST_LIM={label:22,title:20,kicker:60,caption:26};
+const ST_DEFAULT=[
+  {label:'2024',title:'The First Seed',kicker:'It began with a simple hello.',text:'When we first crossed paths in 2024, a conversation turned into a connection neither of us expected.',caption:'Where it all began'},
+  {label:'The early days',title:'A Sweet Beginning',kicker:'The little moments',text:'Love grew quietly through shared laughter, unexpected moments and small kindnesses that never went unnoticed.',caption:'The little things'},
+  {label:'The journey',title:'Growing Together',kicker:'Adventures and little things',text:'From Hong Kong to China, Japan and Singapore, we learned the best adventures are about who you share them with.',caption:'Better together'},
+  {label:'A promise for always',title:'The Next Chapter',kicker:'',text:'With love as our foundation and God’s grace to guide us, a little seed now blooms into a lifetime of choosing each other.',caption:'Forever starts here'}];
+let st=[],stDirty=false;
+const stBox=$('#st-list'),stSave=$('#st-save'),stMsg=$('#st-msg');
+const flat=v=>String(v||'').replace(/\s+/g,' ').trim();
+const stOver=()=>st.some(it=>flat(it.kicker).length+flat(it.text).length>STORY_MAX||!flat(it.title));
+const stMark=on=>{stDirty=on;stSave.disabled=!on||stOver();if(on)flash(stMsg,stOver()?'A stage is over the limit or has no title. Shorten it to save.':'Unsaved changes.',stOver())};
+const drawST=()=>{stBox.replaceChildren(...st.map((it,i)=>{
+    const n=el('span',{className:'st-n'}),card=el('div',{className:'st-card'});
+    const count=()=>{const len=flat(it.kicker).length+flat(it.text).length,over=len>STORY_MAX;
+      n.textContent=over?`${len} of ${STORY_MAX} characters: ${len-STORY_MAX} too many`:`${len} of ${STORY_MAX} characters`;n.classList.toggle('over',over);card.classList.toggle('over',over)};
+    const field=(label,key,props={})=>{const inp=el(props.tag||'input',{value:it[key]||'',placeholder:props.ph||''});if(ST_LIM[key])inp.maxLength=ST_LIM[key];
+      inp.addEventListener('input',()=>{it[key]=inp.value;count();stMark(true)});return el('label',{},label,inp)};
+    card.append(el('h3',{textContent:`Stage ${i+1}`}),
+      el('div',{className:'two'},field('Small heading','label',{ph:'2024'}),field('Title','title',{ph:ST_DEFAULT[i].title})),
+      field('Short line (optional)','kicker'),field('Story','text',{tag:'textarea'}),n,field('Photo caption','caption'));
+    count();return card}))};
+const setST=list=>{if(stDirty)return;st=ST_DEFAULT.map((d,i)=>{const it=list[i]||d;return {label:it.label||'',title:it.title||'',kicker:it.kicker||'',text:it.text||'',caption:it.caption||''}});drawST()};
+$('#st-reset').addEventListener('click',()=>{stDirty=false;setST(ST_DEFAULT);stMark(true);flash(stMsg,'Default words filled in. Save to use them.')});
+stSave.addEventListener('click',async()=>{if(stOver())return;stSave.disabled=true;
+  try{lock=await api('POST','/api/settings',{story_text:st.map(it=>({label:flat(it.label),title:flat(it.title),kicker:flat(it.kicker),text:flat(it.text),caption:flat(it.caption)}))});
+    stDirty=false;setST(lock.story_text||[]);flash(stMsg,'Saved. Guests see the new words within a minute.')}
+  catch(err){stSave.disabled=false;flash(stMsg,err.message,true)}});
+setST(ST_DEFAULT);
+addEventListener('beforeunload',e=>{if(ttDirty||stDirty){e.preventDefault();e.returnValue=''}});
 $('#lock-toggle').addEventListener('click',async()=>{const b=$('#lock-toggle'),to=!lock.locked;b.disabled=true;
   if(await saveLock({locked:to}))flash($('#lock-msg'),to?'Locked. It can take up to 15 seconds to apply.':'Unlocked. It can take up to 15 seconds to apply.');drawLock()});
 $('#lock-pw').addEventListener('submit',async e=>{e.preventDefault();const v=$('#lock-new').value.trim();

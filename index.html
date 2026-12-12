@@ -183,6 +183,7 @@ footer .credit a:hover{text-decoration-style:solid}
 .gs-text p{margin:0;color:var(--ink);font-size:1rem;line-height:1.5}
 .gs-text .ms-kick{margin:0 0 6px}
 .gs-text p+p:not(.ms-kick){margin-top:.55em}
+.gs-text .ms-kick[hidden]+p{margin-top:0}
 .gs-photo{position:relative;width:min(70vw,360px);aspect-ratio:4/5;margin:22px 0 0}
 .gs-photo .ph{position:absolute;inset:0;border:8px solid var(--ivory);border-bottom-width:34px;border-radius:3px;background:var(--ivory);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent),0 18px 30px color-mix(in srgb,var(--olive-deep) 26%,transparent)}
 .gs-photo figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:italic;color:var(--ink-soft);font-size:1rem}
@@ -205,21 +206,20 @@ footer .credit a:hover{text-decoration-style:solid}
 .js .gs:is([data-i="1"],[data-i="3"]) .gs-text{left:auto;right:3vw}
 .js .gs:is([data-i="1"],[data-i="3"]) .gs-photo{right:auto;left:4vw}
 @media (max-width:599px){.js .gs-text{padding:12px 11px 14px}.js .gs-text h3{font-size:1.3rem}.js .gs-text p{font-size:1rem;line-height:1.42}.js .gs-text .ms-kick{font-size:1.05rem}.js .gs-photo figcaption{font-size:.875rem}.js .gs-photo .ph{border-width:6px;border-bottom-width:26px}}
-/* phones and tablets: the story words are long, so the plant moves to the right, the photo sits top-left and the words fill the lower left */
-@media (max-width:899px){
-  .js .plant{left:auto;right:-6vw;transform:none;width:66vw;height:76svh}
-  .js .gs:is([data-i]) .gs-photo{left:6vw;right:auto;top:max(5svh,40px);width:min(46vw,320px)}
-  .js .gs:is([data-i]) .gs-text{left:3vw;right:auto;top:auto;bottom:max(3svh,16px);width:min(64vw,440px)}
-}
+/* phones and tablets: the plant stays centred, the words sit on one side and the photo on the other.
+   This only fits short stage text: the dashboard caps it (STORY_MAX in netlify/lib/story.mjs), measured at 360 to 390 px wide. */
 @media (max-width:599px){
   .js .gs-photo figcaption{font-size:.8125rem;white-space:nowrap}
   .js .gs-text p{font-size:.94rem;line-height:1.4}
 }
-@media (max-width:599px) and (max-height:720px){
-  .js .gs:is([data-i]) .gs-photo{top:max(3svh,18px);width:min(32vw,160px)}
-  .js .gs:is([data-i]) .gs-text{width:min(70vw,340px);bottom:12px;padding:10px 10px 12px}
-  .js .gs-text h3{font-size:1.15rem}.js .gs-text .ms-kick{font-size:.95rem;margin-bottom:4px}
-  .js .gs-text p{font-size:.84rem;line-height:1.36}
+@media (max-width:599px) and (max-height:700px){
+  .js .gs-text{top:40svh}
+  .js .gs-text h3{font-size:1.2rem}.js .gs-text .ms-kick{font-size:.98rem;margin-bottom:4px}
+  .js .gs-text p{font-size:.9rem;line-height:1.36}
+}
+@media (max-width:340px){
+  .js .gs-text{top:36svh;width:50vw}
+  .js .gs-text h3{font-size:1.1rem}.js .gs-text .ms-yr{font-size:1rem}.js .gs-text p{font-size:.86rem;line-height:1.32}
 }
 @media (min-width:900px){
   .js .plant{width:300px;height:86svh}
@@ -623,19 +623,19 @@ footer .btn{color:var(--ivory)}
       <div class="grow-stage">
         <div class="plant" id="plant" aria-hidden="true"><div class="pl-box" id="plbox"></div></div>
       <article class="gs on" data-i="0">
-        <div class="gs-text"><div class="ms-yr">2024</div><h3>The First Seed</h3><p class="ms-kick">Some stories begin with grand gestures. Ours began with a simple hello.</p><p>When we first crossed paths in 2024, little did we know that what started as a conversation would turn into a connection neither of us expected. Just a few hours after meeting, we already found ourselves at the beginning of something special.</p></div>
+        <div class="gs-text"><div class="ms-yr"><span>2024</span></div><h3>The First Seed</h3><p class="ms-kick">It began with a simple hello.</p><p class="ms-body">When we first crossed paths in 2024, a conversation turned into a connection neither of us expected.</p></div>
         <figure class="gs-photo"><div class="ph" data-photo="story0" data-art="1" data-tag="Story 1: The First Seed"></div><figcaption>Where it all began</figcaption></figure>
       </article>
       <article class="gs" data-i="1">
-        <div class="gs-text"><div class="ms-yr">The early days</div><h3>A Sweet Beginning</h3><p class="ms-kick">The little moments</p><p>Love doesn’t always announce itself through grand gestures. Sometimes it grows quietly through the little things.</p><p>From shared laughter and unexpected moments to the simple acts of kindness that never go unnoticed, we began discovering what made our connection special. It was in these everyday gestures, big and small, that our love continued to grow.</p></div>
-        <figure class="gs-photo"><div class="ph" data-photo="story1" data-art="2" data-tag="Story 2: A Sweet Beginning"></div><figcaption>The little things that stayed</figcaption></figure>
+        <div class="gs-text"><div class="ms-yr"><span>The early days</span></div><h3>A Sweet Beginning</h3><p class="ms-kick">The little moments</p><p class="ms-body">Love grew quietly through shared laughter, unexpected moments and small kindnesses that never went unnoticed.</p></div>
+        <figure class="gs-photo"><div class="ph" data-photo="story1" data-art="2" data-tag="Story 2: A Sweet Beginning"></div><figcaption>The little things</figcaption></figure>
       </article>
       <article class="gs" data-i="2">
-        <div class="gs-text"><div class="ms-yr">The journey</div><h3>Growing Together</h3><p class="ms-kick">Adventures and little things</p><p>From our first overseas trip in Hong Kong to exploring China, Japan, Singapore and many more, travelling together became one of our favourite ways to make memories.</p><p>But it wasn’t just about the places we went. It was in the everyday moments too, and the countless little ways we showed up for one another.</p><p>Somewhere along the way, we discovered that the best adventures aren’t just about where we went, but who we got to share them with.</p></div>
-        <figure class="gs-photo"><div class="ph" data-photo="story2" data-art="3" data-tag="Story 3: Growing Together"></div><figcaption>Everything is better together</figcaption></figure>
+        <div class="gs-text"><div class="ms-yr"><span>The journey</span></div><h3>Growing Together</h3><p class="ms-kick">Adventures and little things</p><p class="ms-body">From Hong Kong to China, Japan and Singapore, we learned the best adventures are about who you share them with.</p></div>
+        <figure class="gs-photo"><div class="ph" data-photo="story2" data-art="3" data-tag="Story 3: Growing Together"></div><figcaption>Better together</figcaption></figure>
       </article>
       <article class="gs" data-i="3">
-        <div class="gs-text"><div class="ms-yr">A promise for always <svg class="ring" viewBox="0 0 46 46" aria-label="Ring"><circle cx="20" cy="28" r="12" fill="none" stroke="var(--ivory)" stroke-width="5.6"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--champ)" stroke-width="3"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--ivory)" stroke-width=".7" stroke-dasharray="1.4 1.6"/><circle cx="20.8" cy="27.4" r="13.4" fill="none" stroke="color-mix(in srgb,var(--ink) 58%,transparent)" stroke-width=".8"/><path d="M14 14l6-6 6 6-6 6z" fill="var(--blush)" stroke="var(--ivory)" stroke-width="2" paint-order="stroke" stroke-linejoin="round"/><path d="M14 14l6-6 6 6-6 6z" transform="translate(.7 -.5)" fill="none" stroke="color-mix(in srgb,var(--ink) 58%,transparent)" stroke-width=".8" stroke-linejoin="round"/><path class="spark" d="M31 3l1.2 4.8L37 9l-4.8 1.2L31 15l-1.2-4.8L25 9l4.8-1.2z" fill="var(--champ)" stroke="var(--ivory)" stroke-width="1" paint-order="stroke"/></svg></div><h3>The Next Chapter</h3><p>After all the conversations, journeys and memories, there’s one thing we look forward to most: no longer having to say goodbye at the end of the day.</p><p>With love as our foundation and God’s grace to guide us, we look forward to building our home, growing together, navigating life’s unexpected turns and experiencing everything it has to offer. Side by side.</p><p>And so, what began as a little seed continues to bloom into a lifetime of choosing each other.</p></div>
+        <div class="gs-text"><div class="ms-yr"><span>A promise for always</span> <svg class="ring" viewBox="0 0 46 46" aria-label="Ring"><circle cx="20" cy="28" r="12" fill="none" stroke="var(--ivory)" stroke-width="5.6"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--champ)" stroke-width="3"/><circle cx="20" cy="28" r="12" fill="none" stroke="var(--ivory)" stroke-width=".7" stroke-dasharray="1.4 1.6"/><circle cx="20.8" cy="27.4" r="13.4" fill="none" stroke="color-mix(in srgb,var(--ink) 58%,transparent)" stroke-width=".8"/><path d="M14 14l6-6 6 6-6 6z" fill="var(--blush)" stroke="var(--ivory)" stroke-width="2" paint-order="stroke" stroke-linejoin="round"/><path d="M14 14l6-6 6 6-6 6z" transform="translate(.7 -.5)" fill="none" stroke="color-mix(in srgb,var(--ink) 58%,transparent)" stroke-width=".8" stroke-linejoin="round"/><path class="spark" d="M31 3l1.2 4.8L37 9l-4.8 1.2L31 15l-1.2-4.8L25 9l4.8-1.2z" fill="var(--champ)" stroke="var(--ivory)" stroke-width="1" paint-order="stroke"/></svg></div><h3>The Next Chapter</h3><p class="ms-kick" hidden></p><p class="ms-body">With love as our foundation and God’s grace to guide us, a little seed now blooms into a lifetime of choosing each other.</p></div>
         <figure class="gs-photo"><div class="ph" data-photo="story3" data-art="4" data-tag="Story 4: The Next Chapter"></div><figcaption>Forever starts here</figcaption></figure>
       </article>
       </div>
@@ -926,6 +926,12 @@ const storyList=saved.then(d=>(d&&Array.isArray(d.story)?d.story:[]).slice(0,4).
 storyList.then(l=>l.forEach((e,i)=>{const ph=$(`[data-photo="story${i}"]`);if(!e||!ph)return;
   fill(ph,gsrc(e,900),+ph.dataset.art,ph.dataset.alt||'',ph.dataset.tag);
   const im=ph.querySelector('img');if(im)im.addEventListener('error',()=>fill(ph,'',+ph.dataset.art,'',ph.dataset.tag))}));
+/* Our Story words set in the dashboard (the page already carries the default words) */
+saved.then(d=>{const l=d&&Array.isArray(d.story_text)?d.story_text:null;if(!l)return;
+  $$('.gs').forEach((g,i)=>{const it=l[i];if(!it||typeof it.title!=='string'||!it.title)return;const str=v=>typeof v==='string'?v:'';
+    g.querySelector('.ms-yr span').textContent=str(it.label);g.querySelector('h3').textContent=it.title;
+    const k=g.querySelector('.ms-kick');k.textContent=str(it.kicker);k.hidden=!k.textContent;
+    g.querySelector('.ms-body').textContent=str(it.text);g.querySelector('figcaption').textContent=str(it.caption)})});
 /* reply-by date set in the dashboard */
 saved.then(d=>{const v=d&&d.rsvp_by,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return;const t=$('#rsvpby');
   t.dateTime=v;t.textContent=new Date(Date.UTC(+m[1],m[2]-1,+m[3])).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})});
