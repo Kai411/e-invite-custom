@@ -226,6 +226,26 @@ td.fam,th.fam{text-align:center}
 .seg button+button{border-left:1px solid color-mix(in srgb,var(--champ) 90%,transparent)}
 .seg button[aria-pressed=true]{background:var(--merlot);color:var(--on-dark)}
 tr.arrived td:first-child span{color:var(--ok)}
+/* phones: each table row becomes a stacked card; cells get their column name from data-label (set by labelCells) */
+@media (max-width:640px){
+  .tablewrap.cards{overflow:visible;border:0;background:none}
+  .cards table,.cards tbody{display:block}
+  .cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cards tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:14px 16px;margin-bottom:10px;border:1px solid color-mix(in srgb,var(--champ) 50%,transparent);border-radius:6px;background:var(--ivory)}
+  .cards td{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0!important;padding:0;border:0;text-align:start;white-space:normal}
+  .cards td::before{content:attr(data-label);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+  .cards td[data-label=""]::before,.cards td:first-child::before{display:none}
+  .cards td:first-child{grid-column:1/-1;font-size:1.0625rem;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,var(--champ) 35%,transparent)}
+  .cards td.wide,.cards td.empty{grid-column:1/-1}
+  .cards td.empty{align-items:center}
+  .cards td.fam{align-items:flex-start}
+  .cards td.link{font:inherit}
+  .cards .conf{flex-wrap:wrap;max-width:100%}
+  .cards .conf input{width:4.5em}
+  #at-rows tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cards .seg button{min-height:40px;padding:6px 16px}
+  .cards .ck{width:auto;height:auto;justify-content:flex-start;min-height:36px}
+}
 </style>
 </head>
 <body>
@@ -282,7 +302,7 @@ tr.arrived td:first-child span{color:var(--ok)}
       <label class="check"><input type="checkbox" id="b-family"> Mark these guests as family members</label>
       <div class="btns"><button class="btn solid" type="button" id="b-make" disabled>Create guests</button><button class="btn" type="button" id="b-copy" hidden>Copy all links</button><button class="btn" type="button" id="b-csv" hidden>Download CSV</button></div>
       <p class="msg" id="b-msg" role="status"></p>
-      <div class="tablewrap" id="b-wrap" hidden><table><thead><tr><th>Guest name</th><th class="num">Max pax</th><th class="fam">Family</th><th>Link</th><th><span class="sr">Copy</span></th></tr></thead><tbody id="b-rows"></tbody></table></div>
+      <div class="tablewrap cards" id="b-wrap" hidden><table><thead><tr><th>Guest name</th><th class="num">Max pax</th><th class="fam">Family</th><th>Link</th><th><span class="sr">Copy</span></th></tr></thead><tbody id="b-rows"></tbody></table></div>
     </div>
   </section>
 
@@ -305,7 +325,7 @@ tr.arrived td:first-child span{color:var(--ok)}
     </div>
     <div class="btns"><button class="btn" type="button" id="r-refresh">Refresh</button><button class="btn" type="button" id="r-csv">Download CSV</button></div>
     <p class="msg" id="r-msg" role="status"></p>
-    <div class="tablewrap"><table><thead><tr><th>Guest</th><th class="fam">Family</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Contact number</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
+    <div class="tablewrap cards"><table><thead><tr><th>Guest</th><th class="fam">Family</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Contact number</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
   </section>
 
   <section class="card" id="lock" data-view="settings" aria-labelledby="lock-h" hidden>
@@ -415,7 +435,7 @@ tr.arrived td:first-child span{color:var(--ok)}
     </div>
     <p class="showing" id="at-showing" hidden></p>
     <p class="msg" id="at-msg" role="status"></p>
-    <div class="tablewrap"><table><thead><tr><th>Guest</th><th class="num">Pax</th><th>Table</th><th>Arrived</th><th>Angpao</th><th>Solemnisation seats</th></tr></thead><tbody id="at-rows"></tbody></table></div>
+    <div class="tablewrap cards"><table><thead><tr><th>Guest</th><th class="num">Pax</th><th>Table</th><th>Arrived</th><th>Angpao</th><th>Solemnisation seats</th></tr></thead><tbody id="at-rows"></tbody></table></div>
   </section>
 </main>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
@@ -455,6 +475,9 @@ const api=async(method,path,body)=>{let res;
   catch(e){throw new Error('Couldn’t reach the guest list. It only works on the Netlify site.')}
   if(!res.ok){const m=await problem(res);if(res.status===401)signOut(m);throw new Error(m)}
   return res.json()};
+/* copy each column's header text onto its cells, for the phone card layout */
+const labelCells=tb=>{const hs=[...tb.closest('table').querySelectorAll('thead th')].map(h=>h.querySelector('.sr')?'':h.textContent.trim());
+  tb.querySelectorAll('tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.dataset.label=hs[i]||''))};
 const sections=()=>document.querySelectorAll('main>[data-view]');
 const signOut=m=>{sections().forEach(s=>s.hidden=true);$('#views').hidden=true;$('#gate').hidden=false;flash($('#gate-msg'),m,true);try{sessionStorage.removeItem(KEY)}catch(e){}};
 
@@ -498,7 +521,7 @@ const drawBulk=rows=>{$('#b-rows').replaceChildren(...rows.map(g=>{const fam=g.u
     const cells=[el('td',{textContent:g.guest_name||g.name}),el('td',{className:'num',textContent:g.max_pax||g.pax}),el('td',{className:'fam',textContent:fam?'Yes':''})];
     if(g.url){const b=el('button',{type:'button',className:'btn mini',textContent:'Copy'});b.addEventListener('click',async()=>{b.textContent=await copy(g.url)?'Copied':'Failed';setTimeout(()=>b.textContent='Copy',1600)});cells.push(el('td',{className:'link',textContent:g.url}),el('td',{},b))}
     else cells.push(el('td',{className:'link',textContent:'Not created yet'}),el('td'));
-    return el('tr',{},...cells)}));$('#b-wrap').hidden=!rows.length};
+    return el('tr',{},...cells)}));labelCells($('#b-rows'));$('#b-wrap').hidden=!rows.length};
 $('#bulk').addEventListener('input',()=>{pending=$('#bulk').value.split(/\r?\n/).map(parseLine).filter(Boolean);made=[];
   const b=$('#b-make');b.disabled=!pending.length;b.textContent=pending.length?`Create ${pending.length} ${pending.length>1?'guests':'guest'}`:'Create guests';
   $('#b-copy').hidden=$('#b-csv').hidden=true;drawBulk(pending)});
@@ -560,7 +583,7 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
       r.status==='Attending'?paxCell(r):el('td',{className:'num',textContent:r.status==='Not Attending'?0:'–'}),
       el('td',{className:'num',textContent:r.status==='Attending'?(split(r).not??'–'):'–'}),
       el('td',{textContent:r.name||''}),el('td',{className:'tel',textContent:r.phone||''}),link,el('td',{},del))}));
-  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:10,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})));drawAttend();drawSeating()};
+  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:10,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})));labelCells($('#r-rows'));drawAttend();drawSeating()};
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
   try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
@@ -948,8 +971,8 @@ const drawAttend=()=>{if($('#attend').hidden)return;drawStats();
     return el('tr',{className:r.attended?'arrived':''},
       el('td',{},el('span',{textContent:r.guest_name}),el('small',{textContent:[r.name&&r.name!==r.guest_name?`Replied as ${r.name}`:'',r.phone||''].filter(Boolean).join(' · ')})),
       el('td',{className:'num pax'},String(seatsOf(r)),...(r.pax==null?[el('small',{textContent:'to confirm'})]:[])),
-      t,el('td',{},check(r,'attended','Arrived')),el('td',{},angpao(r)),el('td',{},cerPick(r)))}));
-  if(!shown.length)$('#at-rows').append(el('tr',{},el('td',{colSpan:6,className:'empty',textContent:attending().length?'No guests match.':'No one has replied Attending yet.'})))};
+      t,el('td',{},check(r,'attended','Arrived')),el('td',{className:'wide'},angpao(r)),el('td',{className:'wide'},cerPick(r)))}));
+  if(!shown.length)$('#at-rows').append(el('tr',{},el('td',{colSpan:6,className:'empty',textContent:attending().length?'No guests match.':'No one has replied Attending yet.'})));labelCells($('#at-rows'))};
 $('#at-q').addEventListener('input',drawAttend);
 $('#at-refresh').addEventListener('click',async()=>{if(await load())flash(amsg,'Updated.')});
 $('#v-refresh').addEventListener('click',async()=>{if(await load())flash(vmsg,'Updated.');loadVenue()});
