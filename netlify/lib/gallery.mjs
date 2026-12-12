@@ -16,7 +16,7 @@ const one = (raw) => {
   const host = u.hostname.toLowerCase();
   if (!host.includes('.')) return { why: 'that isn’t a link' };
   if (host === 'drive.google.com' || host === 'docs.google.com') {
-    if (/\/folders\//.test(u.pathname)) return { why: 'that’s a folder link. Paste each photo’s own link instead' };
+    if (/\/folders\//.test(u.pathname)) return { why: 'that’s a folder link. Use “Import from a Drive folder” under the gallery' };
     if (host === 'docs.google.com') return { why: 'that’s a Google Docs, Sheets or Slides link, not a photo' };
     const id = u.pathname.match(/\/file\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)/)?.[1] || u.searchParams.get('id');
     return ID.test(id || '') ? { entry: `drive:${id}` } : { why: 'I couldn’t find a file in that Drive link' };
