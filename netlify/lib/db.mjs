@@ -8,6 +8,7 @@
 import { createHash, timingSafeEqual, randomInt, randomBytes, pbkdf2Sync } from 'node:crypto';
 import { readGallery, readStory } from './gallery.mjs';
 import { readProgramme } from './programme.mjs';
+import { readStoryText } from './story.mjs';
 
 export const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -148,9 +149,9 @@ export const readRsvpBy = (value) => {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v ? v : RSVP_BY_DEFAULT;
 };
 export const getSettings = async () => {
-  const [{ rows }] = await db(["SELECT key, value FROM settings WHERE key IN ('invite_locked', 'invite_pw', 'gallery', 'story', 'rsvp_by', 'programme')"]);
+  const [{ rows }] = await db(["SELECT key, value FROM settings WHERE key IN ('invite_locked', 'invite_pw', 'gallery', 'story', 'rsvp_by', 'programme', 'story_text')"]);
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-  return { locked: m.invite_locked === '1' && Boolean(m.invite_pw), has_password: Boolean(m.invite_pw), gallery: readGallery(m.gallery), story: readStory(m.story), rsvp_by: readRsvpBy(m.rsvp_by), programme: readProgramme(m.programme) };
+  return { locked: m.invite_locked === '1' && Boolean(m.invite_pw), has_password: Boolean(m.invite_pw), gallery: readGallery(m.gallery), story: readStory(m.story), rsvp_by: readRsvpBy(m.rsvp_by), programme: readProgramme(m.programme), story_text: readStoryText(m.story_text) };
 };
 export const putSetting = (key, value) =>
   db(['INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, value]]);
