@@ -3,6 +3,7 @@
 //   TURSO_DATABASE_URL  libsql://<db>-<org>.turso.io   (turso db show <db> --url)
 //   TURSO_AUTH_TOKEN    database token                 (turso db tokens create <db>)
 //   DASHBOARD_PASSWORD  password for /dashboard
+//   GOOGLE_API_KEY      optional, Drive API key for the dashboard's folder import (see README)
 //   INVITE_BASE_URL     optional, e.g. https://ryan-crystal-invitation.netlify.app (defaults to the site the dashboard runs on)
 import { createHash, timingSafeEqual, randomInt, randomBytes, pbkdf2Sync } from 'node:crypto';
 import { readGallery, readStory } from './gallery.mjs';
