@@ -122,12 +122,14 @@ td.fam,th.fam{text-align:center}
 .dragghost{position:fixed;z-index:60;pointer-events:none;border-radius:4px;background:var(--ivory-2) center/cover no-repeat;box-shadow:0 14px 30px -8px rgba(51,20,31,.45),0 0 0 3px var(--ivory);transform:translate(-50%,-50%) rotate(-2deg) scale(1.04)}
 .ge-tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px}
 .ge-tools .hint{margin:0}
-/* import from a Drive folder */
+/* sync with a Drive folder */
 .imp{margin-top:22px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--champ) 45%,transparent)}
 .imp h3{margin:0;font:400 1.3rem/1.2 var(--display);color:var(--merlot)}
 .imp .login{margin-top:10px}
 .imp .pv{min-height:0;margin-top:12px}
-.imp-res .btns{justify-content:flex-end}
+.imp-res .btns,.imp-on .btns{justify-content:flex-end}
+.imp-state{margin:8px 0 0;color:var(--ink-soft)}
+.imp-state b{color:var(--ink);font-weight:500}
 /* the two popups: add a photo, and the photo itself */
 .dlg{padding:0;border:0;border-radius:8px;background:var(--ivory);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100svh - 24px);box-shadow:0 24px 60px -12px rgba(51,20,31,.5)}
 .dlg::backdrop{background:color-mix(in srgb,var(--merlot-deep) 70%,transparent)}
@@ -377,14 +379,20 @@ tr.arrived td:first-child span{color:var(--ok)}
     <ol class="how">
       <li>Upload the photos to Drive. One folder keeps them together.</li>
       <li>Set the folder, or each photo, to “Anyone with the link”. Photos inside a shared folder share it too.</li>
-      <li>Right-click a photo, choose Share, then Copy link, and paste it into a <b>+</b> box. Or paste the folder’s link into “Import from a Drive folder” below to add every photo in it.</li>
+      <li>Right-click a photo, choose Share, then Copy link, and paste it into a <b>+</b> box. Or paste the folder’s link into “Sync with a Drive folder” below to add every photo in it, and the ones you add later.</li>
     </ol>
     <div class="ge" id="ge" aria-label="Gallery layout"></div>
     <div class="ge-tools"><p class="hint" id="ge-count"></p></div>
     <p class="msg" id="photos-msg" role="status" aria-live="polite"></p>
     <div class="imp" id="imp">
-      <h3>Import from a Drive folder</h3>
-      <p class="hint">Paste the link of a folder shared with “Anyone with the link”. Its photos are added after the ones above, in name order. Photos already in the gallery are skipped, and photos in folders inside it are not included.</p>
+      <h3>Sync with a Drive folder</h3>
+      <div class="imp-on" id="imp-on" hidden>
+        <p class="imp-state" id="imp-state"></p>
+        <p class="msg bad" id="imp-err" hidden></p>
+        <div class="btns"><a class="btn ghost" id="imp-open" target="_blank" rel="noopener">Open folder</a><button class="btn ghost" type="button" id="imp-unlink">Stop syncing</button><button class="btn" type="button" id="imp-check">Check now</button></div>
+      </div>
+      <div id="imp-off">
+      <p class="hint">Paste the link of a folder shared with “Anyone with the link”. Its photos are added after the ones above, in name order, and from then on photos you add to the folder are added to the end of the gallery by themselves within a few minutes. The order you set here is never changed, and a photo you delete here stays deleted. Photos in folders inside it are not included.</p>
       <form class="login" id="imp-form">
         <label>Folder link<input id="imp-link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…"></label>
         <button class="btn" type="submit" id="imp-find">Find photos</button>
@@ -392,7 +400,8 @@ tr.arrived td:first-child span{color:var(--ok)}
       <div class="imp-res" id="imp-res" hidden>
         <p class="hint" id="imp-sum"></p>
         <div class="pv" id="imp-pv"></div>
-        <div class="btns"><button class="btn" type="button" id="imp-cancel">Cancel</button><button class="btn solid" type="button" id="imp-add">Add photos</button></div>
+        <div class="btns"><button class="btn" type="button" id="imp-cancel">Cancel</button><button class="btn solid" type="button" id="imp-add">Add photos and keep in sync</button></div>
+      </div>
       </div>
       <p class="msg" id="imp-msg" role="status" aria-live="polite"></p>
     </div>
@@ -484,6 +493,7 @@ const problem=async res=>{const body=await res.json().catch(()=>({}));
   if(body.error==='bad_folder_link')return {not_drive:'That isn’t a Google Drive link.',file_link:'That’s a link to one photo, not a folder. Press a + box above to add it.',empty:'Paste the folder’s link first.'}[body.why]||'I couldn’t find a folder in that link. In Drive, open the folder, press Share, then Copy link, and paste it here.';
   if(body.error==='folder_not_found')return 'Google can’t open that folder. In Drive, set it to “Anyone with the link” (Share, General access), then try again.';
   if(body.error==='not_folder')return 'That link is a file, not a folder.';
+  if(body.error==='no_folder')return 'No folder is linked any more. Reload the page.';
   if(body.error==='key_invalid')return 'Google says the API key isn’t valid. Check GOOGLE_API_KEY on Netlify matches the key in Google Cloud, then redeploy.';
   if(body.error==='drive_api_off')return 'The Google Drive API isn’t turned on for the API key’s project. Enable it in Google Cloud (APIs & Services, Library, Google Drive API), wait a few minutes and try again.';
   if(body.error==='key_restricted')return 'Google refused the API key because of its restrictions. Under Application restrictions choose None (keep the API restriction to Google Drive API).';
@@ -622,7 +632,7 @@ $('#r-refresh').addEventListener('click',()=>load());
 
 /* invitation lock */
 let lock={locked:false,has_password:false};
-const drawLock=()=>{const t=$('#lock-toggle');
+const drawLock=()=>{const t=$('#lock-toggle');drawFolder();
   $('#lock-state').textContent=lock.locked?'The invitation is locked. Guests need their personal link or the password to open it.':lock.has_password?'The invitation is open to anyone with the link. Lock it to ask for the password.':'The invitation is open to anyone with the link. Set a password first, then you can lock it.';
   t.textContent=lock.locked?'Unlock invitation':'Lock invitation';t.disabled=!lock.has_password&&!lock.locked;
   $('#lock-pw-label').textContent=lock.has_password?'New invitation password':'Invitation password'};
@@ -708,7 +718,7 @@ const readOne=raw=>{const t=raw.replace(/^[<("'“‘\[]+|[>)"'”’;\]]+$/g,''
   if(u.protocol!=='https:')return {why:'links need to start with https://'};
   const host=u.hostname.toLowerCase();if(!host.includes('.'))return {why:'that isn’t a link'};
   if(host==='drive.google.com'||host==='docs.google.com'){
-    if(/\/folders\//.test(u.pathname))return {why:'that’s a folder link. Use “Import from a Drive folder” under the gallery'};
+    if(/\/folders\//.test(u.pathname))return {why:'that’s a folder link. Use “Sync with a Drive folder” under the gallery'};
     if(host==='docs.google.com')return {why:'that’s a Google Docs, Sheets or Slides link, not a photo'};
     const id=u.pathname.match(/\/file\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)/)?.[1]||u.searchParams.get('id');
     return PID.test(id||'')?{entry:`drive:${id}`}:{why:'I couldn’t find a file in that Drive link'}}
@@ -762,7 +772,7 @@ new ResizeObserver(()=>layout(false)).observe(ge);
 const setPhotos=list=>{photos=list.slice(0,MAXP);pmsg.textContent='';drawGallery()};
 /* saves the whole list; on failure the gallery goes back to what is saved */
 const saveList=async(list,done)=>{if(busy)return false;busy=true;const before=photos;photos=list;drawGallery();
-  try{lock=await api('POST','/api/settings',{gallery:list.map(asLink)});drawLock();photos=lock.gallery||[];story=fitStory(lock.story||story);drawGallery();drawStory();if(done)flash(pmsg,done);return true}
+  try{lock=await api('POST','/api/settings',{gallery:list.map(asLink),gallery_known:before.map(asLink)});drawLock();photos=lock.gallery||[];story=fitStory(lock.story||story);drawGallery();drawStory();if(done)flash(pmsg,done);return true}
   catch(err){photos=before;drawGallery();flash(pmsg,err.message,true);return false}finally{busy=false}};
 
 /* timeline photos: one place per Our Story stage (keep in step with the stages in index.html and STORY_SLOTS
@@ -836,8 +846,16 @@ $('#add-form').addEventListener('submit',async e=>{e.preventDefault();clearTimeo
   if(await saveList([...photos,...adding],n>1?`Added photos ${from} to ${from+n-1}. The invitation shows them within a minute.`:`Added photo ${from}. The invitation shows it within a minute.`))addDlg.close();
   else{flash(addMsg,pmsg.textContent,true);addSave.disabled=false;addSave.textContent=n>1?`Save ${n} photos`:'Save photo'}});
 
-/* import from a Drive folder: list the folder's photos (/api/drive-folder), preview the new ones, add them after the others */
-const impForm=$('#imp-form'),impLink=$('#imp-link'),impRes=$('#imp-res'),impPv=$('#imp-pv'),impSum=$('#imp-sum'),impAdd=$('#imp-add'),impFind=$('#imp-find'),impMsg=$('#imp-msg');
+/* sync with a Drive folder: list the folder's photos (/api/drive-folder), preview the new ones, then link it.
+   Once linked, the server adds photos that appear in the folder later to the end of the gallery (netlify/lib/folder.mjs). */
+const impForm=$('#imp-form'),impLink=$('#imp-link'),impRes=$('#imp-res'),impPv=$('#imp-pv'),impSum=$('#imp-sum'),impAdd=$('#imp-add'),impFind=$('#imp-find'),impMsg=$('#imp-msg'),impUnlink=$('#imp-unlink'),impCheck=$('#imp-check');
+const FOLDER_ERR={no_api_key:'GOOGLE_API_KEY isn’t set on Netlify, so the folder can’t be checked. The gallery keeps the photos it has.',folder_not_found:'Google can’t open the folder any more. Check it is still shared with “Anyone with the link”.',not_folder:'The link no longer points to a folder.',key_invalid:'Google says the API key isn’t valid. Check GOOGLE_API_KEY on Netlify.',drive_api_off:'The Google Drive API is turned off for the API key’s project.',key_restricted:'Google refused the API key because of its restrictions (Application restrictions should be None).',busy:'Google was busy at the last check. It tries again in a few minutes.'};
+const agoText=iso=>{if(!iso)return 'not yet';const d=new Date(iso),m=Math.round((Date.now()-d)/60000);
+  return m<1?'just now':m<60?`${plural(m,'minute')} ago`:d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})};
+function drawFolder(){const f=lock.folder,on=$('#imp-on');on.hidden=!f;$('#imp-off').hidden=!!f;if(!f)return;
+  $('#imp-state').replaceChildren('Synced with ',el('b',{textContent:f.name?`“${f.name}”`:'a Drive folder'}),`. New photos in the folder are added to the end of the gallery within a few minutes; the photos above keep their order. Last checked ${agoText(f.checked_at)}.`);
+  const err=$('#imp-err');err.hidden=!f.error;err.textContent=f.error?(FOLDER_ERR[f.error]||'Google Drive didn’t answer at the last check. It tries again in a few minutes.'):'';
+  $('#imp-open').href=f.link;impUnlink.dataset.armed='';impUnlink.textContent='Stop syncing'}
 const impReset=()=>{importing=[];impRes.hidden=true;impPv.replaceChildren()};
 impLink.addEventListener('input',()=>{if(!impRes.hidden)impReset()});
 impForm.addEventListener('submit',async e=>{e.preventDefault();impReset();impMsg.textContent='';
@@ -846,28 +864,36 @@ impForm.addEventListener('submit',async e=>{e.preventDefault();impReset();impMsg
   try{const r=await api('POST','/api/drive-folder',{link}),all=r.files.map(f=>`drive:${f.id}`),names=new Map(r.files.map(f=>[`drive:${f.id}`,f.name]));
     const fresh=all.filter(x=>!photos.includes(x)),room=Math.max(0,MAXP-photos.length),dup=all.length-fresh.length;
     const folder=r.name?`“${r.name}”`:'The folder';
-    if(!all.length)return flash(impMsg,`${folder} has no photos in it. Photos inside folders within it aren’t included.`,true);
-    if(!fresh.length)return flash(impMsg,`All ${plural(all.length,'photo')} in ${folder} ${all.length===1?'is':'are'} already in the gallery.`);
-    if(!room)return flash(impMsg,`The gallery is full (${MAXP} photos). Delete some to import more.`,true);
     importing=fresh.slice(0,room);
-    const parts=[`${folder} has ${plural(all.length,'photo')}${r.truncated?' (only the first '+all.length+' were read)':''}.`];
-    if(dup)parts.push(`${dup} ${dup===1?'is':'are'} already in the gallery and will be skipped.`);
-    if(fresh.length>room)parts.push(`There is room for ${room} more, so the first ${room} in name order will be added and ${fresh.length-room} left out.`);
-    parts.push(`${importing.length===1?'This photo goes':'These go'} in place${importing.length>1?'s':''} ${photos.length+1}${importing.length>1?' to '+(photos.length+importing.length):''}.`);
+    const parts=[all.length?`${folder} has ${plural(all.length,'photo')}${r.truncated?' (only the first '+all.length+' were read)':''}.`:`${folder} has no photos in it yet. Photos inside folders within it aren’t included.`];
+    if(dup)parts.push(`${dup===all.length&&dup>1?'All of them are':dup+' '+(dup===1?'is':'are')} already in the gallery and will be skipped.`);
+    if(fresh.length>room)parts.push(room?`There is room for ${room} more, so the first ${room} in name order will be added now; the rest come in when you delete some.`:`The gallery is full (${MAXP} photos), so new ones come in when you delete some.`);
+    if(importing.length)parts.push(`${importing.length===1?'This photo goes':'These go'} in place${importing.length>1?'s':''} ${photos.length+1}${importing.length>1?' to '+(photos.length+importing.length):''}.`);
+    parts.push('Photos added to the folder later will follow by themselves.');
     impSum.textContent=parts.join(' ');
-    const grid=el('div',{className:'many'});impPv.replaceChildren(grid);
+    const grid=el('div',{className:'many'});impPv.replaceChildren(...(importing.length?[grid]:[]));impPv.hidden=!importing.length;
     importing.forEach(x=>{const b=el('div',{title:names.get(x)||''});grid.append(b);const p=pic(x,400);
       const put=()=>{if(!b.isConnected)return;if(p.state==='ok')b.replaceChildren(el('img',{src:p.src,alt:names.get(x)||''}));
         else b.replaceChildren(el('span',{className:p.state==='bad'?'bad':'',textContent:p.state==='bad'?'Can’t open':'…'}))};
       put();p.wait.then(put)});
-    impAdd.disabled=false;impAdd.textContent=importing.length>1?`Add ${importing.length} photos`:'Add photo';impRes.hidden=false}
+    impAdd.disabled=false;impAdd.textContent=importing.length?`Add ${importing.length>1?importing.length+' photos':'photo'} and keep in sync`:'Keep in sync';impRes.hidden=false}
   catch(err){flash(impMsg,err.message,true)}
   finally{impFind.disabled=false;impFind.textContent='Find photos'}});
 $('#imp-cancel').addEventListener('click',()=>{impReset();impMsg.textContent=''});
-impAdd.addEventListener('click',async()=>{const add=importing.filter(x=>!photos.includes(x)).slice(0,Math.max(0,MAXP-photos.length));
-  if(!add.length||busy)return;const from=photos.length+1,n=add.length;impAdd.disabled=true;impAdd.textContent='Saving…';
-  if(await saveList([...photos,...add],n>1?`Added photos ${from} to ${from+n-1} from the folder. The invitation shows them within a minute.`:`Added photo ${from} from the folder. The invitation shows it within a minute.`)){impReset();impLink.value='';impMsg.textContent='';pmsg.scrollIntoView({block:'nearest'})}
-  else{flash(impMsg,pmsg.textContent,true);impAdd.disabled=false;impAdd.textContent=n>1?`Add ${n} photos`:'Add photo'}});
+impAdd.addEventListener('click',async()=>{if(busy)return;const label=impAdd.textContent,from=photos.length+1;busy=true;impAdd.disabled=true;impAdd.textContent='Saving…';
+  try{const r=await api('POST','/api/drive-folder',{link:impLink.value.trim(),sync:true});lock=r.settings;drawLock();photos=lock.gallery||[];drawGallery();
+    impReset();impLink.value='';impMsg.textContent='';
+    flash(pmsg,(r.added?(r.added>1?`Added photos ${from} to ${from+r.added-1} from the folder. `:`Added photo ${from} from the folder. `):'')+'The gallery now keeps in step with the folder.');pmsg.scrollIntoView({block:'nearest'})}
+  catch(err){flash(impMsg,err.message,true);impAdd.disabled=false;impAdd.textContent=label}finally{busy=false}});
+impCheck.addEventListener('click',async()=>{if(busy)return;busy=true;impCheck.disabled=true;impCheck.textContent='Checking…';const msg=$('#imp-msg');
+  try{const r=await api('POST','/api/drive-folder',{check:true}),from=photos.length+1;lock=r.settings;drawLock();photos=lock.gallery||[];drawGallery();
+    if(!r.error)flash(pmsg,r.added?(r.added>1?`Added photos ${from} to ${from+r.added-1}, new in the folder.`:`Added photo ${from}, new in the folder.`):'No new photos in the folder.')}
+  catch(err){flash(pmsg,err.message,true)}finally{busy=false;impCheck.disabled=false;impCheck.textContent='Check now'}});
+impUnlink.addEventListener('click',async()=>{if(busy)return;
+  if(impUnlink.dataset.armed!=='1'){impUnlink.dataset.armed='1';impUnlink.textContent='Stop syncing? Press again';setTimeout(()=>{if(impUnlink.dataset.armed==='1')drawFolder()},4000);return}
+  busy=true;impUnlink.disabled=true;
+  try{lock=(await api('DELETE','/api/drive-folder')).settings;drawLock();flash(pmsg,'Stopped syncing. The gallery keeps every photo it has; new photos in the folder won’t be added.')}
+  catch(err){flash(pmsg,err.message,true)}finally{busy=false;impUnlink.disabled=false}});
 
 /* view: the photo large, with delete and move */
 const viewDlg=$('#view-dlg'),viewDel=$('#view-del');let viewing=-1,viewStory=false;

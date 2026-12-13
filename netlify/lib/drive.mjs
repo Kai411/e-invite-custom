@@ -1,4 +1,4 @@
-// Lists the photos in a Google Drive folder shared as "Anyone with the link", for the dashboard's "Import from folder".
+// Lists the photos in a Google Drive folder shared as "Anyone with the link", for the dashboard's "Sync with a Drive folder".
 // Needs a Google API key with the Google Drive API enabled, in the Netlify environment variable GOOGLE_API_KEY.
 // Restrict the key to the Drive API only (API restrictions), not to websites: Netlify calls Google from its servers,
 // which send no website address, so a website-restricted key is refused.
