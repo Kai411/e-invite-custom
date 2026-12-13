@@ -13,7 +13,6 @@
 // A new password gets a new salt, so everyone who opened the invitation with the old one is asked again.
 import { json, configured, authorised, db, getSettings, putSetting, hashPassword, readRsvpBy } from '../lib/db.mjs';
 import { parseGallery, parseStory, readGallery, MAX_PHOTOS } from '../lib/gallery.mjs';
-import { syncFolder } from '../lib/folder.mjs';
 import { parseProgramme } from '../lib/programme.mjs';
 import { parseStoryText } from '../lib/story.mjs';
 
@@ -21,7 +20,7 @@ export default async (req) => {
   if (!Netlify.env.get('DASHBOARD_PASSWORD') || !configured()) return json({ error: 'not_configured' }, 500);
   if (!authorised(req)) return json({ error: 'unauthorized' }, 401);
   try {
-    if (req.method === 'GET') { await syncFolder(); return json(await getSettings()); }
+    if (req.method === 'GET') return json(await getSettings());
     if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
     const b = await req.json().catch(() => ({}));
     if (typeof b.password === 'string') {
@@ -32,7 +31,7 @@ export default async (req) => {
     if (typeof b.gallery === 'string' || Array.isArray(b.gallery)) {
       const { photos, bad } = parseGallery(b.gallery);
       if (bad.length) return json({ error: 'bad_links', bad }, 400);
-      // gallery_known: the list the dashboard was showing. Photos saved since (by the folder sync) are kept at the end.
+      // gallery_known: the list the dashboard was showing. Photos saved since (by a folder pull) are kept at the end.
       if (Array.isArray(b.gallery_known)) {
         const known = new Set(parseGallery(b.gallery_known).photos);
         const [{ rows }] = await db(["SELECT value FROM settings WHERE key = 'gallery'"]);
