@@ -271,14 +271,15 @@ footer .credit a:hover{text-decoration-style:solid}
 .bigdate{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,20px);margin:30px 0 8px;font-family:var(--display);color:var(--merlot);font-variant-numeric:lining-nums}
 .bigdate b{font-weight:400;font-size:clamp(3.4rem,17vw,5.4rem);line-height:.9}
 .bigdate i{width:1px;align-self:stretch;background:var(--champ)}
-.bigdate+p{text-align:center;color:var(--ink-soft);margin:0}
-.info{margin:34px 0 0;display:grid}
-.info>div{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--champ)}
-.info>div:last-child{border-bottom:1px solid var(--champ)}
-.info dt{font-size:1rem;color:var(--ink-soft);padding-top:3px}
-.info dd{margin:0}
-.info dd strong{display:block;font-family:var(--display);font-weight:400;font-size:1.35rem;line-height:1.2;color:var(--merlot)}
-.dots{display:flex;gap:6px;margin-top:8px}
+#destination h2{text-align:center}
+.weekday{margin:14px 0 0;text-align:center;font:italic 400 1.35rem/1.2 var(--text);color:var(--olive-deep);letter-spacing:.02em}
+.sprig{display:block;width:104px;height:auto;margin:22px auto 0;overflow:visible}
+.info{margin:22px 0 0;display:grid;gap:28px;text-align:center}
+.info dt{font-size:.8125rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+.info dd{margin:6px 0 0}
+.info dd strong{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1.55rem,6.4vw,1.9rem);line-height:1.15;color:var(--merlot)}
+.info dd p{margin:10px auto 0;max-width:26em;color:var(--ink-soft);text-wrap:pretty}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
 .dots span{width:22px;height:22px;border-radius:50%;border:1px solid var(--champ)}
 .clock{margin-top:34px;padding:10px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--merlot) 85%,var(--champ)),var(--merlot-deep));box-shadow:0 18px 36px color-mix(in srgb,var(--merlot-deep) 40%,transparent),inset 0 1px 0 color-mix(in srgb,var(--champ) 40%,transparent)}
 .clock-in{position:relative;border-radius:8px;padding:22px 14px 18px;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--olive) 90%,var(--ivory)),var(--olive-deep));box-shadow:inset 0 0 0 1px var(--champ),inset 0 0 0 5px color-mix(in srgb,var(--olive-deep) 70%,transparent),inset 0 0 0 6px color-mix(in srgb,var(--champ) 45%,transparent),inset 0 8px 18px color-mix(in srgb,var(--night) 45%,transparent)}
@@ -308,10 +309,10 @@ footer .credit a:hover{text-decoration-style:solid}
 @keyframes cast{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
 .sep{display:none}
 @media (min-width:640px){
-  .cd{display:flex;justify-content:center;align-items:flex-start;gap:12px}
+  .cd{display:flex;justify-content:center;align-items:flex-start;gap:8px}
   .sep{display:block;font:500 40px/64px var(--clock);color:var(--champ);opacity:.85}
-  .fd{width:52px;height:76px;font-size:60px}
-  .sep{line-height:76px}
+  .fd{width:46px;height:70px;font-size:54px}
+  .sep{line-height:70px}
 }
 .fine{font-size:.95rem;color:var(--ink-soft);margin-top:18px}
 .wine .fine,.sky .fine{color:var(--on-dark-soft)}
@@ -472,13 +473,6 @@ footer .btn{color:var(--ivory)}
 .rsvp-for{display:inline-block;margin:14px 0 2px;padding:8px 16px 9px;border-radius:999px;background:var(--ivory);color:var(--merlot);font:400 1.05rem/1.3 var(--display);box-shadow:0 0 0 2px var(--ivory),0 0 0 3px color-mix(in srgb,var(--ink) 35%,transparent);outline:1.2px dashed color-mix(in srgb,var(--champ) 90%,transparent);outline-offset:-5px}
 .rsvp-for[hidden]{display:none}
 /* venue map link, scripture lines, reply-by date, footer quote */
-.maplink{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 0;color:var(--merlot);text-decoration:underline dotted;text-decoration-thickness:from-font;text-underline-offset:.22em;width:fit-content}
-.maplink:hover{text-decoration-style:solid}
-.maplink svg{width:.7em;height:.7em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-.info dd .maplink{display:flex}
-.verse{margin:26px auto 0;max-width:26em;text-align:center}
-.verse blockquote{margin:0;font:italic 400 1.1rem/1.45 var(--text);color:var(--ink-soft);text-wrap:balance}
-.verse figcaption{margin-top:6px;font-size:.8125rem;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--ink-soft) 85%,transparent)}
 .rsvp-by{margin:14px 0 0;font:400 .875rem/1.4 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
 .rsvp-by time{color:var(--merlot);font-weight:500}
 .rsvp-for:not([hidden]){display:block;margin:12px 0 0;padding:0;border-radius:0;background:none;box-shadow:none;outline:0;font:400 1.05rem/1.45 var(--text);color:var(--ink-soft)}
@@ -654,14 +648,13 @@ footer .btn{color:var(--ivory)}
     <div class="wrap">
       <h2>Where the journey blooms</h2>
       <div class="bigdate" aria-label="17 July 2027"><b>17</b><i></i><b>07</b><i></i><b>2027</b></div>
+      <p class="weekday">Saturday</p>
+      <svg class="sprig" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
       <dl class="info">
-        <div><dt>Ceremony</dt><dd><strong>K’Seena House</strong>Solemnization at 10:15&nbsp;am, guests arrive from 9:30&nbsp;am<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=K%27Seena+House" target="_blank" rel="noopener">Open in Google Maps<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9"/></svg></a></dd></div>
-        <div><dt>Reception</dt><dd><strong>The Garden Hall</strong>K’Seena House, from 11:30&nbsp;am</dd></div>
-        <div><dt>Dress code</dt><dd><strong>Garden formal</strong>Merlot, olive, champagne or ivory<div class="dots" aria-hidden="true"><span style="background:var(--merlot)"></span><span style="background:var(--olive)"></span><span style="background:var(--champ)"></span><span style="background:var(--ivory-2)"></span></div></dd></div>
+        <div><dt>Venue</dt><dd><strong>K’Seena House</strong></dd></div>
+        <div><dt>Dress code</dt><dd><strong>Garden formal</strong><p>Dress to complement the garden setting. Merlot, olive, champagne and ivory are our suggested colour palette.</p><div class="dots" aria-hidden="true"><span style="background:var(--merlot)"></span><span style="background:var(--olive)"></span><span style="background:var(--champ)"></span><span style="background:var(--ivory-2)"></span></div></dd></div>
       </dl>
       <div class="clock"><div class="clock-in"><div class="cd" id="cd" role="timer" aria-label="Countdown to the wedding"></div></div></div>
-      <figure class="verse"><blockquote>“Unless the Lord builds the house, the builders labor in vain.”</blockquote><figcaption>Psalm 127:1</figcaption></figure>
-      <p class="fine">Reception room and dress code are placeholders for the couple to confirm.</p>
     </div>
   </section>
 
