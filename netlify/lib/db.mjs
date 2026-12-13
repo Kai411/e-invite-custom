@@ -139,7 +139,7 @@ export const hashPassword = (password) => {
   return `${salt}$${pbkdf2Sync(String(password), salt, PBKDF2_ROUNDS, 32, 'sha256').toString('hex')}`;
 };
 //   gallery        JSON list of gallery photo entries, see netlify/lib/gallery.mjs
-//   gallery_folder the Drive folder the gallery keeps checking for new photos, see netlify/lib/folder.mjs
+//   gallery_folder the Drive folder "Pull new photos" reads for new photos, see netlify/lib/folder.mjs
 //   programme      JSON list of timetable items, see netlify/lib/programme.mjs
 //   rsvp_by        reply-by date shown above the RSVP form, 'YYYY-MM-DD' (RSVP_BY_DEFAULT until the couple set one)
 export const RSVP_BY_DEFAULT = '2027-04-15';

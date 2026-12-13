@@ -110,16 +110,17 @@ export const folderInfo = (f) =>
     checked_at: f.at ? new Date(f.at).toISOString() : null,
     error: f.error || null,
   } : null;
-// gallery list + the folder's photos -> { list, seen, added }: photos not seen before go after the others, in the
+// gallery list + the folder's photos -> { list, seen, added, waiting }: photos not seen before go after the others, in the
 // folder's name order, while there is room; a photo left out for lack of room isn't marked seen, so it comes in later
 export const appendNew = (list, files, seen) => {
   const out = list.slice(), had = new Set(seen), now = [...seen], added = [];
+  let waiting = 0;
   for (const { id } of files) {
     if (had.has(id)) continue;
     const e = `drive:${id}`;
     if (out.includes(e)) { had.add(id); now.push(id); continue; }
-    if (out.length >= MAX_PHOTOS) continue;
+    if (out.length >= MAX_PHOTOS) { waiting++; continue; }
     out.push(e); added.push(e); had.add(id); now.push(id);
   }
-  return { list: out, seen: now.slice(-MAX_SEEN), added };
+  return { list: out, seen: now.slice(-MAX_SEEN), added, waiting };
 };
