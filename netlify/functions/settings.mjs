@@ -1,6 +1,6 @@
 // Dashboard API for the invitation lock and the gallery (password required in the x-dashboard-key header).
 //   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''], rsvp_by, programme: [items], story_text: [stages] }
-//   POST /api/settings { password?, locked?, gallery?, story?, rsvp_by?, programme?, story_text? }
+//   POST /api/settings { password?, locked?, gallery?, gallery_known?, story?, rsvp_by?, programme?, story_text? }
 //                                                         set a new invitation password, lock or unlock, and/or replace
 //                                                         the gallery with the pasted Google Drive links (text or array;
 //                                                         400 bad_links with the lines it couldn't read, nothing saved),
@@ -11,8 +11,9 @@
 //                                                         and/or the Our Story words (story_text: [{ label, title, kicker, text, caption }]
 //                                                         one per stage; 400 bad_story_text when too long, nothing saved)
 // A new password gets a new salt, so everyone who opened the invitation with the old one is asked again.
-import { json, configured, authorised, getSettings, putSetting, hashPassword, readRsvpBy } from '../lib/db.mjs';
-import { parseGallery, parseStory, MAX_PHOTOS } from '../lib/gallery.mjs';
+import { json, configured, authorised, db, getSettings, putSetting, hashPassword, readRsvpBy } from '../lib/db.mjs';
+import { parseGallery, parseStory, readGallery, MAX_PHOTOS } from '../lib/gallery.mjs';
+import { syncFolder } from '../lib/folder.mjs';
 import { parseProgramme } from '../lib/programme.mjs';
 import { parseStoryText } from '../lib/story.mjs';
 
@@ -20,7 +21,7 @@ export default async (req) => {
   if (!Netlify.env.get('DASHBOARD_PASSWORD') || !configured()) return json({ error: 'not_configured' }, 500);
   if (!authorised(req)) return json({ error: 'unauthorized' }, 401);
   try {
-    if (req.method === 'GET') return json(await getSettings());
+    if (req.method === 'GET') { await syncFolder(); return json(await getSettings()); }
     if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
     const b = await req.json().catch(() => ({}));
     if (typeof b.password === 'string') {
@@ -31,6 +32,12 @@ export default async (req) => {
     if (typeof b.gallery === 'string' || Array.isArray(b.gallery)) {
       const { photos, bad } = parseGallery(b.gallery);
       if (bad.length) return json({ error: 'bad_links', bad }, 400);
+      // gallery_known: the list the dashboard was showing. Photos saved since (by the folder sync) are kept at the end.
+      if (Array.isArray(b.gallery_known)) {
+        const known = new Set(parseGallery(b.gallery_known).photos);
+        const [{ rows }] = await db(["SELECT value FROM settings WHERE key = 'gallery'"]);
+        for (const e of readGallery(rows[0]?.value)) if (!known.has(e) && !photos.includes(e) && photos.length < MAX_PHOTOS) photos.push(e);
+      }
       if (photos.length > MAX_PHOTOS) return json({ error: 'too_many', max: MAX_PHOTOS }, 400);
       await putSetting('gallery', JSON.stringify(photos));
     }

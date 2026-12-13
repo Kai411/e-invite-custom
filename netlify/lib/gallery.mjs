@@ -16,7 +16,7 @@ const one = (raw) => {
   const host = u.hostname.toLowerCase();
   if (!host.includes('.')) return { why: 'that isn’t a link' };
   if (host === 'drive.google.com' || host === 'docs.google.com') {
-    if (/\/folders\//.test(u.pathname)) return { why: 'that’s a folder link. Use “Import from a Drive folder” under the gallery' };
+    if (/\/folders\//.test(u.pathname)) return { why: 'that’s a folder link. Use “Sync with a Drive folder” under the gallery' };
     if (host === 'docs.google.com') return { why: 'that’s a Google Docs, Sheets or Slides link, not a photo' };
     const id = u.pathname.match(/\/file\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)/)?.[1] || u.searchParams.get('id');
     return ID.test(id || '') ? { entry: `drive:${id}` } : { why: 'I couldn’t find a file in that Drive link' };
@@ -82,4 +82,44 @@ export const readStory = (value) => {
   // saved before "A Sweet Beginning" became stage 2: keep each photo with its own stage
   if (list.length === 3) list = [list[0], '', list[1], list[2]];
   return Array.from({ length: STORY_SLOTS }, (_, i) => (ENTRY(list[i]) ? list[i] : ''));
+};
+
+// Synced Drive folder (settings key `gallery_folder`), see netlify/lib/folder.mjs:
+//   { id, resourceKey, name, seen: [fileId...], at: ms of the last check, error: '' | code }
+// seen = every photo the gallery already took from the folder. Only photos not in seen are ever added, at the end,
+// so the couple's order, and any folder photo they deleted from the gallery, stay as they are.
+export const MAX_SEEN = 2000;
+export const readFolder = (value) => {
+  let f;
+  try { f = JSON.parse(value || 'null'); } catch { return null; }
+  if (!f || typeof f !== 'object' || !/^[A-Za-z0-9_-]{10,80}$/.test(f.id || '')) return null;
+  return {
+    id: f.id,
+    resourceKey: typeof f.resourceKey === 'string' ? f.resourceKey.slice(0, 100) : '',
+    name: typeof f.name === 'string' ? f.name.slice(0, 120) : '',
+    seen: Array.isArray(f.seen) ? f.seen.filter((s) => ID.test(s)).slice(-MAX_SEEN) : [],
+    at: Number(f.at) || 0,
+    error: typeof f.error === 'string' ? f.error.slice(0, 40) : '',
+  };
+};
+// what the dashboard is told about the folder (no key, nothing secret)
+export const folderInfo = (f) =>
+  f ? {
+    name: f.name,
+    link: `https://drive.google.com/drive/folders/${f.id}${f.resourceKey ? `?resourcekey=${encodeURIComponent(f.resourceKey)}` : ''}`,
+    checked_at: f.at ? new Date(f.at).toISOString() : null,
+    error: f.error || null,
+  } : null;
+// gallery list + the folder's photos -> { list, seen, added }: photos not seen before go after the others, in the
+// folder's name order, while there is room; a photo left out for lack of room isn't marked seen, so it comes in later
+export const appendNew = (list, files, seen) => {
+  const out = list.slice(), had = new Set(seen), now = [...seen], added = [];
+  for (const { id } of files) {
+    if (had.has(id)) continue;
+    const e = `drive:${id}`;
+    if (out.includes(e)) { had.add(id); now.push(id); continue; }
+    if (out.length >= MAX_PHOTOS) continue;
+    out.push(e); added.push(e); had.add(id); now.push(id);
+  }
+  return { list: out, seen: now.slice(-MAX_SEEN), added };
 };
