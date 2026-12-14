@@ -1,11 +1,12 @@
 // Public: the invitation's RSVP form posts here.
-// With a known ?stc= code it updates that guest's record; without one (the plain link) it adds a new row.
+// Only personal links reply: a known ?stc= code updates that guest's record. Without one (the plain link) or with an
+// unknown code the reply is refused (403 personal_link_required / 404 unknown_link); the plain link shows no form.
 // The form asks for a name, a contact number and, when attending, how many are coming (up to the max on the link).
 // The number is capped at the max saved for that guest, so editing the link can't raise it.
 // A personal link replies once: after that the POST answers 409 already_replied with the saved reply,
 // and the invitation shows a link to the guest page instead of the form. The couple can reopen it from the dashboard.
 // An attending reply gets a check-in code (the QR on the guest page and PDF), returned as `code`.
-import { json, configured, db, cleanName, paxOf, newId, parseStc, seal, newCheckin, checkinCode, replyOf } from '../lib/db.mjs';
+import { json, configured, db, paxOf, parseStc, seal, checkinCode, replyOf } from '../lib/db.mjs';
 
 const text = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 
@@ -64,15 +65,8 @@ export default async (req) => {
         return json({ ok: true, pax, at: now, code: attending ? await checkinCode(id) : null });
       }
     }
-    // plain link, or a code that isn't in the list: keep the reply as a new row
-    const max = paxOf(b.max) || 5;
-    const pax = attending ? Math.min(paxOf(b.gs) || 1, max) : 0;
-    const code = attending ? newCheckin() : null;
-    await db([
-      'INSERT INTO submissions (id, guest_name, max_pax, url, status, pax, name, email, phone, suggestion, responded_at, checkin) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)',
-      [newId(), cleanName(b.guest) || cleanName(name) || 'Guest', max, status, pax, name, email, phone, suggestion, now, code],
-    ]);
-    return json({ ok: true, pax, at: now, code });
+    // only personal links can reply (kai, 2026-12-14): the plain link has no form, and a code that isn't on the list is turned away
+    return id ? json({ error: 'unknown_link' }, 404) : json({ error: 'personal_link_required' }, 403);
   } catch (e) {
     console.error(e);
     return json({ error: 'database' }, 502);

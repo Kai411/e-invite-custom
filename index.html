@@ -731,6 +731,11 @@ footer .btn{color:var(--ivory)}
         <a class="btn solid" href="#guest">View your reply</a>
         <p class="replied-n">Contact us for any ammendments</p>
       </div>
+      <div class="replied" id="nolink" role="status" hidden>
+        <p class="replied-k">Replies by personal invitation</p>
+        <p class="replied-s">Please use your personal invitation link to reply.</p>
+        <p class="replied-n">It’s the link Ryan &amp; Crystal sent you. If you can’t find it, contact us and we’ll send it again.</p>
+      </div>
     </div>
   </section>
 
@@ -1260,7 +1265,8 @@ const fmtAt=v=>{const d=new Date(v||'');return isNaN(d)?'':d.toLocaleString('en-
 const fromServer=r=>({id:INVITE.id,name:r.name,phone:r.phone||'',attending:Boolean(r.attending),pax:r.attending?(r.pax||1):0,at:fmtAt(r.at)||(rsvp&&rsvp.at)||'',code:r.code||null,sent:true});
 /* a personal link replies once: after that the form gives way to a link to the guest page (the couple can reopen it from the dashboard) */
 const replied=()=>Boolean(INVITE.id&&rsvp&&rsvp.sent);
-const showReplied=()=>{const on=replied();f.hidden=on;$('#replied').hidden=!on;$('#rsvpby').parentNode.hidden=on;if(!on)return;
+/* the plain link (no personal code) can't reply: no form, just a note to use the personal link (kai, 2026-12-14) */
+const showReplied=()=>{const none=!INVITE.id,on=replied();f.hidden=on||none;$('#nolink').hidden=!none;$('#replied').hidden=!on;$('#rsvpby').parentNode.hidden=on||none;if(!on)return;
   $('#replied-s').textContent=rsvp.attending?`You joyfully accepted${rsvp.pax>1?` for ${rsvp.pax} guests`:''}.`:'You let us know you can’t make it.'};
 showReplied();
 INVITE.saved.then(d=>{if(!d)return;
@@ -1276,13 +1282,17 @@ f.addEventListener('submit',e=>{e.preventDefault();const nm=$('#nm'),ph=$('#ph')
   $('#err').textContent='';
   rsvp={id:INVITE.id,name:nm.value.trim(),phone,attending:yes,pax:yes?Math.min(+$('#gs').value||1,INVITE.max||5):0,at:new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
   const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
-  sendRsvp().finally(()=>{btn.disabled=false;btn.textContent='Send my reply';showReplied();location.hash='guest'})});
+  sendRsvp().finally(()=>{btn.disabled=false;btn.textContent='Send my reply';
+    if(rsvp&&rsvp.refused){rsvp=null;keep();$('#err').textContent='This invitation link isn’t on our guest list. Please use the personal link Ryan & Crystal sent you.';return}
+    showReplied();location.hash='guest'})});
 const sendRsvp=()=>{const body={id:INVITE.id,att:rsvp.attending?'yes':'no',nm:rsvp.name,ph:rsvp.phone||'',gs:rsvp.attending?(rsvp.pax||1):0,guest:INVITE.guest||'',max:INVITE.max||'',hp:f['bot-field'].value};
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
   return fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal})
     .then(async r=>{const j=await r.json().catch(()=>({}));
       /* already replied from this link (another device, or a send that got through before): show that reply */
       if(r.status===409&&j.reply){rsvp=fromServer(j.reply);return}
+      /* a link that isn't on the guest list: nothing was saved, so there's no reply to show */
+      if(r.status===404||r.status===403){rsvp.refused=true;return}
       rsvp.sent=r.ok;if(r.ok&&j.code)rsvp.code=j.code})
     .catch(()=>{rsvp.sent=false}).finally(()=>{clearTimeout(t);keep();showReplied();if(document.body.classList.contains('on-guest'))showGuest()})};
 $('#resend').addEventListener('click',e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sending…';sendRsvp().finally(()=>{b.disabled=false;b.textContent='Send again'})});
