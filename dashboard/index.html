@@ -231,6 +231,24 @@ td.fam,th.fam{text-align:center}
 .panel input[type=search]{padding:7px 10px;margin-bottom:8px}
 .bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--champ) 30%,transparent);margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--olive)}
+/* check-in: scan a guest's pass (QR on their guest page or PDF) or type its code */
+.ci{margin-top:18px;padding:16px 18px 18px;border-radius:6px;background:var(--ivory);border:1px solid color-mix(in srgb,var(--champ) 60%,transparent)}
+.ci h3{margin:0;font:400 1.35rem/1.2 var(--display)}
+.ci-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.ci-form{display:flex;gap:8px;flex:1 1 280px}
+.ci-form input{flex:1 1 140px;max-width:220px;padding:9px 12px;font:500 1.05rem/1.2 var(--text);letter-spacing:.08em;text-transform:uppercase}
+.ci-cam{position:relative;margin-top:14px;max-width:420px;border-radius:6px;overflow:hidden;background:var(--ink)}
+.ci-cam[hidden]{display:none}
+.ci-cam video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.ci-cam::after{content:"";position:absolute;inset:18% 22%;border:2px solid color-mix(in srgb,var(--ivory) 85%,transparent);border-radius:10px;box-shadow:0 0 0 999px color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
+.ci-res:empty{display:none}
+.ci-res{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:4px;border-left:4px solid var(--ok);background:color-mix(in srgb,var(--olive) 12%,var(--ivory))}
+.ci-res.warn{border-left-color:var(--champ);background:color-mix(in srgb,var(--champ) 20%,var(--ivory))}
+.ci-res.bad{border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--ivory))}
+.ci-res div{flex:1 1 220px}
+.ci-res b{display:block;font:400 1.3rem/1.2 var(--display);color:var(--merlot)}
+.ci-res span{color:var(--ink-soft)}
+td.acts .btn{margin:2px 6px 2px 0}
 .at-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:26px}
 .at-head h3{margin:0 auto 0 0;font:400 1.35rem/1.2 var(--display)}
 .at-head input{width:min(260px,100%);padding:8px 12px}
@@ -475,6 +493,16 @@ tr.arrived td:first-child span{color:var(--ok)}
   <section class="card" id="attend" data-view="attend" aria-labelledby="attend-h" hidden>
     <h2 id="attend-h">Attendance list</h2>
     <p class="lede">Guests who replied Attending, with the table each one sits at (seat them in Seat arrangement). On the day, mark who arrived, whose side received their angpao, and how many of each RSVP have a solemnisation seat. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
+    <div class="ci" id="ci">
+      <h3>Check in</h3>
+      <p class="hint">Scan the QR on a guest’s phone or printed invitation, or type the code under it. They’re marked as arrived straight away.</p>
+      <div class="ci-row">
+        <button class="btn solid" type="button" id="ci-scan">Scan QR code</button>
+        <form class="ci-form" id="ci-form"><input id="ci-code" placeholder="ABCD-EFGH" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Check-in code"><button class="btn" type="submit">Check in</button></form>
+      </div>
+      <div class="ci-cam" id="ci-cam" hidden><video id="ci-video" playsinline muted></video></div>
+      <div class="ci-res" id="ci-res" role="status" aria-live="polite"></div>
+    </div>
     <div class="at-stats" id="at-stats"></div>
     <div class="at-head">
       <h3>Guests attending</h3>
@@ -619,6 +647,11 @@ const famCell=r=>{const i=el('input',{type:'checkbox',checked:Boolean(r.family)}
     try{const res=await api('PATCH','/api/invites',{id:r.id,family:to});r.family=res.family;flash($('#r-msg'),`${r.guest_name} ${r.family?'marked as family':'is no longer marked as family'}.`);if(filter==='family')draw()}
     catch(err){i.checked=!to;flash($('#r-msg'),err.message,true)}finally{i.disabled=false}});
   return el('td',{className:'fam'},i)};
+/* a personal link replies once; Reopen lets the guest reply again from their link (their check-in code stays the same) */
+const reopen=r=>{const b=el('button',{type:'button',className:'btn mini',textContent:'Reopen reply',title:'Let this guest reply again from their link'});
+  b.addEventListener('click',async()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Clear their reply?';setTimeout(()=>{b.dataset.armed='';b.textContent='Reopen reply'},4000);return}
+    b.disabled=true;try{const {row}=await api('PATCH','/api/invites',{id:r.id,reopen:true});Object.assign(r,row);draw();flash($('#r-msg'),`${r.guest_name} can reply again from their link.`)}catch(err){flash($('#r-msg'),err.message,true);b.disabled=false}});
+  return b};
 const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
   const acc=rows.filter(r=>r.status==='Attending'),rej=rows.filter(r=>r.status==='Not Attending'),wait=rows.filter(r=>r.status==='No Response');
   const todo=acc.filter(r=>r.pax==null),todoPax=sum(todo,r=>r.max_pax);
@@ -642,7 +675,7 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
       el('td',{className:'num',textContent:r.max_pax}),
       r.status==='Attending'?paxCell(r):el('td',{className:'num',textContent:r.status==='Not Attending'?0:'–'}),
       el('td',{className:'num',textContent:r.status==='Attending'?(split(r).not??'–'):'–'}),
-      el('td',{textContent:r.name||''}),el('td',{className:'tel',textContent:r.phone||''}),link,el('td',{},del))}));
+      el('td',{textContent:r.name||''}),el('td',{className:'tel',textContent:r.phone||''}),link,el('td',{className:'acts'},...(r.status!=='No Response'&&r.url?[reopen(r)]:[]),del))}));
   if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:10,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})));labelCells($('#r-rows'));drawAttend();drawSeating()};
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
@@ -1122,6 +1155,56 @@ const drawAttend=()=>{if($('#attend').hidden)return;drawStats();
 $('#at-q').addEventListener('input',drawAttend);
 $('#at-refresh').addEventListener('click',async()=>{if(await load())flash(amsg,'Updated.')});
 $('#v-refresh').addEventListener('click',async()=>{if(await load())flash(vmsg,'Updated.');loadVenue()});
+/* ---------- check-in: the guest's pass holds "RC-ABCD-EFGH" (see /api/attendance { checkin }) ----------
+   The camera keeps scanning until it is stopped, so reception can check in one guest after another.
+   BarcodeDetector where the browser has it (Chrome on Android), else jsQR (iPhone, desktop), loaded only when needed. */
+const ciRes=$('#ci-res'),ciVideo=$('#ci-video');
+const ciCode=v=>{let c=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length===10&&c.startsWith('rc'))c=c.slice(2);return /^[a-hjkmnp-z2-9]{8}$/.test(c)?c:null};
+const ciShow=(kind,title,line,...extra)=>{ciRes.className='ci-res'+(kind?' '+kind:'');ciRes.replaceChildren(el('div',{},el('b',{textContent:title}),el('span',{textContent:line})),...extra)};
+let ciBusy=false;
+const checkIn=async raw=>{const code=ciCode(raw);if(!code)return ciShow('bad','Not a check-in code','Codes look like ABCD-EFGH, under the guest’s QR.');
+  if(ciBusy)return;ciBusy=true;
+  try{const res=await fetch('/api/attendance',{method:'POST',cache:'no-store',headers:{'x-dashboard-key':pw.value,'content-type':'application/json'},body:JSON.stringify({checkin:code})});
+    const j=await res.json().catch(()=>({}));
+    if(res.status===401)return signOut('Your session ended. Sign in again.');
+    const r=j.row,mine=r&&rows.find(x=>x.id===r.id);if(mine)Object.assign(mine,r);
+    if(res.status===404)return ciShow('bad','No guest with this code',`${code.toUpperCase().replace(/^(.{4})/,'$1-')} isn’t on the guest list. Check the code, or find them by name below.`);
+    if(res.status===409)return ciShow('bad',r.guest_name,r.status==='Not Attending'?'Replied that they can’t attend. Find them in Replies if plans changed.':'Hasn’t replied yet.');
+    if(!res.ok)throw new Error(j.error||'error');
+    const seat=`${plural(seatsOf(r),'pax','pax')}${r.table_no?`, Table ${r.table_no}`:', no table yet'}`;
+    if(navigator.vibrate)navigator.vibrate(j.already?[40,60,40]:60);
+    const undo=el('button',{type:'button',className:'btn mini',textContent:'Undo'});
+    undo.addEventListener('click',async()=>{undo.disabled=true;const row=mine||r;await patch(row,{attended:false},`${r.guest_name} marked not arrived.`);ciShow('warn',r.guest_name,'Check-in undone.')});
+    ciShow(j.already?'warn':'',r.guest_name,j.already?`Already checked in. ${seat}.`:`Checked in. ${seat}.`,...(j.already?[]:[undo]));
+    draw()}
+  catch(err){ciShow('bad','Couldn’t check in','Check the connection and try again.')}
+  finally{ciBusy=false}};
+$('#ci-form').addEventListener('submit',e=>{e.preventDefault();const i=$('#ci-code');checkIn(i.value).then(()=>{if(!ciRes.classList.contains('bad'))i.value=''})});
+let ciStream=null,ciLast='',ciAt=0,jsqrLib=null;
+const loadJsqr=()=>jsqrLib||(jsqrLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='/assets/jsqr.min.js?v=1';sc.onload=()=>ok(window.jsQR);sc.onerror=()=>{jsqrLib=null;no(new Error('load'))};document.head.append(sc)}));
+const ciStop=()=>{if(ciStream)ciStream.getTracks().forEach(t=>t.stop());ciStream=null;ciVideo.srcObject=null;$('#ci-cam').hidden=true;$('#ci-scan').textContent='Scan QR code'};
+$('#ci-scan').addEventListener('click',async()=>{if(ciStream)return ciStop();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return ciShow('bad','No camera here','Type the code under the guest’s QR instead.');
+  let detect;
+  try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code')){const bd=new BarcodeDetector({formats:['qr_code']});detect=async()=>{const r=await bd.detect(ciVideo);return r[0]&&r[0].rawValue}}
+    else{const jsQR=await loadJsqr(),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+      detect=async()=>{const w=ciVideo.videoWidth,h=ciVideo.videoHeight;if(!w)return null;const k=Math.min(1,640/Math.max(w,h));c.width=w*k|0;c.height=h*k|0;x.drawImage(ciVideo,0,0,c.width,c.height);
+        const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});return r&&r.data}}
+    ciStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+  catch(err){return ciShow('bad','Camera not available','Allow camera access for this page, or type the code under the guest’s QR.')}
+  ciVideo.srcObject=ciStream;$('#ci-cam').hidden=false;$('#ci-scan').textContent='Stop camera';await ciVideo.play().catch(()=>{});
+  const s0=ciStream;
+  const loop=async()=>{if(ciStream!==s0)return;
+    try{const v=await detect();const c=ciCode(v);
+      /* the same pass held in view is read once, not every frame */
+      if(c&&(c!==ciLast||Date.now()-ciAt>5000)){ciLast=c;ciAt=Date.now();await checkIn(c)}
+      else if(v&&!c&&Date.now()-ciAt>3000){ciAt=Date.now();ciShow('bad','Not a check-in pass','This QR isn’t from a Ryan & Crystal invitation.')}}catch(e){}
+    setTimeout(loop,180)};
+  loop()});
+/* leaving the tab stops the camera */
+document.querySelectorAll('#views button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view!=='attend')ciStop()}));
+addEventListener('pagehide',ciStop);
+
 /* CSV for printing: the action columns are empty boxes to tick by hand; no personal links */
 $('#at-csv').addEventListener('click',()=>{const box='☐',l=atRows();
   download('attendance-list.csv',[['Table','Guest','Pax','Solemnisation seats','Replied as','Contact number','Arrived','Angpao Ryan','Angpao Crystal'],

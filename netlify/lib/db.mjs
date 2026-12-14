@@ -83,6 +83,9 @@ const MIGRATIONS = [
   'ALTER TABLE submissions ADD COLUMN ceremony_pax INTEGER',
   // a ticked RSVP from before becomes "all its pax"; the tick is cleared so this only ever runs once per row
   'UPDATE submissions SET ceremony_pax = COALESCE(pax, max_pax), ceremony = NULL WHERE ceremony = 1',
+  // check-in pass: a random code per attending reply, shown as a QR on the guest page and the PDF (see checkinCode below)
+  'ALTER TABLE submissions ADD COLUMN checkin TEXT',
+  'CREATE UNIQUE INDEX IF NOT EXISTS submissions_checkin ON submissions (checkin)',
 ];
 const setup = async () => {
   await run(...SCHEMA.map((s) => [s]));
@@ -104,6 +107,35 @@ export const paxOf = (v) => { const n = Number(v); return Number.isInteger(n) &&
 
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const newId = () => Array.from({ length: 10 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
+
+// Check-in pass: 8 random characters from ALPHABET (about 40 bits), stored lowercase in submissions.checkin.
+// It is separate from the record id, so a shared photo of the QR never reveals the guest's personal link,
+// and it only means something to the password-protected dashboard (POST /api/attendance { checkin }).
+// The QR and the PDF show it as "RC-ABCD-EFGH"; parseCheckin accepts that, "ABCD EFGH", or a bare code.
+export const newCheckin = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
+export const parseCheckin = (v) => {
+  let s = String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (s.length === 10 && s.startsWith('rc')) s = s.slice(2);
+  return /^[a-hjkmnp-z2-9]{8}$/.test(s) ? s : null;
+};
+// the guest's check-in code, made the first time it is needed (attending replies only)
+export const checkinCode = async (id) => {
+  for (let i = 0; i < 3; i++) {
+    const [{ rows }] = await db(['SELECT checkin FROM submissions WHERE id = ?', [id]]);
+    if (!rows.length) return null;
+    if (rows[0].checkin) return rows[0].checkin;
+    // a clash with another guest's code (unique index) just tries a new one
+    await db(['UPDATE submissions SET checkin = ? WHERE id = ? AND checkin IS NULL', [newCheckin(), id]]).catch((e) => { if (!/unique/i.test(e.message)) throw e; });
+  }
+  return null;
+};
+
+// What a personal link may know about its own reply (GET /api/rsvp?stc= and a repeat POST): enough to show the guest page again.
+export const replyOf = async (row) => {
+  if (!row || row.status === 'No Response') return null;
+  const attending = row.status === 'Attending';
+  return { attending, name: row.name || row.guest_name, phone: row.phone || '', pax: attending ? (row.pax ?? null) : 0, at: row.responded_at || null, code: attending ? await checkinCode(row.id) : null };
+};
 
 export const baseUrl = (req) => {
   const env = Netlify.env.get('INVITE_BASE_URL');

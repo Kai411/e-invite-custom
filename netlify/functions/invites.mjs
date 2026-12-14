@@ -3,6 +3,8 @@
 //   POST   /api/invites            { guests: [{ name, pax, family? }] } -> creates "No Response" records and returns their links
 //   PATCH  /api/invites            { id, pax?, family? } -> pax: confirmed number of guests for an attending reply;
 //                                  family: true/false marks the guest as a family member (any status)
+//   PATCH  /api/invites            { id, reopen: true } -> back to "No Response" so the guest can reply again from their link
+//                                  (a personal link replies once; the guest page asks guests to contact the couple for changes)
 //   DELETE /api/invites?id=<id>    removes one record
 import { json, configured, authorised, db, cleanName, paxOf, familyOf, newId, baseUrl, inviteUrl } from '../lib/db.mjs';
 
@@ -38,6 +40,12 @@ export default async (req) => {
       // the RSVP form no longer asks for numbers: the couple call the guest, then confirm pax here
       const body = await req.json().catch(() => ({}));
       const id = String(body.id || '');
+      if (body.reopen === true) {
+        const [{ changes }] = await db(["UPDATE submissions SET status = 'No Response', pax = NULL, responded_at = NULL, attended = NULL WHERE id = ?", [id]]);
+        if (!changes) return json({ error: 'not_found' }, 404);
+        const [{ rows: [row] }] = await db(['SELECT * FROM submissions WHERE id = ?', [id]]);
+        return json({ ok: true, id, row });
+      }
       const hasPax = body.pax !== undefined && body.pax !== null;
       const hasFamily = typeof body.family === 'boolean' || body.family === 0 || body.family === 1;
       const pax = paxOf(body.pax);
