@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   ceremony     INTEGER,                          -- old yes/no solemnisation tick, converted to ceremony_pax and cleared
   ceremony_pax INTEGER,                          -- solemnisation seats for this RSVP, 0 to its pax (80 pax max in total)
   table_no     INTEGER,                          -- reception table, 1 to 20 (10 seats each)
+  checkin      TEXT,                             -- check-in pass code (8 characters), the QR on the guest page and PDF
   created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   responded_at TEXT
 );
@@ -40,5 +41,8 @@ CREATE TABLE IF NOT EXISTS settings (
 --   ALTER TABLE submissions ADD COLUMN ceremony INTEGER;
 --   ALTER TABLE submissions ADD COLUMN table_no INTEGER;
 --   ALTER TABLE submissions ADD COLUMN ceremony_pax INTEGER;
+-- and before the check-in QR:
+--   ALTER TABLE submissions ADD COLUMN checkin TEXT;
+--   CREATE UNIQUE INDEX IF NOT EXISTS submissions_checkin ON submissions (checkin);
 -- The seating plan's layout is the settings key 'venue' (see netlify/lib/venue.mjs).
 -- (the functions run these themselves and ignore them if the column is already there)

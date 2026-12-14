@@ -397,6 +397,25 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .g-foot{text-align:center;padding:36px 20px calc(48px + env(safe-area-inset-bottom,0px))}
 .g-foot a{color:var(--merlot)}
 .btn.dark{border-color:var(--merlot);color:var(--merlot)}
+/* a personal link that has replied: the form gives way to a link to the guest page */
+.replied{display:grid;justify-items:center;gap:12px;margin:28px auto 0;max-width:30em;padding:26px 22px 24px;text-align:center;background:#fbf8f1;border-radius:6px;box-shadow:0 0 0 1.2px color-mix(in srgb,var(--ink) 30%,transparent),0 14px 28px color-mix(in srgb,var(--olive-deep) 14%,transparent);outline:1.3px dashed var(--champ);outline-offset:-7px}
+.replied[hidden]{display:none}
+.rsvp form[hidden]{display:none}
+.replied-k{margin:0;font:400 .8125rem/1.3 var(--text);letter-spacing:.18em;text-transform:uppercase;color:var(--olive-deep)}
+.replied-s{margin:0;font:400 1.35rem/1.3 var(--display);color:var(--merlot);text-wrap:balance}
+.replied .btn{margin-top:4px}
+.replied-n,.g-amend{margin:2px 0 0;font:italic 400 1.05rem/1.4 var(--text);color:var(--ink-soft)}
+.g-top .g-amend{margin-top:14px}
+/* check-in pass on the guest page: the QR reception scans from the dashboard */
+.pass{display:grid;grid-template-columns:auto;justify-items:center;gap:14px;margin:26px auto 0;max-width:23rem;padding:22px 20px 20px;background:#fbf8f1;border-radius:6px;text-align:center;box-shadow:0 0 0 1.2px color-mix(in srgb,var(--ink) 30%,transparent),0 14px 28px color-mix(in srgb,var(--olive-deep) 16%,transparent);outline:1.3px dashed var(--champ);outline-offset:-7px}
+.pass[hidden]{display:none}
+.pass-qr{width:168px;aspect-ratio:1;background:#fffdf8;border-radius:4px}
+.pass-qr svg{display:block;width:100%;height:100%}
+.pass-qr:empty{background:repeating-linear-gradient(45deg,var(--ivory-2) 0 6px,#fffdf8 6px 12px)}
+.pass-k{margin:0;font:400 .8125rem/1.3 var(--text);letter-spacing:.18em;text-transform:uppercase;color:var(--olive-deep)}
+.g-top .pass-code{margin:4px 0 0;font:400 1.6rem/1.1 var(--display);letter-spacing:.08em;color:var(--merlot);font-variant-numeric:lining-nums}
+.g-top .pass-n{margin:8px auto 0;max-width:19em;font-size:1rem;color:var(--ink-soft);text-wrap:pretty}
+@media (min-width:560px){.pass{grid-template-columns:auto 1fr;justify-items:start;text-align:start;max-width:30rem;gap:22px;padding:22px 26px 22px 22px;align-items:center}.g-top .pass-n{margin-left:0}}
 
 /* loader */
 .loader{display:none}
@@ -706,6 +725,12 @@ footer .btn{color:var(--ivory)}
         <p class="err" id="err" role="alert"></p>
         <button class="btn solid" type="submit">Send my reply</button>
       </form>
+      <div class="replied" id="replied" role="status" hidden>
+        <p class="replied-k">Your reply is in</p>
+        <p class="replied-s" id="replied-s">Thank you for replying.</p>
+        <a class="btn solid" href="#guest">View your reply</a>
+        <p class="replied-n">Contact us for any ammendments</p>
+      </div>
     </div>
   </section>
 
@@ -724,6 +749,15 @@ footer .btn{color:var(--ivory)}
     <h1 id="g-title">Thank you</h1>
     <p id="g-sub">Your reply is with Ryan &amp; Crystal. Everything you need for the day is below.</p>
     <dl class="receipt" id="g-receipt"></dl>
+    <div class="pass" id="g-pass" hidden>
+      <div class="pass-qr" id="g-qr" role="img" aria-label="Your check-in QR code"></div>
+      <div>
+        <p class="pass-k">Check-in pass</p>
+        <p class="pass-code" id="g-code"></p>
+        <p class="pass-n">Show this at reception on the day, on your phone or on your saved invitation, and we’ll welcome you straight in.</p>
+      </div>
+    </div>
+    <p class="g-amend" id="g-amend" hidden>Contact us for any ammendments</p>
     <div class="unsent" id="g-unsent" role="status" hidden><p>Your reply is saved on this device, but it didn’t reach Ryan &amp; Crystal yet. Please check your connection and try again.</p><button class="btn" type="button" id="resend">Send again</button></div>
   </header>
   <div class="band paper" style="padding-top:44px">
@@ -848,7 +882,9 @@ const INVITE=(()=>{const q=new URLSearchParams(location.search);
     const hi=$('#ldhi');if(hi){hi.textContent=`Dear ${g}`;hi.hidden=false;$('#ldnote').textContent='Your invitation is opening'}tag()};
   setMax(max);setGuest(guest);
   const inv={get max(){return max},guest,id,ok};
-  if(id&&!ok)fetch('/api/rsvp?stc='+encodeURIComponent(id),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.max_pax){setMax(d.max_pax);if(d.guest_name&&d.guest_name!==guest){inv.guest=d.guest_name;setGuest(d.guest_name)}}}).catch(()=>{});
+  /* a personal link always asks the guest list: for the saved max when the link was edited, and for the reply if there already is one */
+  inv.saved=id?fetch('/api/rsvp?stc='+encodeURIComponent(id),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
+  if(!ok)inv.saved.then(d=>{if(d&&d.max_pax){setMax(d.max_pax);if(d.guest_name&&d.guest_name!==guest){inv.guest=d.guest_name;setGuest(d.guest_name)}}});
   return inv})();
 
 /* hand-drawn patch style shared by every scene: a fill with an ivory patch edge, a dashed stitch just inside,
@@ -1216,6 +1252,21 @@ count();setInterval(count,1000);
 const f=$('#f');
 const KEY='atlas-of-us-rsvp';let rsvp=null;
 try{rsvp=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+/* one device can open several personal links: a reply kept here belongs only to the link it was sent from */
+if(rsvp&&INVITE.id&&rsvp.id!==INVITE.id)rsvp=null;
+const keep=()=>{try{rsvp?localStorage.setItem(KEY,JSON.stringify(rsvp)):localStorage.removeItem(KEY)}catch(e){}};
+const fmtAt=v=>{const d=new Date(v||'');return isNaN(d)?'':d.toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
+/* the reply as the guest list has it (GET /api/rsvp?stc=, or a repeat send) */
+const fromServer=r=>({id:INVITE.id,name:r.name,phone:r.phone||'',attending:Boolean(r.attending),pax:r.attending?(r.pax||1):0,at:fmtAt(r.at)||(rsvp&&rsvp.at)||'',code:r.code||null,sent:true});
+/* a personal link replies once: after that the form gives way to a link to the guest page (the couple can reopen it from the dashboard) */
+const replied=()=>Boolean(INVITE.id&&rsvp&&rsvp.sent);
+const showReplied=()=>{const on=replied();f.hidden=on;$('#replied').hidden=!on;$('#rsvpby').parentNode.hidden=on;if(!on)return;
+  $('#replied-s').textContent=rsvp.attending?`You joyfully accepted${rsvp.pax>1?` for ${rsvp.pax} guests`:''}.`:'You let us know you can’t make it.'};
+showReplied();
+INVITE.saved.then(d=>{if(!d)return;
+  if(d.reply){rsvp=fromServer(d.reply);keep()}
+  else if(rsvp&&rsvp.sent){rsvp=null;keep()}/* reopened by the couple */
+  showReplied();if(location.hash==='#guest')route(false)});
 $$('input[name=att]').forEach(r=>r.addEventListener('change',()=>{const no=f.att.value==='no';$('#gswrap').hidden=no;$('#rsvpnote').textContent=no?'Thank you for letting us know. A number is optional if you’re not able to join us.':'We’ll reach out to you personally about any dietary needs.'}));
 /* a contact number: digits with optional +, spaces, dashes or brackets */
 const phoneOk=v=>/^\+?[\d\s()\-]{7,24}$/.test(v)&&(v.match(/\d/g)||[]).length>=7;
@@ -1223,13 +1274,17 @@ f.addEventListener('submit',e=>{e.preventDefault();const nm=$('#nm'),ph=$('#ph')
   if(!nm.value.trim()){$('#err').textContent='Please add your name.';nm.focus();return}
   if((yes||phone)&&!phoneOk(phone)){$('#err').textContent='Please add a contact number we can reach you on.';ph.focus();return}
   $('#err').textContent='';
-  rsvp={name:nm.value.trim(),phone,attending:yes,pax:yes?Math.min(+$('#gs').value||1,INVITE.max||5):0,at:new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
+  rsvp={id:INVITE.id,name:nm.value.trim(),phone,attending:yes,pax:yes?Math.min(+$('#gs').value||1,INVITE.max||5):0,at:new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
   const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
-  sendRsvp().finally(()=>{btn.disabled=false;btn.textContent='Send my reply';location.hash='guest'})});
+  sendRsvp().finally(()=>{btn.disabled=false;btn.textContent='Send my reply';showReplied();location.hash='guest'})});
 const sendRsvp=()=>{const body={id:INVITE.id,att:rsvp.attending?'yes':'no',nm:rsvp.name,ph:rsvp.phone||'',gs:rsvp.attending?(rsvp.pax||1):0,guest:INVITE.guest||'',max:INVITE.max||'',hp:f['bot-field'].value};
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
   return fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal})
-    .then(r=>{rsvp.sent=r.ok}).catch(()=>{rsvp.sent=false}).finally(()=>{clearTimeout(t);try{localStorage.setItem(KEY,JSON.stringify(rsvp))}catch(e){}const u=$('#g-unsent');if(u)u.hidden=rsvp.sent!==false})};
+    .then(async r=>{const j=await r.json().catch(()=>({}));
+      /* already replied from this link (another device, or a send that got through before): show that reply */
+      if(r.status===409&&j.reply){rsvp=fromServer(j.reply);return}
+      rsvp.sent=r.ok;if(r.ok&&j.code)rsvp.code=j.code})
+    .catch(()=>{rsvp.sent=false}).finally(()=>{clearTimeout(t);keep();showReplied();if(document.body.classList.contains('on-guest'))showGuest()})};
 $('#resend').addEventListener('click',e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sending…';sendRsvp().finally(()=>{b.disabled=false;b.textContent='Send again'})});
 const showGuest=()=>{
   const first=rsvp.name.split(/\s+/)[0];
@@ -1238,7 +1293,21 @@ const showGuest=()=>{
   const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],['Name',rsvp.name],...(rsvp.attending&&rsvp.pax?[['Guests',`${rsvp.pax} attending`]]:[]),...(rsvp.phone?[['Contact number',rsvp.phone]]:[])];
   $('#g-unsent').hidden=rsvp.sent!==false;
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  $('#g-amend').hidden=!replied();
+  const pass=$('#g-pass'),qr=$('#g-qr');pass.hidden=!(rsvp.attending&&rsvp.code);
+  if(!pass.hidden){$('#g-code').textContent=passCode(rsvp.code);qr.hidden=false;
+    if(qr.dataset.code!==rsvp.code){qr.replaceChildren();loadQr().then(()=>{qr.innerHTML=qrSvg(passText(rsvp.code));qr.dataset.code=rsvp.code}).catch(()=>{qr.hidden=true})}}
 };
+/* check-in pass: the QR holds "RC-ABCD-EFGH". The dashboard's Attendance list scans it (or takes the code typed in) and marks the guest arrived.
+   The code is separate from the personal link, so a shared photo of the pass can't open or change the invitation. */
+const passCode=c=>String(c).toUpperCase().replace(/^(.{4})/,'$1-'),passText=c=>'RC-'+passCode(c);
+let qrLib=null;
+const loadQr=()=>qrLib||(qrLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/qrcode.min.js?v=1';s.onload=()=>ok(window.qrcode);s.onerror=()=>{qrLib=null;no(new Error('load'))};document.head.append(s)}));
+/* modules of the QR (error correction M), quiet zone included */
+const qrGrid=text=>{const q=qrcode(0,'M');q.addData(text);q.make();return q};
+const qrSvg=text=>{const q=qrGrid(text),n=q.getModuleCount(),z=n+8;let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c)){let e=c;while(e+1<n&&q.isDark(r,e+1))e++;d+=`M${c+4} ${r+4}h${e-c+1}v1h-${e-c+1}z`;c=e}
+  return `<svg viewBox="0 0 ${z} ${z}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${z}" height="${z}" fill="#fffdf8"/><path d="${d}" fill="#33141f"/></svg>`};
 const isImg=v=>v&&/^(https:\/\/|\.?\/|[\w-]+\/|[\w-]+\.)/.test(v);
 /* the loader is kept (hidden) after the first load so it can cover the page again when the guest comes back from the full gallery */
 const hideLoader=()=>{const L=$('#loader');setTimeout(()=>L.classList.add('done'),250);setTimeout(()=>{L.hidden=true},1300)};
@@ -1319,43 +1388,81 @@ $('#mapdots').innerHTML=out;
 let pdfLib=null;
 const loadPdf=()=>pdfLib||(pdfLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>ok(window.jspdf.jsPDF);s.onerror=()=>{pdfLib=null;no(new Error('load'))};document.head.append(s)}));
 const hex=v=>{const h=getComputedStyle(root).getPropertyValue(v).trim().replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
-const buildPdf=JsPDF=>{
-  const doc=new JsPDF({unit:'mm',format:'a5'}),W=148,H=210;
-  const M=hex('--merlot'),MD=hex('--merlot-deep'),O=hex('--olive'),I=hex('--ivory'),C=hex('--champ'),K=hex('--ink'),KS=hex('--ink-soft');
-  doc.setFillColor(...MD);doc.rect(0,0,W,H,'F');
-  const x=12,y=12,w=W-24,mainH=128,stubY=y+mainH,stubH=58;
-  doc.setFillColor(...I);doc.rect(x,y,w,mainH,'F');doc.rect(x,stubY,w,stubH,'F');
-  doc.setDrawColor(...C);doc.setLineWidth(.5);doc.rect(x+8,y+8,w-16,mainH-12);doc.setLineWidth(.2);doc.rect(x+9.6,y+9.6,w-19.2,mainH-15.2);
-  doc.setLineWidth(.5);doc.rect(x+8,stubY+4,w-16,stubH-12);
-  doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(x+8,stubY,x+w-8,stubY);
-  const cxm=W/2;doc.setTextColor(...O);doc.setFont('times','italic');doc.setFontSize(11);doc.text('Rooted in Love, Guided by Grace',cxm,y+22,{align:'center'});
-  doc.setTextColor(...M);doc.setFont('times','normal');doc.setFontSize(19);doc.text('A JOURNEY IN BLOOM',cxm,y+32,{align:'center'});
-  doc.setFontSize(34);doc.text('RYAN',cxm,y+50,{align:'center'});doc.setFontSize(18);doc.text('&',cxm,y+59,{align:'center'});doc.setFontSize(34);doc.text('CRYSTAL',cxm,y+73,{align:'center'});doc.setCharSpace(0);
-  const leaf=(lx,ly,a,flip)=>{doc.setFillColor(...O);for(let k=0;k<5;k++){const yy=ly-k*5;doc.ellipse(lx+(k%2?3:-3)*flip,yy,3.4,1.1,'F')}doc.setDrawColor(...O);doc.setLineWidth(.3);doc.line(lx,ly+3,lx,ly-22)};
-  leaf(x+18,y+66,0,1);leaf(x+w-18,y+66,0,-1);
-  doc.setFillColor(...M);doc.rect(x+12,y+80,w-24,1,'F');
-  doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(x+12,y+102,x+w-12,y+102);doc.line(x+46,y+82,x+46,y+102);doc.line(x+w-46,y+82,x+w-46,y+102);
-  doc.setTextColor(...K);doc.setFont('times','italic');doc.setFontSize(11);doc.text(['Saturday','from half past nine'],x+29,y+90,{align:'center'});
-  doc.setTextColor(...M);doc.setFont('times','normal');doc.setFontSize(30);doc.text('17',cxm,y+97,{align:'center'});
-  doc.setFontSize(12);doc.text(['JULY','2027'],x+w-29,y+90,{align:'center'});
-  doc.setFontSize(15);doc.text('K’Seena House',cxm,y+112,{align:'center'});
-  doc.setTextColor(...KS);doc.setFontSize(10);doc.text('Solemnization 10:15 am. Reception from 11:30 am.',cxm,y+118,{align:'center'});
-  doc.setDrawColor(...C);doc.setLineWidth(.4);doc.circle(x+24,stubY+23,10);doc.setLineWidth(.2);doc.circle(x+24,stubY+23,11.5);
-  doc.setTextColor(...M);doc.setFontSize(13);doc.text('R&C',x+24,stubY+25,{align:'center'});
-  const sx=x+42;doc.setFontSize(15);doc.setCharSpace(.5);
-  doc.text(rsvp.attending?'ATTENDING':'WITH LOVE',sx,stubY+15);doc.setCharSpace(0);
-  doc.setTextColor(...K);doc.setFontSize(11);doc.text(`Reserved for ${rsvp.name}`,sx,stubY+22,{maxWidth:w-56});
-  doc.setTextColor(...KS);doc.setFontSize(9.5);
-  const lines=[rsvp.attending?`Joyfully accepts${rsvp.pax?`, ${rsvp.pax} attending`:''}`:'Regretfully declines',...(rsvp.phone?[rsvp.phone]:[]),`Replied ${rsvp.at}`];
-  doc.text(lines,sx,stubY+28,{maxWidth:w-56,lineHeightFactor:1.35});
-  doc.setTextColor(...C);doc.setFont('times','italic');doc.setFontSize(10);doc.text('Dress code: garden formal in merlot, olive, champagne or ivory.',cxm,H-8,{align:'center'});
+/* the PDF uses the invitation's own fonts: TTF copies of Marcellus and EB Garamond (Latin subset) in assets/fonts/pdf, fetched only when a guest saves */
+let pdfFonts=null;
+const loadPdfFonts=()=>pdfFonts||(pdfFonts=Promise.all(['marcellus','eb-garamond','eb-garamond-italic'].map(n=>fetch(`/assets/fonts/pdf/${n}.ttf`).then(r=>{if(!r.ok)throw new Error('font');return r.arrayBuffer()})
+  .then(b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}))).catch(()=>{pdfFonts=null;return null}));
+/* the doodle flowers from the page, drawn to a PNG for the PDF (same symbols, colours resolved from the page) */
+const flowerArt=(w,h,uses,scale=6)=>new Promise(ok=>{const xs=new XMLSerializer(),cs=getComputedStyle(root);
+  const defs=['df-bloom','df-daisy','df-tiny','df-tulip','df-leaf','sprig'].map(i=>{const e=document.getElementById(i);return e?xs.serializeToString(e):''}).join('');
+  const vars=['--merlot','--merlot-deep','--olive','--olive-deep','--ivory','--champ','--ink','--blush'].map(v=>`${v}:${cs.getPropertyValue(v).trim()}`).join(';');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w*scale}" height="${h*scale}" viewBox="0 0 ${w} ${h}" style="${vars}"><defs>${defs}</defs>${uses}</svg>`;
+  const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/png'))}catch(e){ok(null)}};
+  im.onerror=()=>ok(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+const GARLAND=`<use href="#sprig" x="4" y="30" width="112" height="26"/>
+  <use href="#df-leaf" x="14" y="16" width="26" height="26" style="--pc:var(--olive)" transform="rotate(-38 27 29)"/>
+  <use href="#df-leaf" x="80" y="16" width="26" height="26" style="--pc:var(--olive)" transform="translate(120 0) scale(-1 1) rotate(-38 27 29)"/>
+  <use href="#df-tiny" x="31" y="20" width="18" height="18" style="--pc:color-mix(in srgb,var(--merlot) 50%,var(--ivory))"/>
+  <use href="#df-tiny" x="71" y="20" width="18" height="18" style="--pc:color-mix(in srgb,var(--merlot) 50%,var(--ivory))"/>
+  <use href="#df-bloom" x="38" y="6" width="28" height="28" style="--pc:var(--blush)"/>
+  <use href="#df-daisy" x="56" y="4" width="28" height="28" style="--pc:var(--ivory);--ps:color-mix(in srgb,var(--champ) 70%,transparent)"/>
+  <use href="#df-tulip" x="50" y="14" width="22" height="22" style="--pc:var(--merlot)"/>`;
+const buildPdf=async JsPDF=>{
+  const [fonts,art,qr]=await Promise.all([loadPdfFonts(),flowerArt(120,60,GARLAND),rsvp.attending&&rsvp.code?loadQr().then(()=>qrGrid(passText(rsvp.code))).catch(()=>null):null]);
+  const doc=new JsPDF({unit:'mm',format:'a5'}),W=148,H=210,cx=W/2;
+  const M=hex('--merlot'),O=hex('--olive'),OD=hex('--olive-deep'),C=hex('--champ'),K=hex('--ink'),KS=hex('--ink-soft'),PAPER=[251,247,238];
+  /* fonts: the page's own, or the PDF's built-in Times if they couldn't load */
+  let D='times',T='times',TI=['times','italic'];
+  if(fonts){[['Marcellus','marcellus','normal'],['Garamond','eb-garamond','normal'],['Garamond','eb-garamond-italic','italic']].forEach(([fam,file,st],i)=>{doc.addFileToVFS(file+'.ttf',fonts[i]);doc.addFont(file+'.ttf',fam,st)});D='Marcellus';T='Garamond';TI=['Garamond','italic']}
+  const font=(f,size,col,st='normal')=>{doc.setFont(f,st);doc.setFontSize(size);doc.setTextColor(...col)};
+  const ctext=(str,y,o={})=>doc.text(str,o.x??cx,y,{align:'center',...o});
+  /* paper, a champagne frame with a stitched line inside (the patch look) */
+  doc.setFillColor(...PAPER);doc.rect(0,0,W,H,'F');
+  doc.setDrawColor(...C);doc.setLineWidth(.6);doc.roundedRect(7,7,W-14,H-14,2,2);
+  doc.setLineWidth(.25);doc.setLineDashPattern([1.4,1.1],0);doc.roundedRect(9.5,9.5,W-19,H-19,1.4,1.4);doc.setLineDashPattern([],0);
+  /* header: garland, tagline, names */
+  if(art)doc.addImage(art,'PNG',cx-26,12,52,26);
+  font(TI[0],11,O,TI[1]);ctext('Rooted in Love, Guided by Grace',art?44:30);
+  font(D,8.5,OD);doc.setCharSpace(1.4);ctext('A JOURNEY IN BLOOM',art?50:36,{x:cx+.7});doc.setCharSpace(0);
+  font(D,36,M);ctext('Ryan',art?65:58);
+  font(TI[0],18,C,TI[1]);ctext('&',art?73:67);
+  font(D,36,M);ctext('Crystal',art?86:81);
+  font(TI[0],11,KS,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,art?95:90,{align:'center',maxWidth:96,lineHeightFactor:1.25});
+  /* date row: Saturday | 17 | July 2027 */
+  const dy=art?113:106;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
+  font(D,9,K);doc.setCharSpace(1.2);ctext('SATURDAY',dy+2.6,{x:(24+cx-15)/2+.6});ctext('JULY 2027',dy+2.6,{x:(cx+15+W-24)/2+.6});doc.setCharSpace(0);
+  font(D,24,M);ctext('17',dy+5);
+  font(D,15,M);ctext('K’Seena House',dy+18);
+  font(T,10,KS);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+24);
+  font(TI[0],10,O,TI[1]);ctext('Dress code: garden formal in merlot, olive, champagne or ivory',dy+29.5);
+  /* perforation with a notch on each side, then the pass */
+  const py=art?150:143;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.setLineDashPattern([1.2,1.4],0);doc.line(14,py,W-14,py);doc.setLineDashPattern([],0);
+  doc.setFillColor(...PAPER);[7,W-7].forEach(x=>{doc.circle(x,py,3.2,'F');doc.setDrawColor(...C);doc.setLineWidth(.6);doc.circle(x,py,3.2,'S')});
+  doc.setFillColor(...PAPER);doc.rect(0,py-4,3.8,8,'F');doc.rect(W-3.8,py-4,3.8,8,'F');
+  const top=py+9,lx=18,right=W-18,qs=32;
+  const who=INVITE.guest||rsvp.name;
+  font(D,8,OD);doc.setCharSpace(1.3);doc.text(rsvp.attending?(qr?'CHECK-IN PASS':'ATTENDING'):'WITH LOVE',lx,top+2);doc.setCharSpace(0);
+  font(TI[0],10.5,KS,TI[1]);doc.text('Reserved for',lx,top+9);
+  font(D,16,M);const nl=doc.splitTextToSize(who,right-qs-8-lx).slice(0,2);doc.text(nl,lx,top+16,{lineHeightFactor:1.1});
+  const ny=top+16+(nl.length-1)*6.5;
+  font(T,10.5,K);const lines=[rsvp.attending?`Joyfully accepts${rsvp.pax?`, ${rsvp.pax} ${rsvp.pax>1?'guests':'guest'}`:''}`:'Regretfully declines',...(rsvp.name&&rsvp.name!==who?[`Replied as ${rsvp.name}`]:[]),...(rsvp.phone?[rsvp.phone]:[]),...(rsvp.at?[`Replied ${rsvp.at}`]:[])];
+  doc.text(lines,lx,ny+6.5,{lineHeightFactor:1.3,maxWidth:right-qs-8-lx});
+  const qx=right-qs,qy=top-2;
+  if(qr){/* the QR on a white tile: dark modules merged into runs per row */
+    const n=qr.getModuleCount(),m=(qs-4)/n;doc.setFillColor(255,253,248);doc.setDrawColor(...C);doc.setLineWidth(.25);doc.roundedRect(qx,qy,qs,qs,1.2,1.2,'FD');doc.setFillColor(...K);
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c)){let e=c;while(e+1<n&&qr.isDark(r,e+1))e++;doc.rect(qx+2+c*m,qy+2+r*m,(e-c+1)*m+.02,m+.02,'F');c=e}
+    font(D,10,M);doc.setCharSpace(.8);ctext(passCode(rsvp.code),qy+qs+5,{x:qx+qs/2+.4});doc.setCharSpace(0);
+    font(TI[0],8.5,KS,TI[1]);ctext('Show at reception',qy+qs+9.5,{x:qx+qs/2})}
+  else{/* no pass (declined, or the reply hasn't reached the guest list yet): the monogram */
+    const mx=qx+qs/2,my=qy+qs/2;doc.setDrawColor(...C);doc.setLineWidth(.4);doc.circle(mx,my,13);doc.setLineWidth(.2);doc.circle(mx,my,14.6);
+    font(D,15,M);ctext('R&C',my+2,{x:mx})}
   return doc;
 };
 let dl=null;
 if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
 $('#savepdf').addEventListener('click',async()=>{const msg=$('#savemsg'),btn=$('#savepdf');if(!rsvp)return;
   btn.disabled=true;msg.textContent='Preparing your keepsake…';
-  try{const JsPDF=await loadPdf();const doc=buildPdf(JsPDF);const name=`Ryan-and-Crystal-invitation-${rsvp.name.replace(/[^\w]+/g,'-')}.pdf`;
+  try{const JsPDF=await loadPdf();const doc=await buildPdf(JsPDF);const name=`Ryan-and-Crystal-invitation-${rsvp.name.replace(/[^\w]+/g,'-')}.pdf`;
     const d=dl||(window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]):null);
     if(d){await d.save({filename:name,data:doc.output('blob')});msg.textContent='Saved. See you in the garden.'}
     else{doc.save(name);msg.textContent='Your PDF is downloading.'}}
