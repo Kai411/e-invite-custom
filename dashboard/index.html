@@ -236,7 +236,10 @@ td.fam,th.fam{text-align:center}
 .ci h3{margin:0;font:400 1.35rem/1.2 var(--display)}
 .ci-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .ci-form{display:flex;gap:8px;flex:1 1 280px}
-.ci-form input{flex:1 1 140px;max-width:220px;padding:9px 12px;font:500 1.05rem/1.2 var(--text);letter-spacing:.08em;text-transform:uppercase}
+.ci-form input{flex:1 1 160px;max-width:260px;padding:9px 12px;font:500 1.05rem/1.2 var(--text)}
+.ci-res ul{flex:1 1 100%;list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
+.ci-res li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:4px;background:color-mix(in srgb,var(--ivory) 60%,white)}
+.ci-res li small{display:block;color:var(--ink-soft)}
 .ci-cam{position:relative;margin-top:14px;max-width:420px;border-radius:6px;overflow:hidden;background:var(--ink)}
 .ci-cam[hidden]{display:none}
 .ci-cam video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
@@ -495,10 +498,10 @@ tr.arrived td:first-child span{color:var(--ok)}
     <p class="lede">Guests who replied Attending, with the table each one sits at (seat them in Seat arrangement). On the day, mark who arrived, whose side received their angpao, and how many of each RSVP have a solemnisation seat. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
     <div class="ci" id="ci">
       <h3>Check in</h3>
-      <p class="hint">Scan the QR on a guest’s phone or printed invitation, or type the code under it. They’re marked as arrived straight away.</p>
+      <p class="hint">Scan the QR on a guest’s phone or printed invitation, or type the code under it, and they’re marked as arrived straight away. Guests without their pass can simply give their name: type it here and press Check in on the right one.</p>
       <div class="ci-row">
         <button class="btn solid" type="button" id="ci-scan">Scan QR code</button>
-        <form class="ci-form" id="ci-form"><input id="ci-code" placeholder="ABCD-EFGH" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Check-in code"><button class="btn" type="submit">Check in</button></form>
+        <form class="ci-form" id="ci-form"><input id="ci-code" placeholder="Code or guest name" maxlength="48" autocomplete="off" spellcheck="false" aria-label="Check-in code or guest name"><button class="btn" type="submit">Check in</button></form>
       </div>
       <div class="ci-cam" id="ci-cam" hidden><video id="ci-video" playsinline muted></video></div>
       <div class="ci-res" id="ci-res" role="status" aria-live="polite"></div>
@@ -1162,12 +1165,13 @@ const ciRes=$('#ci-res'),ciVideo=$('#ci-video');
 const ciCode=v=>{let c=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length===10&&c.startsWith('rc'))c=c.slice(2);return /^[a-hjkmnp-z2-9]{8}$/.test(c)?c:null};
 const ciShow=(kind,title,line,...extra)=>{ciRes.className='ci-res'+(kind?' '+kind:'');ciRes.replaceChildren(el('div',{},el('b',{textContent:title}),el('span',{textContent:line})),...extra)};
 let ciBusy=false;
-const checkIn=async raw=>{const code=ciCode(raw);if(!code)return ciShow('bad','Not a check-in code','Codes look like ABCD-EFGH, under the guest’s QR.');
+const checkIn=async(raw,fromCam)=>{const code=ciCode(raw);if(!code)return ciShow('bad','Not a check-in code','Codes look like ABCD-EFGH, under the guest’s QR.');
   if(ciBusy)return;ciBusy=true;
   try{const res=await fetch('/api/attendance',{method:'POST',cache:'no-store',headers:{'x-dashboard-key':pw.value,'content-type':'application/json'},body:JSON.stringify({checkin:code})});
     const j=await res.json().catch(()=>({}));
     if(res.status===401)return signOut('Your session ended. Sign in again.');
     const r=j.row,mine=r&&rows.find(x=>x.id===r.id);if(mine)Object.assign(mine,r);
+    if(res.status===404&&!fromCam&&/[a-z]/i.test(raw)&&rows.some(x=>x.status==='Attending'&&(x.guest_name+' '+(x.name||'')).toLowerCase().includes(String(raw).trim().toLowerCase())))return byName(raw);
     if(res.status===404)return ciShow('bad','No guest with this code',`${code.toUpperCase().replace(/^(.{4})/,'$1-')} isn’t on the guest list. Check the code, or find them by name below.`);
     if(res.status===409)return ciShow('bad',r.guest_name,r.status==='Not Attending'?'Replied that they can’t attend. Find them in Replies if plans changed.':'Hasn’t replied yet.');
     if(!res.ok)throw new Error(j.error||'error');
@@ -1179,7 +1183,18 @@ const checkIn=async raw=>{const code=ciCode(raw);if(!code)return ciShow('bad','N
     draw()}
   catch(err){ciShow('bad','Couldn’t check in','Check the connection and try again.')}
   finally{ciBusy=false}};
-$('#ci-form').addEventListener('submit',e=>{e.preventDefault();const i=$('#ci-code');checkIn(i.value).then(()=>{if(!ciRes.classList.contains('bad'))i.value=''})});
+/* no pass to hand: find the guest by the invitation name or the name they replied with, then check in the right one */
+const byName=q=>{const f=q.trim().toLowerCase();if(f.length<2)return ciShow('bad','Type a little more','At least two letters of the guest’s name, or their code.');
+  const all=rows.filter(r=>r.guest_name.toLowerCase().includes(f)||(r.name||'').toLowerCase().includes(f)),hits=all.filter(r=>r.status==='Attending').sort((a,b)=>a.guest_name.localeCompare(b.guest_name)).slice(0,8);
+  if(!hits.length)return ciShow('bad','No attending guest by that name',all.length?`${all[0].guest_name} ${all[0].status==='Not Attending'?'replied that they can’t attend':'hasn’t replied yet'}.`:'Check the spelling, or try part of the name.');
+  const list=el('ul',{},...hits.map(r=>{const b=el('button',{type:'button',className:'btn mini'+(r.attended?'':' solid'),textContent:r.attended?'Arrived':'Check in',disabled:Boolean(r.attended)});
+    b.setAttribute('aria-label',`Check in ${r.guest_name}`);
+    b.addEventListener('click',async()=>{b.disabled=true;await patch(r,{attended:true});if(r.attended){$('#ci-code').value='';ciShow('',r.guest_name,`Checked in. ${plural(seatsOf(r),'pax','pax')}${r.table_no?`, Table ${r.table_no}`:', no table yet'}.`)}else b.disabled=false});
+    return el('li',{},el('span',{},r.guest_name,el('small',{textContent:[r.name&&r.name!==r.guest_name?`Replied as ${r.name}`:'',plural(seatsOf(r),'pax','pax'),r.table_no?`Table ${r.table_no}`:''].filter(Boolean).join(' · ')})),b)}));
+  ciShow('warn',hits.length===1?'1 guest found':`${hits.length} guests found`,'Check in the right one.',list)};
+$('#ci-form').addEventListener('submit',e=>{e.preventDefault();const i=$('#ci-code'),v=i.value;
+  if(!ciCode(v))return byName(v);
+  checkIn(v).then(()=>{if(!ciRes.classList.contains('bad'))i.value=''})});
 let ciStream=null,ciLast='',ciAt=0,jsqrLib=null;
 const loadJsqr=()=>jsqrLib||(jsqrLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='/assets/jsqr.min.js?v=1';sc.onload=()=>ok(window.jsQR);sc.onerror=()=>{jsqrLib=null;no(new Error('load'))};document.head.append(sc)}));
 const ciStop=()=>{if(ciStream)ciStream.getTracks().forEach(t=>t.stop());ciStream=null;ciVideo.srcObject=null;$('#ci-cam').hidden=true;$('#ci-scan').textContent='Scan QR code'};
@@ -1197,7 +1212,7 @@ $('#ci-scan').addEventListener('click',async()=>{if(ciStream)return ciStop();
   const loop=async()=>{if(ciStream!==s0)return;
     try{const v=await detect();const c=ciCode(v);
       /* the same pass held in view is read once, not every frame */
-      if(c&&(c!==ciLast||Date.now()-ciAt>5000)){ciLast=c;ciAt=Date.now();await checkIn(c)}
+      if(c&&(c!==ciLast||Date.now()-ciAt>5000)){ciLast=c;ciAt=Date.now();await checkIn(c,true)}
       else if(v&&!c&&Date.now()-ciAt>3000){ciAt=Date.now();ciShow('bad','Not a check-in pass','This QR isn’t from a Ryan & Crystal invitation.')}}catch(e){}
     setTimeout(loop,180)};
   loop()});
