@@ -958,7 +958,7 @@ const buildGal=list=>{GAL=list;
 const okEntry=e=>typeof e==='string'&&/^(drive:[\w-]{20,80}|https:\/\/\S+)$/.test(e);
 const saved=(async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
   const r=await fetch('/api/gallery'+(INVITE.id?'?stc='+encodeURIComponent(INVITE.id):''),{signal:c.signal});clearTimeout(t);return r.ok?await r.json():null}catch(e){return null}})();
-const galleryList=saved.then(d=>{const l=(d&&Array.isArray(d.photos)?d.photos:[]).filter(okEntry).slice(0,40);return l.length?l:null});
+const galleryList=saved.then(d=>{const l=(d&&Array.isArray(d.photos)?d.photos:[]).filter(okEntry).slice(0,45);return l.length?l:null});
 const storyList=saved.then(d=>(d&&Array.isArray(d.story)?d.story:[]).slice(0,4).map(e=>okEntry(e)?e:''));
 /* a story photo from the dashboard replaces that stage's illustration; one that can't be opened puts the illustration back */
 storyList.then(l=>l.forEach((e,i)=>{const ph=$(`[data-photo="story${i}"]`);if(!e||!ph)return;

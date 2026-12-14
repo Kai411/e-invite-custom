@@ -270,7 +270,7 @@ const bad=new Set();
 buildGal(GAL);new ResizeObserver(()=>layoutGal(false)).observe(gal);
 (async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
   const r=await fetch('/api/gallery'+(stc?'?stc='+encodeURIComponent(stc):''),{signal:c.signal});clearTimeout(t);
-  const d=r.ok?await r.json():null,l=(d&&Array.isArray(d.photos)?d.photos:[]).filter(okEntry).slice(0,40);
+  const d=r.ok?await r.json():null,l=(d&&Array.isArray(d.photos)?d.photos:[]).filter(okEntry).slice(0,45);
   if(l.length)buildGal(l)}catch(e){}})();
 
 /* ---------- slideshow ---------- */

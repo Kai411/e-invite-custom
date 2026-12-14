@@ -766,7 +766,7 @@ $('#lock-pw').addEventListener('submit',async e=>{e.preventDefault();const v=$('
   if(await saveLock({password:v})){$('#lock-new').value='';flash($('#lock-msg'),`Password saved. Share it with guests who use the plain link.`)}});
 /* gallery editor. The saved list is shown in the invitation's own layout (justified rows, each photo keeps its shape),
    followed by [+] boxes for free places. Adding, deleting and swapping each save the whole list to /api/settings. */
-const MAXP=40,GAR=[.8,1.5,1,.667,1.333,.75,1.778,.8];
+const MAXP=45,GAR=[.8,1.5,1,.667,1.333,.75,1.778,.8];
 const ge=$('#ge'),pmsg=$('#photos-msg');
 const driveLink=e=>e.startsWith('drive:')?`https://drive.google.com/file/d/${e.slice(6)}/view`:e;
 const asLink=e=>e.startsWith('drive:')?e.slice(6):e; /* what /api/settings reads back into the same entry */
