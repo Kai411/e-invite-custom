@@ -2,7 +2,7 @@
 //   'drive:<fileId>'  a Google Drive photo shared as "Anyone with the link"; the invitation loads it through /api/photo
 //   'https://...'     any other public image address, loaded straight by the guest's browser
 // Links can be separated by new lines, spaces or commas. The order is the order on the invitation.
-export const MAX_PHOTOS = 45;
+export const MAX_PHOTOS = 60;
 const ID = /^[A-Za-z0-9_-]{20,80}$/;
 export const isDriveId = (v) => ID.test(String(v ?? ''));
 
