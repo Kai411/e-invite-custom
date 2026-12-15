@@ -2,10 +2,13 @@
 //   GET   /api/attendance            { venue: [{id, label?, x, y, w, h}], grid, seats, tables, ceremony_max }
 //   POST  /api/attendance { venue }  save the seating plan layout (grid cells; 400 bad_layout if it doesn't fit)
 //   POST  /api/attendance { reset }  back to the preset layout
-//   POST  /api/attendance { checkin } reception scanned a guest's QR (or typed its code): marks that invitation arrived
-//                                    -> { row, already } (already: it was marked before); 404 unknown_code; 409 not_attending { row }
+//   POST  /api/attendance { checkin, lookup? } reception scanned a guest's QR (or typed its code)
+//                                    lookup: true only finds the guest -> { row, already } and marks nothing (the dashboard
+//                                    shows the guest, then "Mark attendance" sends PATCH { id, attended: true });
+//                                    without lookup it also marks that invitation arrived.
+//                                    already: it was marked before; 404 unknown_code; 409 not_attending { row }
 //   PATCH /api/attendance { id, attended?, angpao?, ceremony_pax?, table? }
-//                                    update one attending invitation: attended (bool), angpao ('Ryan' | 'Crystal' | null),
+//                                    update one attending invitation: attended (bool), angpao ('Ryan' | 'Crystal' | null; normally preset on the guest via /api/invites side),
 //                                    ceremony_pax (solemnisation seats, 0 to the RSVP's pax; 409 ceremony_full past 80 in total), table (1-20 or null; 409 table_full past 10)
 // Pax counted for an invitation = the confirmed pax, or its max pax until the couple confirm it.
 // Guest rows themselves come from GET /api/invites (SELECT * carries the new columns).
@@ -32,7 +35,7 @@ export default async (req) => {
         if (!rows.length) return json({ error: 'unknown_code' }, 404);
         const r = rows[0];
         if (r.status !== 'Attending') return json({ error: 'not_attending', row: r }, 409);
-        if (r.attended) return json({ row: r, already: true });
+        if (r.attended || b.lookup === true) return json({ row: r, already: Boolean(r.attended) });
         await db(['UPDATE submissions SET attended = 1 WHERE id = ?', [r.id]]);
         return json({ row: { ...r, attended: 1 }, already: false });
       }
