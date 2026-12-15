@@ -270,6 +270,16 @@ td.acts .btn{margin:2px 6px 2px 0}
 .seg button{font:inherit;font-size:.9375rem;padding:6px 12px;border:0;background:transparent;color:var(--ink-soft);cursor:pointer;min-height:34px}
 .seg button+button{border-left:1px solid color-mix(in srgb,var(--champ) 90%,transparent)}
 .seg button[aria-pressed=true]{background:var(--merlot);color:var(--on-dark)}
+.seg button:disabled{cursor:default}
+.side{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;font-size:.9375rem;color:var(--ink-soft)}
+.side small{flex:1 1 100%}
+td.sd{white-space:nowrap}
+/* scan result: the guest's details, then Mark attendance */
+.ci-card{flex:1 1 100%;margin:2px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;font-size:1.0625rem}
+.ci-card dt{color:var(--ink-soft)}
+.ci-card dd{margin:0;color:var(--ink);font-weight:500}
+.ci-acts{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.ci-acts .btn.solid{min-height:44px;padding-inline:22px}
 tr.arrived td:first-child span{color:var(--ok)}
 /* phones: each table row becomes a stacked card; cells get their column name from data-label (set by labelCells) */
 @media (max-width:640px){
@@ -332,6 +342,7 @@ tr.arrived td:first-child span{color:var(--ok)}
           <label>Max pax<input id="g-pax" type="number" min="1" max="20" step="1" inputmode="numeric" placeholder="4" required></label>
         </div>
         <label class="check"><input type="checkbox" id="g-family"> Family member <small>sees the family-only parts of the programme</small></label>
+        <div class="side" id="g-side-row"><span id="g-side-l">Angpao side</span></div>
         <p class="hint" id="g-greet">The greeting will read “Hi Kai and Family!”</p>
         <div class="btns"><button class="btn solid" type="submit" id="g-make">Create guest</button></div>
       </form>
@@ -345,9 +356,10 @@ tr.arrived td:first-child span{color:var(--ok)}
       <label>One guest per line: name, then a comma, then max pax<textarea id="bulk" placeholder="Kai and Family, 4&#10;Mei Ling, 2&#10;The O’Neils, 5"></textarea></label>
       <p class="hint" id="b-hint">Lines without a number get 1 seat. You can also paste two columns straight from a spreadsheet.</p>
       <label class="check"><input type="checkbox" id="b-family"> Mark these guests as family members</label>
+      <div class="side" id="b-side-row"><span id="b-side-l">Angpao side for these guests</span></div>
       <div class="btns"><button class="btn solid" type="button" id="b-make" disabled>Create guests</button><button class="btn" type="button" id="b-copy" hidden>Copy all links</button><button class="btn" type="button" id="b-csv" hidden>Download CSV</button></div>
       <p class="msg" id="b-msg" role="status"></p>
-      <div class="tablewrap cards" id="b-wrap" hidden><table><thead><tr><th>Guest name</th><th class="num">Max pax</th><th class="fam">Family</th><th>Link</th><th><span class="sr">Copy</span></th></tr></thead><tbody id="b-rows"></tbody></table></div>
+      <div class="tablewrap cards" id="b-wrap" hidden><table><thead><tr><th>Guest name</th><th class="num">Max pax</th><th class="fam">Family</th><th>Side</th><th>Link</th><th><span class="sr">Copy</span></th></tr></thead><tbody id="b-rows"></tbody></table></div>
     </div>
   </section>
 
@@ -370,7 +382,7 @@ tr.arrived td:first-child span{color:var(--ok)}
     </div>
     <div class="btns"><button class="btn" type="button" id="r-refresh">Refresh</button><button class="btn" type="button" id="r-csv">Download CSV</button></div>
     <p class="msg" id="r-msg" role="status"></p>
-    <div class="tablewrap cards"><table><thead><tr><th>Guest</th><th class="fam">Family</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Contact number</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
+    <div class="tablewrap cards"><table><thead><tr><th>Guest</th><th class="fam">Family</th><th>Side</th><th>Status</th><th class="num">Invited</th><th class="num">Attending</th><th class="num">Not attending</th><th>Replied as</th><th>Contact number</th><th>Link</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="r-rows"></tbody></table></div>
   </section>
 
   <section class="card" id="lock" data-view="settings" aria-labelledby="lock-h" hidden>
@@ -508,13 +520,13 @@ tr.arrived td:first-child span{color:var(--ok)}
 
   <section class="card" id="attend" data-view="attend" aria-labelledby="attend-h" hidden>
     <h2 id="attend-h">Attendance list</h2>
-    <p class="lede">Guests who replied Attending, with the table each one sits at (seat them in Seat arrangement). On the day, mark who arrived, whose side received their angpao, and how many of each RSVP have a solemnisation seat. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
+    <p class="lede">Guests who replied Attending, with the table each one sits at (seat them in Seat arrangement). Each guest’s angpao side is set when you create them (change it in Replies). On the day, mark who arrived and how many of each RSVP have a solemnisation seat. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
     <div class="ci" id="ci">
       <h3>Check in</h3>
-      <p class="hint">Scan the QR on a guest’s phone or printed invitation, or type the code under it, and they’re marked as arrived straight away. Guests without their pass can simply give their name: type it here and press Check in on the right one.</p>
+      <p class="hint">Scan the QR on a guest’s phone or printed invitation, or type the code under it, to see their pax, table and solemnisation seat. They’re marked as arrived only when you press Mark attendance. Guests without their pass can simply give their name: type it here and pick the right one.</p>
       <div class="ci-row">
         <button class="btn solid" type="button" id="ci-scan">Scan QR code</button>
-        <form class="ci-form" id="ci-form"><input id="ci-code" placeholder="Code or guest name" maxlength="48" autocomplete="off" spellcheck="false" aria-label="Check-in code or guest name"><button class="btn" type="submit">Check in</button></form>
+        <form class="ci-form" id="ci-form"><input id="ci-code" placeholder="Code or guest name" maxlength="48" autocomplete="off" spellcheck="false" aria-label="Check-in code or guest name"><button class="btn" type="submit">Find guest</button></form>
       </div>
       <div class="ci-cam" id="ci-cam" hidden><video id="ci-video" playsinline muted></video></div>
       <div class="ci-res" id="ci-res" role="status" aria-live="polite"></div>
@@ -528,7 +540,7 @@ tr.arrived td:first-child span{color:var(--ok)}
     </div>
     <p class="showing" id="at-showing" hidden></p>
     <p class="msg" id="at-msg" role="status"></p>
-    <div class="tablewrap cards"><table><thead><tr><th>Guest</th><th class="num">Pax</th><th>Table</th><th>Arrived</th><th>Angpao</th><th>Solemnisation seats</th></tr></thead><tbody id="at-rows"></tbody></table></div>
+    <div class="tablewrap cards"><table><thead><tr><th>Guest</th><th class="num">Pax</th><th>Table</th><th>Arrived</th><th>Side</th><th>Solemnisation seats</th></tr></thead><tbody id="at-rows"></tbody></table></div>
   </section>
 </main>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
@@ -603,6 +615,19 @@ addEventListener('hashchange',()=>{if(!$('#views').hidden)showView(location.hash
 const tabs=[['#t-one','#p-one'],['#t-many','#p-many']];
 tabs.forEach(([t,p])=>$(t).addEventListener('click',()=>tabs.forEach(([t2,p2])=>{const on=t2===t;$(t2).setAttribute('aria-selected',on);$(p2).hidden=!on})));
 
+/* angpao side: Ryan / Crystal toggle (press again to clear). onPick(to) returns false to keep the old value */
+const SIDES=['Ryan','Crystal'];
+const sidePick=(cur,label,onPick)=>{const g=el('div',{className:'seg'});g.setAttribute('role','group');g.setAttribute('aria-label',label);
+  const btns=SIDES.map(side=>{const b=el('button',{type:'button',textContent:side});b.setAttribute('aria-pressed',cur===side);
+    b.addEventListener('click',async()=>{const to=cur===side?null:side;btns.forEach(x=>x.disabled=true);
+      if(await onPick(to)!==false)cur=to;btns.forEach(x=>{x.disabled=false;x.setAttribute('aria-pressed',cur===x.textContent)})});return b});
+  g.append(...btns);g.value=()=>cur;g.reset=()=>{cur=null;btns.forEach(x=>x.setAttribute('aria-pressed',false))};return g};
+const sideText=v=>v?`${v}’s side`:'Not set';
+const gSide=sidePick(null,'Angpao side for this guest',()=>{}),bSide=sidePick(null,'Angpao side for these guests',()=>{drawBulk(pending)});
+gSide.setAttribute('aria-labelledby','g-side-l');bSide.setAttribute('aria-labelledby','b-side-l');
+$('#g-side-row').append(gSide,el('small',{textContent:'Whose side the guest is on. Their angpao goes to this side, and check-in shows it.'}));
+$('#b-side-row').append(bSide);
+
 /* one guest */
 const gName=$('#g-name'),gPax=$('#g-pax');
 const preview=()=>{const n=cleanName(gName.value),p=paxOf(gPax.value);
@@ -611,9 +636,10 @@ const preview=()=>{const n=cleanName(gName.value),p=paxOf(gPax.value);
 $('#one').addEventListener('submit',async e=>{e.preventDefault();const name=cleanName(gName.value),pax=paxOf(gPax.value),msg=$('#g-msg');
   if(!name)return flash(msg,'Add the guest’s name.',true);if(!pax)return flash(msg,'Max pax must be a whole number from 1 to 20.',true);
   const b=$('#g-make');b.disabled=true;b.textContent='Creating…';
-  const family=$('#g-family').checked;
-  try{const {created}=await api('POST','/api/invites',{guests:[{name,pax,family}]});const r=created[0];
-    $('#g-link').textContent=r.url;$('#g-open').href=r.url;$('#g-out').hidden=false;flash(msg,`Created ${r.guest_name}${r.family?' (family)':''}. Their link is ready to copy.`);gName.value='';gPax.value='';$('#g-family').checked=false;preview();load(true)}
+  const family=$('#g-family').checked,side=gSide.value();
+  try{const {created}=await api('POST','/api/invites',{guests:[{name,pax,family,side}]});const r=created[0];
+    const tags=[r.family?'family':'',r.angpao?`${r.angpao}’s side`:''].filter(Boolean).join(', ');
+    $('#g-link').textContent=r.url;$('#g-open').href=r.url;$('#g-out').hidden=false;flash(msg,`Created ${r.guest_name}${tags?` (${tags})`:''}. Their link is ready to copy.`);gName.value='';gPax.value='';$('#g-family').checked=false;gSide.reset();preview();load(true)}
   catch(err){flash(msg,err.message,true)}finally{b.disabled=false;b.textContent='Create guest'}});
 $('#g-copy').addEventListener('click',async()=>flash($('#g-msg'),await copy($('#g-link').textContent)?'Link copied.':'Copy failed. Select the link and copy it by hand.'));
 
@@ -622,8 +648,8 @@ let pending=[],made=[];
 const parseLine=line=>{const parts=line.split(/\t|,(?=[^,]*$)/);let name=line,pax=null;
   if(parts.length>1&&paxOf(parts[parts.length-1].trim())){pax=paxOf(parts.pop().trim());name=parts.join(',')}
   name=cleanName(name);return name?{name,pax:pax||1}:null};
-const drawBulk=rows=>{$('#b-rows').replaceChildren(...rows.map(g=>{const fam=g.url?g.family:$('#b-family').checked;
-    const cells=[el('td',{textContent:g.guest_name||g.name}),el('td',{className:'num',textContent:g.max_pax||g.pax}),el('td',{className:'fam',textContent:fam?'Yes':''})];
+const drawBulk=rows=>{$('#b-rows').replaceChildren(...rows.map(g=>{const fam=g.url?g.family:$('#b-family').checked,sd=g.url?g.angpao:bSide.value();
+    const cells=[el('td',{textContent:g.guest_name||g.name}),el('td',{className:'num',textContent:g.max_pax||g.pax}),el('td',{className:'fam',textContent:fam?'Yes':''}),el('td',{className:'sd',textContent:sd||''})];
     if(g.url){const b=el('button',{type:'button',className:'btn mini',textContent:'Copy'});b.addEventListener('click',async()=>{b.textContent=await copy(g.url)?'Copied':'Failed';setTimeout(()=>b.textContent='Copy',1600)});cells.push(el('td',{className:'link',textContent:g.url}),el('td',{},b))}
     else cells.push(el('td',{className:'link',textContent:'Not created yet'}),el('td'));
     return el('tr',{},...cells)}));labelCells($('#b-rows'));$('#b-wrap').hidden=!rows.length};
@@ -631,12 +657,12 @@ $('#bulk').addEventListener('input',()=>{pending=$('#bulk').value.split(/\r?\n/)
   const b=$('#b-make');b.disabled=!pending.length;b.textContent=pending.length?`Create ${pending.length} ${pending.length>1?'guests':'guest'}`:'Create guests';
   $('#b-copy').hidden=$('#b-csv').hidden=true;drawBulk(pending)});
 $('#b-make').addEventListener('click',async()=>{const b=$('#b-make'),msg=$('#b-msg');b.disabled=true;b.textContent='Creating…';
-  const family=$('#b-family').checked;
-  try{const {created}=await api('POST','/api/invites',{guests:pending.map(g=>({...g,family}))});made=created;drawBulk(made);
-    $('#bulk').value='';pending=[];$('#b-family').checked=false;$('#b-copy').hidden=$('#b-csv').hidden=false;flash(msg,`Created ${made.length} guests. Their links are below.`);load(true)}
+  const family=$('#b-family').checked,side=bSide.value();
+  try{const {created}=await api('POST','/api/invites',{guests:pending.map(g=>({...g,family,side}))});made=created;drawBulk(made);
+    $('#bulk').value='';pending=[];$('#b-family').checked=false;bSide.reset();$('#b-copy').hidden=$('#b-csv').hidden=false;flash(msg,`Created ${made.length} guests. Their links are below.`);load(true)}
   catch(err){flash(msg,err.message,true);b.disabled=false}finally{b.textContent=pending.length?`Create ${pending.length} guests`:'Create guests'}});
 $('#b-copy').addEventListener('click',async()=>flash($('#b-msg'),await copy(made.map(g=>`${g.guest_name}: ${g.url}`).join('\n'))?`${made.length} links copied.`:'Copy failed.'));
-$('#b-csv').addEventListener('click',()=>download('invitation-links.csv',[['Guest name','Max pax','Family','Link'],...made.map(g=>[g.guest_name,g.max_pax,g.family?'Yes':'',g.url])]));
+$('#b-csv').addEventListener('click',()=>download('invitation-links.csv',[['Guest name','Max pax','Family','Side','Link'],...made.map(g=>[g.guest_name,g.max_pax,g.family?'Yes':'',g.angpao||'',g.url])]));
 
 /* guest list */
 let rows=[],filter='';
@@ -664,6 +690,10 @@ const famCell=r=>{const i=el('input',{type:'checkbox',checked:Boolean(r.family)}
     try{const res=await api('PATCH','/api/invites',{id:r.id,family:to});r.family=res.family;flash($('#r-msg'),`${r.guest_name} ${r.family?'marked as family':'is no longer marked as family'}.`);if(filter==='family')draw()}
     catch(err){i.checked=!to;flash($('#r-msg'),err.message,true)}finally{i.disabled=false}});
   return el('td',{className:'fam'},i)};
+/* Side column: whose side the guest is on (angpao goes there). Saves straight away. */
+const sideCell=r=>el('td',{className:'sd'},sidePick(r.angpao||null,`Angpao side for ${r.guest_name}`,async to=>{
+  try{const res=await api('PATCH','/api/invites',{id:r.id,side:to});r.angpao=res.angpao;flash($('#r-msg'),r.angpao?`${r.guest_name}: ${r.angpao}’s side.`:`${r.guest_name}: side cleared.`);drawAttend();return true}
+  catch(err){flash($('#r-msg'),err.message,true);return false}}));
 /* a personal link replies once; Reopen lets the guest reply again from their link (their check-in code stays the same) */
 const reopen=r=>{const b=el('button',{type:'button',className:'btn mini',textContent:'Reopen reply',title:'Let this guest reply again from their link'});
   b.addEventListener('click',async()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Clear their reply?';setTimeout(()=>{b.dataset.armed='';b.textContent='Reopen reply'},4000);return}
@@ -687,13 +717,13 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
       del.disabled=true;try{await api('DELETE','/api/invites?id='+encodeURIComponent(r.id));rows=rows.filter(x=>x.id!==r.id);draw()}catch(err){flash($('#r-msg'),err.message,true);del.disabled=false}});
     return el('tr',{},
       el('td',{},el('span',{textContent:r.guest_name}),el('small',{textContent:`Invited ${when(r.created_at)}`})),
-      famCell(r),
+      famCell(r),sideCell(r),
       el('td',{className:'st '+(statusCls[r.status]||'')},el('span',{textContent:label(r.status)}),el('small',{textContent:r.responded_at?when(r.responded_at):''})),
       el('td',{className:'num',textContent:r.max_pax}),
       r.status==='Attending'?paxCell(r):el('td',{className:'num',textContent:r.status==='Not Attending'?0:'–'}),
       el('td',{className:'num',textContent:r.status==='Attending'?(split(r).not??'–'):'–'}),
       el('td',{textContent:r.name||''}),el('td',{className:'tel',textContent:r.phone||''}),link,el('td',{className:'acts'},...(r.status!=='No Response'&&r.url?[reopen(r)]:[]),del))}));
-  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:10,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})));labelCells($('#r-rows'));drawAttend();drawSeating()};
+  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:11,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})));labelCells($('#r-rows'));drawAttend();drawSeating()};
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
   try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
@@ -1072,7 +1102,7 @@ ge.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||Date.no
   if(s.classList.contains('empty'))openAdd();else openView(+s.dataset.i)});
 sg.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||Date.now()-noClick<400||busy)return;
   if(s.classList.contains('empty'))openAdd(+s.dataset.i);else openView(+s.dataset.i,true)});
-$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Family','Invited pax','Status','Attending','Not attending','Replied as','Contact number','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.family?'Yes':'',r.max_pax,label(r.status),r.status==='Attending'?(r.pax??'to confirm'):r.status==='Not Attending'?0:'',r.status==='Attending'?(split(r).not??''):'',r.name,r.phone,r.created_at,r.responded_at])]));
+$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Family','Side','Invited pax','Status','Attending','Not attending','Replied as','Contact number','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.family?'Yes':'',r.angpao||'',r.max_pax,label(r.status),r.status==='Attending'?(r.pax??'to confirm'):r.status==='Not Attending'?0:'',r.status==='Attending'?(split(r).not??''):'',r.name,r.phone,r.created_at,r.responded_at])]));
 
 /* Attendance List tab. Guest rows are the same `rows` as Replies (only status Attending is used here).
    Tables are seated only from the venue plan: press a table, then add or remove invitations in the panel.
@@ -1166,8 +1196,8 @@ const STATS=[
   ['','Attending',l=>l,a=>`${used(a)}`,a=>plural(a.length,'invitation')],
   ['seated','Seated',l=>l.filter(r=>r.table_no),(a,l)=>`${used(l)}<em> / ${used(a)}</em>`,(a,l)=>`pax at ${new Set(l.map(r=>r.table_no)).size} of ${VENUE.tables} tables`],
   ['arrived','Arrived',l=>l.filter(r=>r.attended),(a,l)=>`${used(l)}<em> / ${used(a)}</em>`,(a,l)=>`pax, ${plural(l.length,'invitation')}`],
-  ['ryan','Angpao, Ryan',l=>l.filter(r=>r.angpao==='Ryan'),(a,l)=>`${l.length}`,(a,l)=>`invitations, ${used(l)} pax`],
-  ['crystal','Angpao, Crystal',l=>l.filter(r=>r.angpao==='Crystal'),(a,l)=>`${l.length}`,(a,l)=>`invitations, ${used(l)} pax`],
+  ['ryan','Ryan’s side',l=>l.filter(r=>r.angpao==='Ryan'),(a,l)=>`${l.length}`,(a,l)=>`invitations, ${used(l)} pax`],
+  ['crystal','Crystal’s side',l=>l.filter(r=>r.angpao==='Crystal'),(a,l)=>`${l.length}`,(a,l)=>`invitations, ${used(l)} pax`],
   ['ceremony','Solemnisation',l=>l.filter(r=>cerOf(r)>0),(a,l)=>`${cerTotal(l)}<em> / ${VENUE.ceremony}</em>`,(a,l)=>`seats, ${plural(l.length,'invitation')}`]];
 const cerTotal=l=>l.reduce((t,r)=>t+cerOf(r),0);
 const atRows=()=>{const st=STATS.find(s=>s[0]===atFilter)||STATS[0],q=$('#at-q').value.trim().toLowerCase();
@@ -1185,9 +1215,6 @@ const cerPick=r=>{const n=seatsOf(r),cur=cerOf(r),left=VENUE.ceremony-cerTotal(a
   for(let k=0;k<=n;k++){const o=el('option',{value:k,textContent:k?`${k} of ${n}`:'None',selected:k===cur});if(k>left)o.disabled=true;sel.append(o)}
   sel.addEventListener('change',()=>{const k=Number(sel.value);sel.disabled=true;patch(r,{ceremony_pax:k},k?`${r.guest_name}: ${plural(k,'solemnisation seat')}.`:`${r.guest_name}: no solemnisation seats.`)});
   return sel};
-const angpao=r=>{const g=el('div',{className:'seg'});g.setAttribute('role','group');g.setAttribute('aria-label',`Angpao side for ${r.guest_name}`);
-  ['Ryan','Crystal'].forEach(side=>{const b=el('button',{type:'button',textContent:side});b.setAttribute('aria-pressed',r.angpao===side);
-    b.addEventListener('click',()=>{const to=r.angpao===side?null:side;b.disabled=true;patch(r,{angpao:to},to?`${r.guest_name}: angpao to ${to}’s side.`:`${r.guest_name}: angpao side cleared.`)});g.append(b)});return g};
 const drawAttend=()=>{if($('#attend').hidden)return;drawStats();
   const shown=atRows(),st=STATS.find(s=>s[0]===atFilter);
   const sh=$('#at-showing');sh.hidden=!atFilter;if(atFilter){const c=el('button',{type:'button',className:'btn mini',textContent:'Show everyone'});c.addEventListener('click',()=>{atFilter='';drawAttend()});
@@ -1197,45 +1224,61 @@ const drawAttend=()=>{if($('#attend').hidden)return;drawStats();
     return el('tr',{className:r.attended?'arrived':''},
       el('td',{},el('span',{textContent:r.guest_name}),el('small',{textContent:[r.name&&r.name!==r.guest_name?`Replied as ${r.name}`:'',r.phone||''].filter(Boolean).join(' · ')})),
       el('td',{className:'num pax'},String(seatsOf(r)),...(r.pax==null?[el('small',{textContent:'to confirm'})]:[])),
-      t,el('td',{},check(r,'attended','Arrived')),el('td',{className:'wide'},angpao(r)),el('td',{className:'wide'},cerPick(r)))}));
+      t,el('td',{},check(r,'attended','Arrived')),el('td',{className:'sd',textContent:r.angpao||'Not set'}),el('td',{className:'wide'},cerPick(r)))}));
   if(!shown.length)$('#at-rows').append(el('tr',{},el('td',{colSpan:6,className:'empty',textContent:attending().length?'No guests match.':'No one has replied Attending yet.'})));labelCells($('#at-rows'))};
 $('#at-q').addEventListener('input',drawAttend);
 $('#at-refresh').addEventListener('click',async()=>{if(await load())flash(amsg,'Updated.')});
 $('#v-refresh').addEventListener('click',async()=>{if(await load())flash(vmsg,'Updated.');loadVenue()});
-/* ---------- check-in: the guest's pass holds "RC-ABCD-EFGH" (see /api/attendance { checkin }) ----------
+/* ---------- check-in: the guest's pass holds "RC-ABCD-EFGH" (see /api/attendance { checkin, lookup }) ----------
+   A scan (or a typed code, or a name picked from the list) only shows the guest: name, pax, table, solemnisation seat, side.
+   Nothing is marked until reception presses Mark attendance (PATCH { attended: true }), with Undo after.
    The camera keeps scanning until it is stopped, so reception can check in one guest after another.
    BarcodeDetector where the browser has it (Chrome on Android), else jsQR (iPhone, desktop), loaded only when needed. */
 const ciRes=$('#ci-res'),ciVideo=$('#ci-video');
 const ciCode=v=>{let c=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length===10&&c.startsWith('rc'))c=c.slice(2);return /^[a-hjkmnp-z2-9]{8}$/.test(c)?c:null};
 const ciShow=(kind,title,line,...extra)=>{ciRes.className='ci-res'+(kind?' '+kind:'');ciRes.replaceChildren(el('div',{},el('b',{textContent:title}),el('span',{textContent:line})),...extra)};
+/* solemnisation is preset per RSVP in the Attendance list (ceremony_pax) */
+const cerLine=r=>{const k=cerOf(r),n=seatsOf(r);return k?(k===n?'Yes':`Yes, ${k} of ${plural(n,'pax','pax')}`):'No'};
+const showGuest=(r,note)=>{const n=seatsOf(r);
+  const card=el('dl',{className:'ci-card'},...[['Guest',r.guest_name],['Pax',`${n}${r.pax==null?' (to confirm)':''}`],['Table number',r.table_no?String(r.table_no):'Not seated yet'],['Solemnisation',cerLine(r)],['Side',sideText(r.angpao)]]
+    .flatMap(([k,v])=>[el('dt',{textContent:k}),el('dd',{textContent:v})]));
+  const acts=el('div',{className:'ci-acts'});
+  if(r.attended){
+    const undo=el('button',{type:'button',className:'btn mini',textContent:'Undo check-in'});
+    undo.addEventListener('click',async()=>{undo.disabled=true;await patch(r,{attended:false},`${r.guest_name} marked not arrived.`);showGuest(r,'Check-in undone.')});
+    acts.append(undo);
+    ciShow(note?'':'warn',note?'Attendance marked':'Already checked in',note||'This guest was marked as arrived earlier. Welcome them in, no need to mark again.',card,acts)}
+  else{
+    const mark=el('button',{type:'button',className:'btn solid',textContent:'Mark attendance'});
+    mark.addEventListener('click',async()=>{if(mark.disabled)return;mark.disabled=true;mark.textContent='Marking…';await patch(r,{attended:true},`${r.guest_name} arrived.`);
+      if(r.attended){if(navigator.vibrate)navigator.vibrate(60);showGuest(r,`${r.guest_name} is checked in.`)}else{mark.disabled=false;mark.textContent='Mark attendance'}});
+    acts.append(mark);
+    ciShow('',note==='Check-in undone.'?'Not arrived':'Guest found',note||'Check the details, then mark their attendance.',card,acts)}};
 let ciBusy=false;
 const checkIn=async(raw,fromCam)=>{const code=ciCode(raw);if(!code)return ciShow('bad','Not a check-in code','Codes look like ABCD-EFGH, under the guest’s QR.');
   if(ciBusy)return;ciBusy=true;
-  try{const res=await fetch('/api/attendance',{method:'POST',cache:'no-store',headers:{'x-dashboard-key':pw.value,'content-type':'application/json'},body:JSON.stringify({checkin:code})});
+  try{const res=await fetch('/api/attendance',{method:'POST',cache:'no-store',headers:{'x-dashboard-key':pw.value,'content-type':'application/json'},body:JSON.stringify({checkin:code,lookup:true})});
     const j=await res.json().catch(()=>({}));
     if(res.status===401)return signOut('Your session ended. Sign in again.');
-    const r=j.row,mine=r&&rows.find(x=>x.id===r.id);if(mine)Object.assign(mine,r);
+    let r=j.row;const mine=r&&rows.find(x=>x.id===r.id);if(mine){Object.assign(mine,r);r=mine}
     if(res.status===404&&!fromCam&&/[a-z]/i.test(raw)&&rows.some(x=>x.status==='Attending'&&(x.guest_name+' '+(x.name||'')).toLowerCase().includes(String(raw).trim().toLowerCase())))return byName(raw);
     if(res.status===404)return ciShow('bad','No guest with this code',`${code.toUpperCase().replace(/^(.{4})/,'$1-')} isn’t on the guest list. Check the code, or find them by name below.`);
     if(res.status===409)return ciShow('bad',r.guest_name,r.status==='Not Attending'?'Replied that they can’t attend. Find them in Replies if plans changed.':'Hasn’t replied yet.');
     if(!res.ok)throw new Error(j.error||'error');
-    const seat=`${plural(seatsOf(r),'pax','pax')}${r.table_no?`, Table ${r.table_no}`:', no table yet'}`;
-    if(navigator.vibrate)navigator.vibrate(j.already?[40,60,40]:60);
-    const undo=el('button',{type:'button',className:'btn mini',textContent:'Undo'});
-    undo.addEventListener('click',async()=>{undo.disabled=true;const row=mine||r;await patch(row,{attended:false},`${r.guest_name} marked not arrived.`);ciShow('warn',r.guest_name,'Check-in undone.')});
-    ciShow(j.already?'warn':'',r.guest_name,j.already?`Already checked in. ${seat}.`:`Checked in. ${seat}.`,...(j.already?[]:[undo]));
-    draw()}
-  catch(err){ciShow('bad','Couldn’t check in','Check the connection and try again.')}
+    if(navigator.vibrate)navigator.vibrate(r.attended?[40,60,40]:30);
+    showGuest(r);draw()}
+  catch(err){ciShow('bad','Couldn’t look up this pass','Check the connection and try again.')}
   finally{ciBusy=false}};
-/* no pass to hand: find the guest by the invitation name or the name they replied with, then check in the right one */
+/* no pass to hand: find the guest by the invitation name or the name they replied with, then pick the right one */
 const byName=q=>{const f=q.trim().toLowerCase();if(f.length<2)return ciShow('bad','Type a little more','At least two letters of the guest’s name, or their code.');
   const all=rows.filter(r=>r.guest_name.toLowerCase().includes(f)||(r.name||'').toLowerCase().includes(f)),hits=all.filter(r=>r.status==='Attending').sort((a,b)=>a.guest_name.localeCompare(b.guest_name)).slice(0,8);
   if(!hits.length)return ciShow('bad','No attending guest by that name',all.length?`${all[0].guest_name} ${all[0].status==='Not Attending'?'replied that they can’t attend':'hasn’t replied yet'}.`:'Check the spelling, or try part of the name.');
-  const list=el('ul',{},...hits.map(r=>{const b=el('button',{type:'button',className:'btn mini'+(r.attended?'':' solid'),textContent:r.attended?'Arrived':'Check in',disabled:Boolean(r.attended)});
-    b.setAttribute('aria-label',`Check in ${r.guest_name}`);
-    b.addEventListener('click',async()=>{b.disabled=true;await patch(r,{attended:true});if(r.attended){$('#ci-code').value='';ciShow('',r.guest_name,`Checked in. ${plural(seatsOf(r),'pax','pax')}${r.table_no?`, Table ${r.table_no}`:', no table yet'}.`)}else b.disabled=false});
-    return el('li',{},el('span',{},r.guest_name,el('small',{textContent:[r.name&&r.name!==r.guest_name?`Replied as ${r.name}`:'',plural(seatsOf(r),'pax','pax'),r.table_no?`Table ${r.table_no}`:''].filter(Boolean).join(' · ')})),b)}));
-  ciShow('warn',hits.length===1?'1 guest found':`${hits.length} guests found`,'Check in the right one.',list)};
+  if(hits.length===1){$('#ci-code').value='';return showGuest(hits[0])}
+  const list=el('ul',{},...hits.map(r=>{const b=el('button',{type:'button',className:'btn mini'+(r.attended?'':' solid'),textContent:'Select'});
+    b.setAttribute('aria-label',`Select ${r.guest_name}`);
+    b.addEventListener('click',()=>{$('#ci-code').value='';showGuest(r)});
+    return el('li',{},el('span',{},r.guest_name,el('small',{textContent:[r.name&&r.name!==r.guest_name?`Replied as ${r.name}`:'',plural(seatsOf(r),'pax','pax'),r.table_no?`Table ${r.table_no}`:'',r.attended?'Arrived':''].filter(Boolean).join(' · ')})),b)}));
+  ciShow('warn',`${hits.length} guests found`,'Pick the right one to see their details.',list)};
 $('#ci-form').addEventListener('submit',e=>{e.preventDefault();const i=$('#ci-code'),v=i.value;
   if(!ciCode(v))return byName(v);
   checkIn(v).then(()=>{if(!ciRes.classList.contains('bad'))i.value=''})});
@@ -1266,8 +1309,8 @@ addEventListener('pagehide',ciStop);
 
 /* CSV for printing: the action columns are empty boxes to tick by hand; no personal links */
 $('#at-csv').addEventListener('click',()=>{const box='☐',l=atRows();
-  download('attendance-list.csv',[['Table','Guest','Pax','Solemnisation seats','Replied as','Contact number','Arrived','Angpao Ryan','Angpao Crystal'],
-    ...l.map(r=>[r.table_no||'',r.guest_name,seatsOf(r),cerOf(r)||'',r.name||'',r.phone||'',box,box,box])])});
+  download('attendance-list.csv',[['Table','Guest','Pax','Solemnisation seats','Side','Replied as','Contact number','Arrived','Angpao received'],
+    ...l.map(r=>[r.table_no||'',r.guest_name,seatsOf(r),cerOf(r)||'',r.angpao||'',r.name||'',r.phone||'',box,box])])});
 if(pw.value)$('#login').requestSubmit();
 }
 </script>

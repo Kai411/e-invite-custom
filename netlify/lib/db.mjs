@@ -104,6 +104,8 @@ export const cleanName = (v) =>
 export const encodeMax = (n) => (((n << 8) | ((n * 167 + 91) & 255)) ^ 0x5a3c).toString(16).padStart(4, '0');
 // family flag from a request body: true/1/'1'/'on' -> 1, anything else -> 0
 export const familyOf = (v) => (v === true || v === 1 || v === '1' || v === 'true' || v === 'on' ? 1 : 0);
+// angpao side preset on the guest (stored in submissions.angpao): 'Ryan' | 'Crystal' | null
+export const sideOf = (v) => (v === 'Ryan' || v === 'Crystal' ? v : null);
 export const paxOf = (v) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 20 ? n : null; };
 
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
