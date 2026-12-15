@@ -1,6 +1,6 @@
 // Dashboard API for the invitation lock and the gallery (password required in the x-dashboard-key header).
-//   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''], rsvp_by, programme: [items], story_text: [stages] }
-//   POST /api/settings { password?, locked?, gallery?, gallery_known?, story?, rsvp_by?, programme?, story_text? }
+//   GET  /api/settings                                    { locked, has_password, gallery: [entries], story: [entry|''], rsvp_by, programme: [items], story_text: [stages], faq: [{ q, a }] }
+//   POST /api/settings { password?, locked?, gallery?, gallery_known?, story?, rsvp_by?, programme?, story_text?, faq? }
 //                                                         set a new invitation password, lock or unlock, and/or replace
 //                                                         the gallery with the pasted Google Drive links (text or array;
 //                                                         400 bad_links with the lines it couldn't read, nothing saved),
@@ -10,10 +10,12 @@
 //                                                         400 bad_programme with the rows it couldn't save, nothing saved)
 //                                                         and/or the Our Story words (story_text: [{ label, title, kicker, text, caption }]
 //                                                         one per stage; 400 bad_story_text when too long, nothing saved)
+//                                                         and/or the FAQ (faq: [{ q, a }]; 400 bad_faq with the rows it couldn't save)
 // A new password gets a new salt, so everyone who opened the invitation with the old one is asked again.
 import { json, configured, authorised, db, getSettings, putSetting, hashPassword, readRsvpBy } from '../lib/db.mjs';
 import { parseGallery, parseStory, readGallery, MAX_PHOTOS } from '../lib/gallery.mjs';
 import { parseProgramme } from '../lib/programme.mjs';
+import { parseFaq } from '../lib/faq.mjs';
 import { parseStoryText } from '../lib/story.mjs';
 
 export default async (req) => {
@@ -54,6 +56,11 @@ export default async (req) => {
       const { items, bad } = parseProgramme(b.programme);
       if (bad.length) return json({ error: 'bad_programme', bad }, 400);
       await putSetting('programme', JSON.stringify(items));
+    }
+    if (Array.isArray(b.faq)) {
+      const { items, bad } = parseFaq(b.faq);
+      if (bad.length) return json({ error: 'bad_faq', bad }, 400);
+      await putSetting('faq', JSON.stringify(items));
     }
     if (Array.isArray(b.story_text)) {
       const { items, bad } = parseStoryText(b.story_text);

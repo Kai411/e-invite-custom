@@ -163,6 +163,10 @@ td.fam,th.fam{text-align:center}
 .tt .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .tt .acts .btn{padding:7px 12px;font-size:.9375rem}
 @media (max-width:560px){.tt li{grid-template-columns:1fr}}
+/* FAQ: one row per question, same look as the timetable */
+.faqed li{grid-template-columns:minmax(0,1fr)}
+.faqed textarea{min-height:92px}
+.faqed .count{font-size:.8125rem;color:var(--ink-soft);text-align:right;margin-top:-6px}
 /* timeline photos: one labelled card per story stage, two per row */
 .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:600px;margin-top:18px;-webkit-user-select:none;user-select:none}
 @media (min-width:640px){.sg{gap:16px}}
@@ -385,7 +389,7 @@ tr.arrived td:first-child span{color:var(--ok)}
     <h2 id="replyby-h">Reply-by date</h2>
     <p class="lede">Shown above the RSVP form as “Kindly respond by …”.</p>
     <form class="login" id="rb-form">
-      <label>Kindly respond by<input id="rb-date" type="date" required value="2027-04-15"></label>
+      <label>Kindly respond by<input id="rb-date" type="date" required value="2027-03-14"></label>
       <button class="btn" type="submit">Save date</button>
     </form>
     <p class="msg" id="rb-msg" role="status"></p>
@@ -398,6 +402,15 @@ tr.arrived td:first-child span{color:var(--ok)}
     <div class="btns"><button class="btn" type="button" id="tt-add">Add item</button><button class="btn solid" type="button" id="tt-save" disabled>Save timetable</button></div>
     <p class="msg" id="tt-msg" role="status" aria-live="polite"></p>
     <p class="hint">Write the time the way guests should read it, for example “8:00 am”. Changes show on the invitation within a minute.</p>
+  </section>
+
+  <section class="card" id="faqcard" data-view="settings" aria-labelledby="fq-h" hidden>
+    <h2 id="fq-h">FAQ</h2>
+    <p class="lede">The questions and answers in “Good to know” on the invitation, and on page 2 of the keepsake PDF, in this order.</p>
+    <ol class="tt faqed" id="fq"></ol>
+    <div class="btns"><span style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" type="button" id="fq-add">Add question</button><button class="btn ghost" type="button" id="fq-reset">Use the original FAQ</button></span><button class="btn solid" type="button" id="fq-save" disabled>Save FAQ</button></div>
+    <p class="msg" id="fq-msg" role="status" aria-live="polite"></p>
+    <p class="hint">In an answer, put <b>**two stars**</b> around words to make them bold, write <b>{rsvp_by}</b> for the reply-by date set above, and a phone number starting with + becomes a tap-to-call link. Changes show on the invitation within a minute.</p>
   </section>
 
   <section class="card" id="story" data-view="photos" aria-labelledby="story-h" hidden>
@@ -539,6 +552,7 @@ const problem=async res=>{const body=await res.json().catch(()=>({}));
   if(body.error==='not_configured')return 'The guest list isn’t set up on Netlify yet: add TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and DASHBOARD_PASSWORD to the site’s environment variables, then redeploy.';
   if(body.error==='bad_date')return 'That date isn’t valid. Pick a day from the calendar.';
   if(body.error==='bad_links'){const n=body.bad.length;return `I couldn’t read ${n===1?'this link':n+' of the links'}, so nothing was saved: `+body.bad.slice(0,4).map(b=>`“${b.text}” (${b.why})`).join('; ')+(n>4?`; and ${n-4} more.`:'.')}
+  if(body.error==='bad_faq')return 'The FAQ wasn’t saved: '+body.bad.map(b=>`question ${b.place} ${b.why}`).join('; ')+'.';
   if(body.error==='bad_programme')return 'The timetable wasn’t saved: '+body.bad.map(b=>`item ${b.place} ${b.why}`).join('; ')+'.';
   if(body.error==='bad_story_text')return 'The timeline text wasn’t saved: '+body.bad.map(b=>`stage ${b.place} ${b.why}`).join('; ')+'.';
   if(body.error==='no_api_key')return 'Folder import needs a Google API key: add GOOGLE_API_KEY to the site’s environment variables on Netlify, then redeploy. Until then, add photos one link at a time.';
@@ -699,7 +713,7 @@ const drawLock=()=>{const t=$('#lock-toggle');drawFolder();
 const saveLock=async body=>{const msg=$('#lock-msg');
   try{lock=await api('POST','/api/settings',body);drawLock();return true}
   catch(err){flash(msg,err.message,true);return false}};
-const loadLock=async()=>{try{lock=await api('GET','/api/settings');drawLock();if(lock.rsvp_by)$('#rb-date').value=lock.rsvp_by;setPhotos(lock.gallery||[]);setStory(lock.story||[]);if(Array.isArray(lock.programme))setTT(lock.programme);if(Array.isArray(lock.story_text))setST(lock.story_text)}catch(err){flash($('#lock-msg'),err.message,true)}};
+const loadLock=async()=>{try{lock=await api('GET','/api/settings');drawLock();if(lock.rsvp_by)$('#rb-date').value=lock.rsvp_by;setPhotos(lock.gallery||[]);setStory(lock.story||[]);if(Array.isArray(lock.programme))setTT(lock.programme);if(Array.isArray(lock.faq))setFQ(lock.faq);if(Array.isArray(lock.story_text))setST(lock.story_text)}catch(err){flash($('#lock-msg'),err.message,true)}};
 $('#rb-form').addEventListener('submit',async e=>{e.preventDefault();const v=$('#rb-date').value,msg=$('#rb-msg'),b=e.submitter;if(!v)return;if(b)b.disabled=true;
   try{lock=await api('POST','/api/settings',{rsvp_by:v});drawLock();$('#rb-date').value=lock.rsvp_by;
     flash(msg,'Saved. Guests now see “Kindly respond by '+new Date(lock.rsvp_by+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+'”.')}
@@ -728,6 +742,36 @@ $('#tt-add').addEventListener('click',()=>{tt.push({time:'',event:'',desc:'',fam
 ttSave.addEventListener('click',async()=>{const msg=$('#tt-msg');ttSave.disabled=true;
   try{lock=await api('POST','/api/settings',{programme:tt});ttDirty=false;setTT(lock.programme||[]);flash(msg,'Saved. Guests see the new timetable within a minute.')}
   catch(err){ttSave.disabled=false;flash(msg,err.message,true)}});
+/* FAQ editor: same shape as the timetable; FAQ_DEFAULT matches DEFAULT_FAQ in netlify/lib/faq.mjs (the server checks again) */
+const FAQ_LIM={q:120,a:600},FAQ_MAX=15;
+const FAQ_DEFAULT=[
+  {q:'When should I RSVP by?',a:'Kindly RSVP by {rsvp_by}.'},
+  {q:'What should I wear?',a:'The dress code is semi-formal, with champagne, beige, taupe and other earthy neutral tones. White, off-white and cream colour is **not allowed**.'},
+  {q:'Where can I park?',a:'Parking is available next to the venue. Please follow the parking instructions provided upon arrival.'},
+  {q:'Will the wedding be held indoors or outdoors?',a:'The celebration will include outdoor areas at K’Seena House. We recommend wearing comfortable footwear suitable for garden and outdoor spaces.'},
+  {q:'Can I bring a plus-one?',a:'The number of pax reserved for you is stated in the invitation, as seating is limited. If you’d like to enquire about bringing a plus-one, please reach out to us. We’ll do our best to accommodate where possible and update you once we have a better idea of the final headcount.'},
+  {q:'Who can I contact if I have questions?',a:'If you’ve got any questions, just get in touch with our lovely Maid of Honour, Diana, on +6011-23238149.'}];
+let fq=FAQ_DEFAULT.map(it=>({...it})),fqDirty=false;
+const fqBox=$('#fq'),fqSave=$('#fq-save');
+const fqMark=on=>{fqDirty=on;fqSave.disabled=!on;if(on)flash($('#fq-msg'),'Unsaved changes.')};
+const drawFQ=()=>{fqBox.replaceChildren(...fq.map((it,i)=>{
+    const field=(label,key,tag)=>{const inp=el(tag,{value:it[key]||'',maxLength:FAQ_LIM[key]});const lab=el('label',{className:'wide'},label,inp);
+      if(tag==='textarea'){const n=el('p',{className:'count'});const cnt=()=>{n.textContent=`${inp.value.length} / ${FAQ_LIM[key]}`};cnt();inp.addEventListener('input',cnt);lab.append(n)}
+      inp.addEventListener('input',()=>{it[key]=inp.value;fqMark(true)});return lab};
+    const btn=(text,label,fn,cls='btn')=>{const b=el('button',{type:'button',className:cls,textContent:text});b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b};
+    const mv=d=>()=>{const j=i+d;if(j<0||j>=fq.length)return;[fq[i],fq[j]]=[fq[j],fq[i]];drawFQ();fqMark(true)};
+    const up=btn('Move up',`Move question ${i+1} up`,mv(-1)),down=btn('Move down',`Move question ${i+1} down`,mv(1));up.disabled=!i;down.disabled=i===fq.length-1;
+    return el('li',{},field(`Question ${i+1}`,'q','input'),field('Answer','a','textarea'),
+      el('div',{className:'acts'},el('span'),el('span',{className:'btns',style:'margin:0'},up,down,btn('Remove',`Remove question ${i+1}`,()=>{fq.splice(i,1);drawFQ();fqMark(true)},'btn ghost'))))}));
+  $('#fq-add').disabled=fq.length>=FAQ_MAX;
+  if(!fq.length)fqBox.append(el('li',{},el('span',{className:'hint',style:'margin:0',textContent:'No questions. The “Good to know” section and the PDF’s second page are left out until you add one.'})))};
+const setFQ=list=>{if(fqDirty)return;fq=list.map(it=>({q:it.q||'',a:it.a||''}));drawFQ()};
+drawFQ();
+$('#fq-add').addEventListener('click',()=>{if(fq.length>=FAQ_MAX)return;fq.push({q:'',a:''});drawFQ();fqMark(true);fqBox.lastElementChild.querySelector('input').focus()});
+$('#fq-reset').addEventListener('click',()=>{fq=FAQ_DEFAULT.map(it=>({...it}));drawFQ();fqMark(true)});
+fqSave.addEventListener('click',async()=>{const msg=$('#fq-msg');fqSave.disabled=true;
+  try{lock=await api('POST','/api/settings',{faq:fq});fqDirty=false;setFQ(lock.faq||[]);flash(msg,'Saved. Guests see the new FAQ within a minute.')}
+  catch(err){fqSave.disabled=false;flash(msg,err.message,true)}});
 /* timeline text editor: same limits as netlify/lib/story.mjs (the server checks again). STORY_MAX counts the short line
    and the story together; it keeps the phone layout (photo and words either side of the centred plant) from overflowing. */
 const STORY_MAX=200,ST_LIM={label:22,title:20,kicker:60,caption:26};
