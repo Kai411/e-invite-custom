@@ -388,6 +388,17 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .cards h3{color:var(--merlot);margin-bottom:6px}
 .cards p{margin:0;color:var(--ink-soft)}
 .cards a{color:var(--merlot)}
+.cards strong,.faq strong{color:var(--merlot);font-weight:700}
+#faq h2,#faq .lede{text-align:center;margin-left:auto;margin-right:auto}
+.faq{margin-top:34px;border-bottom:1px solid var(--champ)}
+.faq details{border-top:1px solid var(--champ)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 2px;font-family:var(--display);font-size:1.25rem;line-height:1.25;color:var(--merlot);text-wrap:balance}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:11px;height:11px;margin-right:4px;border:solid var(--olive);border-width:0 1.6px 1.6px 0;transform:translateY(-3px) rotate(45deg);transition:transform .25s}
+.faq details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.faq summary:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.faq p{margin:0;padding:0 2px 20px;color:var(--ink-soft);max-width:34em;text-wrap:pretty}
+.faq a{color:var(--merlot)}
 .save{display:grid;gap:10px;justify-items:center;text-align:center;margin-top:40px;padding:30px 22px;background:var(--merlot);color:var(--on-dark);border-radius:6px;box-shadow:inset 0 0 0 1px var(--champ),inset 0 0 0 6px var(--merlot),inset 0 0 0 7px color-mix(in srgb,var(--champ) 50%,transparent)}
 .save h3{font-size:1.7rem}
 .save p{color:var(--on-dark-soft);margin:0;max-width:24em}
@@ -536,6 +547,7 @@ footer .btn{color:var(--ivory)}
   #celebration{content-visibility:auto;contain-intrinsic-size:auto 940px}
   #memories{content-visibility:auto;contain-intrinsic-size:auto 620px}
   #rsvp{content-visibility:auto;contain-intrinsic-size:auto 920px}
+  #faq{content-visibility:auto;contain-intrinsic-size:auto 640px}
   main>footer{content-visibility:auto;contain-intrinsic-size:auto 350px}
   .finale{content-visibility:auto}
 }
@@ -674,7 +686,7 @@ footer .btn{color:var(--ivory)}
       <svg class="sprig" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
       <dl class="info">
         <div><dt>Venue</dt><dd><strong>K’Seena House</strong></dd></div>
-        <div><dt>Dress code</dt><dd><strong>Garden formal</strong><p>Dress to complement the garden setting. Merlot, olive, champagne and ivory are our suggested colour palette.</p><div class="dots" aria-hidden="true"><span style="background:var(--merlot)"></span><span style="background:var(--olive)"></span><span style="background:var(--champ)"></span><span style="background:var(--ivory-2)"></span></div></dd></div>
+        <div><dt>Dress code</dt><dd><strong>Semi-formal</strong><p>Champagne, beige, taupe and other earthy neutral tones. Kindly avoid white, off-white and cream.</p><div class="dots" aria-hidden="true"><span style="background:var(--champ)"></span><span style="background:#d8c6a8"></span><span style="background:#8f7f70"></span><span style="background:#a57c5b"></span></div></dd></div>
       </dl>
       <div class="clock"><div class="clock-in"><div class="cd" id="cd" role="timer" aria-label="Countdown to the wedding"></div></div></div>
       <figure class="verse"><blockquote>“Unless the Lord builds the house, the builders labor in vain.”</blockquote><figcaption>Psalm 127:1</figcaption></figure>
@@ -709,7 +721,7 @@ footer .btn{color:var(--ivory)}
     <div class="rays" aria-hidden="true"><i></i><i></i></div>
     <div class="wrap">
       <h2>Save your place in our garden</h2>
-      <p class="rsvp-by">Kindly respond by <time id="rsvpby" datetime="2027-04-15">15 April 2027</time></p>
+      <p class="rsvp-by">Kindly respond by <time id="rsvpby" class="rsvpby" datetime="2027-03-14">14 March 2027</time></p>
       <p class="lede">Your presence would mean so much to us. Kindly let us know if you’ll be joining us as we celebrate this special day.</p>
       <p class="rsvp-for" id="rsvpfor" hidden></p>
       <form id="f" novalidate>
@@ -735,6 +747,21 @@ footer .btn{color:var(--ivory)}
         <p class="replied-k">Replies by personal invitation</p>
         <p class="replied-s">Please use your personal invitation link to reply.</p>
         <p class="replied-n">It’s the link Ryan &amp; Crystal sent you. If you can’t find it, contact us and we’ll send it again.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band paper" id="faq">
+    <div class="wrap">
+      <h2>Good to know</h2>
+      <p class="lede">A few answers before the big day.</p>
+      <div class="faq">
+        <details><summary>When should I RSVP by?</summary><p>Kindly RSVP by <time class="rsvpby" datetime="2027-03-14">14 March 2027</time>.</p></details>
+        <details><summary>What should I wear?</summary><p>The dress code is semi-formal, with champagne, beige, taupe and other earthy neutral tones. White, off-white and cream colour is <strong>not allowed</strong>.</p></details>
+        <details><summary>Where can I park?</summary><p>Parking is available next to the venue. Please follow the parking instructions provided upon arrival.</p></details>
+        <details><summary>Will the wedding be held indoors or outdoors?</summary><p>The celebration will include outdoor areas at K’Seena House. We recommend wearing comfortable footwear suitable for garden and outdoor spaces.</p></details>
+        <details><summary>Can I bring a plus-one?</summary><p>The number of pax reserved for you is stated in the invitation, as seating is limited. If you’d like to enquire about bringing a plus-one, please reach out to us. We’ll do our best to accommodate where possible and update you once we have a better idea of the final headcount.</p></details>
+        <details><summary>Who can I contact if I have questions?</summary><p>If you’ve got any questions, just get in touch with our lovely Maid of Honour, Diana, on <a href="tel:+601123238149">+6011-23238149</a>.</p></details>
       </div>
     </div>
   </section>
@@ -820,11 +847,10 @@ footer .btn{color:var(--ivory)}
       <p class="fine" style="margin-top:6px">Painted from the street map around K’Seena House. Follow the dotted line from Jalan Kuang.</p>
       <div class="btns"><a class="btn solid" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=K%27Seena+House">Open in Google Maps</a></div>
       <div class="cards">
-        <section><h3>Parking</h3><p>Complimentary guest parking beside the house, with valet from 7:15 am. Overflow parking along the main road, a two-minute walk.</p></section>
-        <section><h3>Need a hand?</h3><p>Call or message our coordinator, Mei, on <a href="tel:+60123456789">+60 12-345 6789</a>. She’ll be at the gate from 7 am.</p></section>
-        <section><h3>Dress code reminder</h3><p>Garden formal in merlot, olive, champagne or ivory. The ceremony is on the lawn, so block heels or flats are kindest.</p></section>
+        <section><h3>Parking</h3><p>Parking is available next to the venue. Please follow the parking instructions provided upon arrival.</p></section>
+        <section><h3>Need a hand?</h3><p>Get in touch with our Maid of Honour, Diana, on <a href="tel:+601123238149">+6011-23238149</a>.</p></section>
+        <section><h3>Dress code reminder</h3><p>Semi-formal in champagne, beige, taupe or other earthy neutrals. White, off-white and cream are <strong>not allowed</strong>. Parts of the day are outdoors, so wear shoes made for the garden.</p></section>
       </div>
-      <p class="fine">Parking details and the coordinator’s name and number are placeholders.</p>
       <div class="save">
         <h3>Keep your invitation</h3>
         <p>Save a keepsake PDF of your invitation with your reply on it.</p>
@@ -971,8 +997,8 @@ saved.then(d=>{const l=d&&Array.isArray(d.story_text)?d.story_text:null;if(!l)re
     const k=g.querySelector('.ms-kick');k.textContent=str(it.kicker);k.hidden=!k.textContent;
     g.querySelector('.ms-body').textContent=str(it.text);g.querySelector('figcaption').textContent=str(it.caption)})});
 /* reply-by date set in the dashboard */
-saved.then(d=>{const v=d&&d.rsvp_by,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return;const t=$('#rsvpby');
-  t.dateTime=v;t.textContent=new Date(Date.UTC(+m[1],m[2]-1,+m[3])).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})});
+saved.then(d=>{const v=d&&d.rsvp_by,m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return;const txt=new Date(Date.UTC(+m[1],m[2]-1,+m[3])).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  document.querySelectorAll('time.rsvpby').forEach(t=>{t.dateTime=v;t.textContent=txt})}); /* the RSVP heading and the FAQ answer */
 $('#galall').href='gallery.html'+location.search; /* keeps a personal link's name and code */
 /* marks the trip so coming back (browser back or the gallery's back link) returns here with the gate open; see fromGallery */
 $('#galall').addEventListener('click',()=>{try{sessionStorage.setItem('from-gallery','1')}catch(e){}});
@@ -1417,6 +1443,37 @@ const GARLAND=`<use href="#sprig" x="4" y="30" width="112" height="26"/>
   <use href="#df-bloom" x="38" y="6" width="28" height="28" style="--pc:var(--blush)"/>
   <use href="#df-daisy" x="56" y="4" width="28" height="28" style="--pc:var(--ivory);--ps:color-mix(in srgb,var(--champ) 70%,transparent)"/>
   <use href="#df-tulip" x="50" y="14" width="22" height="22" style="--pc:var(--merlot)"/>`;
+/* page 2: the FAQ, the same questions and answers as the page's #faq ([text, bold] runs, so "not allowed" can be bold) */
+const faqItems=()=>{const by=($('#faq time.rsvpby')||{}).textContent||'14 March 2027';return [
+  ['When should I RSVP by?',[[`Kindly RSVP by ${by}.`]]],
+  ['What should I wear?',[['The dress code is semi-formal, with champagne, beige, taupe and other earthy neutral tones. White, off-white and cream colour is '],['not allowed',1],['.']]],
+  ['Where can I park?',[['Parking is available next to the venue. Please follow the parking instructions provided upon arrival.']]],
+  ['Will the wedding be held indoors or outdoors?',[['The celebration will include outdoor areas at K’Seena House. We recommend wearing comfortable footwear suitable for garden and outdoor spaces.']]],
+  ['Can I bring a plus-one?',[['The number of pax reserved for you is stated in the invitation, as seating is limited. If you’d like to enquire about bringing a plus-one, please reach out to us. We’ll do our best to accommodate where possible and update you once we have a better idea of the final headcount.']]],
+  ['Who can I contact if I have questions?',[['If you’ve got any questions, just get in touch with our lovely Maid of Honour, Diana, on '],['+6011-23238149',0,'tel:+601123238149'],['.']]]]};
+const faqPage=(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,K,KS,PAPER})=>{
+  doc.addPage('a5');
+  doc.setFillColor(...PAPER);doc.rect(0,0,W,H,'F');
+  doc.setDrawColor(...C);doc.setLineWidth(.6);doc.roundedRect(7,7,W-14,H-14,2,2);
+  doc.setLineWidth(.25);doc.setLineDashPattern([1.4,1.1],0);doc.roundedRect(9.5,9.5,W-19,H-19,1.4,1.4);doc.setLineDashPattern([],0);
+  let y=20;
+  if(art){doc.addImage(art,'PNG',cx-17,14,34,17);y=37}
+  font(D,8.5,OD);spaced('GOOD TO KNOW',y,cx,1.4);
+  font(D,19,M);ctext('Questions & answers',y+9);
+  doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(cx-12,y+13.5,cx+12,y+13.5);
+  /* rich text: words wrapped by hand so a bold run (drawn with a hairline stroke, the fonts have no bold) can sit inside a sentence */
+  const x0=22,maxW=W-44,size=10.5,lh=size*.3528*1.32;
+  const para=(runs,y)=>{const words=[];runs.forEach(([t,b,link])=>t.split(/(\s+)/).forEach(w=>{if(w)words.push({w,b,link})}));
+    font(T,size,KS);let x=x0;const line=[];const flush=()=>{while(line.length&&/^\s+$/.test(line[line.length-1].w))line.pop();
+      line.forEach(o=>{doc.setTextColor(...(o.b||o.link?M:KS));if(o.b){doc.setDrawColor(...M);doc.setLineWidth(.16);doc.text(o.w,o.x,y,{renderingMode:'fillThenStroke'})}else doc.text(o.w,o.x,y);
+        if(o.link&&!/^\s+$/.test(o.w))doc.link(o.x,y-size*.3528,doc.getTextWidth(o.w),size*.3528*1.2,{url:o.link})});line.length=0;y+=lh;x=x0};
+    words.forEach(o=>{const ww=doc.getTextWidth(o.w);if(/^\s+$/.test(o.w)){if(x===x0)return;line.push({...o,x});x+=ww;return}
+      if(x+ww>x0+maxW&&line.length)flush();line.push({...o,x});x+=ww});flush();return y};
+  y+=24;
+  faqItems().forEach(([q,a],i)=>{font(D,11.5,M);const ql=doc.splitTextToSize(q,maxW);doc.text(ql,x0,y,{lineHeightFactor:1.15});y+=ql.length*11.5*.3528*1.15+1.2;
+    y=para(a,y)+3.2});
+  font(TI[0],10,O,TI[1]);ctext('We can’t wait to celebrate with you.',H-24);
+  font(D,7.5,OD);spaced('RYAN & CRYSTAL · 17 JULY 2027',H-17.5,cx,1.1)};
 const buildPdf=async JsPDF=>{
   const [fonts,art,qr]=await Promise.all([loadPdfFonts(),flowerArt(120,60,GARLAND),rsvp.attending&&rsvp.code?loadQr().then(()=>qrGrid(passText(rsvp.code))).catch(()=>null):null]);
   const doc=new JsPDF({unit:'mm',format:'a5'}),W=148,H=210,cx=W/2;
@@ -1448,7 +1505,7 @@ const buildPdf=async JsPDF=>{
   font(D,24,M);ctext('17',dy+5);
   font(D,15,M);ctext('K’Seena House',dy+18);
   font(T,10,KS);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+24);
-  font(TI[0],10,O,TI[1]);ctext('Dress code: garden formal in merlot, olive, champagne or ivory',dy+29.5);
+  font(TI[0],10,O,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+29.5);
   /* perforation with a notch on each side, then the pass */
   const py=142+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.setLineDashPattern([1.2,1.4],0);doc.line(14,py,W-14,py);doc.setLineDashPattern([],0);
   doc.setFillColor(...PAPER);[7,W-7].forEach(x=>{doc.circle(x,py,3.2,'F');doc.setDrawColor(...C);doc.setLineWidth(.6);doc.circle(x,py,3.2,'S')});
@@ -1470,6 +1527,7 @@ const buildPdf=async JsPDF=>{
   else{/* no pass (declined, or the reply hasn't reached the guest list yet): the monogram */
     const mx=qx+qs/2,my=qy+qs/2;doc.setDrawColor(...C);doc.setLineWidth(.4);doc.circle(mx,my,13);doc.setLineWidth(.2);doc.circle(mx,my,14.6);
     font(D,15,M);ctext('R&C',my+2,{x:mx})}
+  faqPage(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,K,KS,PAPER});
   return doc;
 };
 let dl=null;

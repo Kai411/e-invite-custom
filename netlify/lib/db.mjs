@@ -174,7 +174,7 @@ export const hashPassword = (password) => {
 //   gallery_folder the Drive folder "Pull new photos" reads for new photos, see netlify/lib/folder.mjs
 //   programme      JSON list of timetable items, see netlify/lib/programme.mjs
 //   rsvp_by        reply-by date shown above the RSVP form, 'YYYY-MM-DD' (RSVP_BY_DEFAULT until the couple set one)
-export const RSVP_BY_DEFAULT = '2027-04-15';
+export const RSVP_BY_DEFAULT = '2027-03-14';
 export const readRsvpBy = (value) => {
   const v = String(value ?? '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return RSVP_BY_DEFAULT;
