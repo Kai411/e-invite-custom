@@ -244,10 +244,26 @@ td.fam,th.fam{text-align:center}
 .ci-res ul{flex:1 1 100%;list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
 .ci-res li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:4px;background:color-mix(in srgb,var(--ivory) 60%,white)}
 .ci-res li small{display:block;color:var(--ink-soft)}
-.ci-cam{position:relative;margin-top:14px;max-width:420px;border-radius:6px;overflow:hidden;background:var(--ink)}
-.ci-cam[hidden]{display:none}
-.ci-cam video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
-.ci-cam::after{content:"";position:absolute;inset:18% 22%;border:2px solid color-mix(in srgb,var(--ivory) 85%,transparent);border-radius:10px;box-shadow:0 0 0 999px color-mix(in srgb,var(--ink) 30%,transparent);pointer-events:none}
+/* scanner: its own full-screen page over the dashboard (top layer), like a scanner app */
+.ci-cam{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#1d0b12;color:var(--on-dark);overflow:hidden}
+.ci-cam[open]{display:grid;grid-template-rows:auto 1fr auto}
+.ci-cam::backdrop{background:#1d0b12}
+.ci-cam video{grid-row:1/-1;grid-column:1;width:100%;height:100%;object-fit:cover;display:block}
+.ci-top{grid-row:1}
+.ci-top,.ci-foot{grid-column:1;position:relative;z-index:2;padding:max(14px,env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(rgba(29,11,18,.85),rgba(29,11,18,0))}
+.ci-top h3{margin:0;font:400 1.25rem/1.2 var(--display);color:var(--on-dark)}
+.ci-top .btn{border-color:color-mix(in srgb,var(--on-dark) 70%,transparent);color:var(--on-dark);min-height:44px}
+.ci-foot{grid-row:3;flex-direction:column;justify-content:flex-end;text-align:center;padding:28px 20px max(22px,env(safe-area-inset-bottom));background:linear-gradient(rgba(29,11,18,0),rgba(29,11,18,.85))}
+.ci-foot p{margin:0;font-size:1.0625rem;color:var(--on-dark)}
+.ci-foot small{color:var(--on-dark-soft);font-size:.9375rem;min-height:1.3em}
+.ci-frame{grid-row:2;grid-column:1;z-index:1;place-self:center;width:min(72vw,56vh,340px);aspect-ratio:1;border-radius:18px;box-shadow:0 0 0 2px color-mix(in srgb,var(--ivory) 85%,transparent),0 0 0 100vmax rgba(29,11,18,.45);pointer-events:none;transition:box-shadow .15s}
+.ci-frame.hit{box-shadow:0 0 0 4px #b9c79b,0 0 0 100vmax rgba(29,11,18,.6)}
+/* scan or search result: a popup over the scanner or the page */
+.ci-dlg{width:min(480px,calc(100vw - 24px))}
+.ci-dlg .in{padding:18px clamp(16px,4vw,24px)}
+.ci-dlg .ci-res{margin-top:0}
+.ci-dlg .btns{display:flex;justify-content:flex-end;margin-top:14px}
+.ci-dlg .btns .btn{min-height:44px;padding-inline:20px}
 .ci-res:empty{display:none}
 .ci-res{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:4px;border-left:4px solid var(--ok);background:color-mix(in srgb,var(--olive) 12%,var(--ivory))}
 .ci-res.warn{border-left-color:var(--champ);background:color-mix(in srgb,var(--champ) 20%,var(--ivory))}
@@ -528,8 +544,16 @@ tr.arrived td:first-child span{color:var(--ok)}
         <button class="btn solid" type="button" id="ci-scan">Scan QR code</button>
         <form class="ci-form" id="ci-form"><input id="ci-code" placeholder="Code or guest name" maxlength="48" autocomplete="off" spellcheck="false" aria-label="Check-in code or guest name"><button class="btn" type="submit">Find guest</button></form>
       </div>
-      <div class="ci-cam" id="ci-cam" hidden><video id="ci-video" playsinline muted></video></div>
-      <div class="ci-res" id="ci-res" role="status" aria-live="polite"></div>
+      <dialog class="ci-cam" id="ci-cam" aria-labelledby="ci-cam-h">
+        <video id="ci-video" playsinline muted></video>
+        <div class="ci-top"><h3 id="ci-cam-h">Scan a guest’s pass</h3><button class="btn" type="button" id="ci-close">Close</button></div>
+        <div class="ci-frame" id="ci-frame"></div>
+        <div class="ci-foot"><p>Hold the QR inside the frame</p><small id="ci-status">Starting camera…</small></div>
+      </dialog>
+      <dialog class="dlg ci-dlg" id="ci-dlg" aria-label="Check-in result">
+        <div class="in"><div class="ci-res" id="ci-res" role="status" aria-live="polite"></div>
+          <div class="btns"><button class="btn" type="button" id="ci-done">Close</button></div></div>
+      </dialog>
     </div>
     <div class="at-stats" id="at-stats"></div>
     <div class="at-head">
@@ -1232,11 +1256,20 @@ $('#v-refresh').addEventListener('click',async()=>{if(await load())flash(vmsg,'U
 /* ---------- check-in: the guest's pass holds "RC-ABCD-EFGH" (see /api/attendance { checkin, lookup }) ----------
    A scan (or a typed code, or a name picked from the list) only shows the guest: name, pax, table, solemnisation seat, side.
    Nothing is marked until reception presses Mark attendance (PATCH { attended: true }), with Undo after.
-   The camera keeps scanning until it is stopped, so reception can check in one guest after another.
+   Results (scan, code or name) open in a popup. "Scan QR code" opens a full-screen scanner (phone Back or Close leaves it);
+   it beeps on each read, pauses while the popup is open and picks up again on "Scan next guest", so reception can check in one guest after another.
    BarcodeDetector where the browser has it (Chrome on Android), else jsQR (iPhone, desktop), loaded only when needed. */
-const ciRes=$('#ci-res'),ciVideo=$('#ci-video');
+const ciRes=$('#ci-res'),ciVideo=$('#ci-video'),ciCam=$('#ci-cam'),ciDlg=$('#ci-dlg'),ciStatus=$('#ci-status');
 const ciCode=v=>{let c=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length===10&&c.startsWith('rc'))c=c.slice(2);return /^[a-hjkmnp-z2-9]{8}$/.test(c)?c:null};
-const ciShow=(kind,title,line,...extra)=>{ciRes.className='ci-res'+(kind?' '+kind:'');ciRes.replaceChildren(el('div',{},el('b',{textContent:title}),el('span',{textContent:line})),...extra)};
+const ciShow=(kind,title,line,...extra)=>{ciRes.className='ci-res'+(kind?' '+kind:'');ciRes.replaceChildren(el('div',{},el('b',{textContent:title}),el('span',{textContent:line})),...extra);
+  $('#ci-done').textContent=ciStream?'Scan next guest':'Close';
+  if(!ciDlg.open){try{ciDlg.showModal()}catch(_){ciDlg.setAttribute('open','')}}};
+/* a short beep on every read: high for a pass, low for anything else. The sound is unlocked by the Scan tap (iPhone needs a tap first; its silent switch mutes it) */
+let ciAudio=null;
+const ciUnlock=()=>{try{ciAudio=ciAudio||new(window.AudioContext||window.webkitAudioContext)();if(ciAudio.state==='suspended')ciAudio.resume()}catch(_){}};
+const ciBeep=ok=>{if(!ciAudio)return;try{const t=ciAudio.currentTime,o=ciAudio.createOscillator(),g=ciAudio.createGain(),d=ok?.14:.32;
+  o.type=ok?'sine':'triangle';o.frequency.setValueAtTime(ok?1760:330,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(ciAudio.destination);o.start(t);o.stop(t+d+.02)}catch(_){}};
 /* solemnisation is preset per RSVP in the Attendance list (ceremony_pax) */
 const cerLine=r=>{const k=cerOf(r),n=seatsOf(r);return k?(k===n?'Yes':`Yes, ${k} of ${plural(n,'pax','pax')}`):'No'};
 const showGuest=(r,note)=>{const n=seatsOf(r);
@@ -1282,30 +1315,46 @@ const byName=q=>{const f=q.trim().toLowerCase();if(f.length<2)return ciShow('bad
 $('#ci-form').addEventListener('submit',e=>{e.preventDefault();const i=$('#ci-code'),v=i.value;
   if(!ciCode(v))return byName(v);
   checkIn(v).then(()=>{if(!ciRes.classList.contains('bad'))i.value=''})});
-let ciStream=null,ciLast='',ciAt=0,jsqrLib=null;
+let ciStream=null,ciLast='',ciAt=0,jsqrLib=null,ciPushed=false;
 const loadJsqr=()=>jsqrLib||(jsqrLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='/assets/jsqr.min.js?v=1';sc.onload=()=>ok(window.jsQR);sc.onerror=()=>{jsqrLib=null;no(new Error('load'))};document.head.append(sc)}));
-const ciStop=()=>{if(ciStream)ciStream.getTracks().forEach(t=>t.stop());ciStream=null;ciVideo.srcObject=null;$('#ci-cam').hidden=true;$('#ci-scan').textContent='Scan QR code'};
-$('#ci-scan').addEventListener('click',async()=>{if(ciStream)return ciStop();
+const ciStop=()=>{if(ciStream)ciStream.getTracks().forEach(t=>t.stop());ciStream=null;ciVideo.srcObject=null;
+  if(ciCam.open)ciCam.close();if(ciPushed){ciPushed=false;history.back()}
+  if(ciDlg.open)$('#ci-done').textContent='Close'};
+ciCam.addEventListener('close',ciStop);
+/* the phone's Back button leaves the scanner instead of the dashboard */
+addEventListener('popstate',()=>{if(ciPushed){ciPushed=false;if(ciDlg.open)ciDlg.close();ciStop()}});
+/* closing the popup goes back to scanning; the pass still in view isn't read again until it has been away a few seconds */
+ciDlg.addEventListener('close',()=>{ciAt=Date.now()});
+$('#ci-done').addEventListener('click',()=>ciDlg.close());
+$('#ci-close').addEventListener('click',ciStop);
+$('#ci-scan').addEventListener('click',async()=>{ciUnlock();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return ciShow('bad','No camera here','Type the code under the guest’s QR instead.');
+  ciStatus.textContent='Starting camera…';try{ciCam.showModal()}catch(_){ciCam.setAttribute('open','')}
+  if(!ciPushed){history.pushState({ciScan:1},'');ciPushed=true}
   let detect;
   try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code')){const bd=new BarcodeDetector({formats:['qr_code']});detect=async()=>{const r=await bd.detect(ciVideo);return r[0]&&r[0].rawValue}}
     else{const jsQR=await loadJsqr(),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
       detect=async()=>{const w=ciVideo.videoWidth,h=ciVideo.videoHeight;if(!w)return null;const k=Math.min(1,640/Math.max(w,h));c.width=w*k|0;c.height=h*k|0;x.drawImage(ciVideo,0,0,c.width,c.height);
         const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});return r&&r.data}}
-    ciStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
-  catch(err){return ciShow('bad','Camera not available','Allow camera access for this page, or type the code under the guest’s QR.')}
-  ciVideo.srcObject=ciStream;$('#ci-cam').hidden=false;$('#ci-scan').textContent='Stop camera';await ciVideo.play().catch(()=>{});
-  const s0=ciStream;
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    if(!ciCam.open){st.getTracks().forEach(t=>t.stop());return}
+    ciStream=st}
+  catch(err){ciStop();return ciShow('bad','Camera not available','Allow camera access for this page, or type the code under the guest’s QR.')}
+  ciVideo.srcObject=ciStream;await ciVideo.play().catch(()=>{});ciStatus.textContent='Looking for a QR code…';
+  const s0=ciStream,frame=$('#ci-frame');
   const loop=async()=>{if(ciStream!==s0)return;
-    try{const v=await detect();const c=ciCode(v);
-      /* the same pass held in view is read once, not every frame */
-      if(c&&(c!==ciLast||Date.now()-ciAt>5000)){ciLast=c;ciAt=Date.now();await checkIn(c,true)}
-      else if(v&&!c&&Date.now()-ciAt>3000){ciAt=Date.now();ciShow('bad','Not a check-in pass','This QR isn’t from a Ryan & Crystal invitation.')}}catch(e){}
+    if(!ciDlg.open&&!ciBusy)try{const v=await detect();
+      if(v&&ciStream===s0&&!ciDlg.open){
+        /* the same QR held in view is read once, not every frame */
+        if(v===ciLast&&Date.now()-ciAt<4000)ciAt=Date.now();
+        else{ciLast=v;ciAt=Date.now();const c=ciCode(v);ciBeep(!!c);frame.classList.add('hit');setTimeout(()=>frame.classList.remove('hit'),400);
+          if(c){ciStatus.textContent='Looking up the guest…';await checkIn(c,true);ciStatus.textContent='Looking for a QR code…'}
+          else ciShow('bad','Not a check-in pass','This QR isn’t from a Ryan & Crystal invitation.')}}}catch(e){}
     setTimeout(loop,180)};
   loop()});
 /* leaving the tab stops the camera */
 document.querySelectorAll('#views button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view!=='attend')ciStop()}));
-addEventListener('pagehide',ciStop);
+addEventListener('pagehide',()=>{if(ciStream)ciStream.getTracks().forEach(t=>t.stop())});
 
 /* CSV for printing: the action columns are empty boxes to tick by hand; no personal links */
 $('#at-csv').addEventListener('click',()=>{const box='☐',l=atRows();
