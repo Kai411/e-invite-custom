@@ -1464,7 +1464,7 @@ const flowerArt=(w,h,uses,scale=6)=>new Promise(ok=>{const xs=new XMLSerializer(
   im.onerror=()=>ok(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
 /* rough height of the FAQ at full size (questions, answers as plain text, gaps), so a longer FAQ the couple write still fits one page */
 const faqHeight=(doc,font,D,T,maxW,size,qsz)=>{let h=0;faqItems().forEach(([q,a])=>{font(D,qsz,[0,0,0]);h+=doc.splitTextToSize(q,maxW).length*qsz*.3528*1.15+1.2;
-  font(T,size,[0,0,0]);h+=doc.splitTextToSize(a.map(r=>r[0]).join(''),maxW).length*size*.3528*1.32+3.2});return h};
+  font(T,size,[0,0,0]);h+=doc.splitTextToSize(a.map(r=>r[0]).join(''),maxW).length*size*.3528*1.32+4.6});return h};
 /* page 2: the FAQ, the same questions and answers as the page's #faq ([text, bold] runs, so "not allowed" can be bold) */
 const faqItems=()=>{const by=($('#rsvpby')||{}).textContent||'14 March 2027';return FAQ.map(({q,a})=>[q,faqRuns(a,by)])};
 /* the PDF's border, after a stationery card kai liked: a thin double rule with fine hand-drawn vines and small five-petal blossoms
@@ -1537,11 +1537,15 @@ const faqPage=(doc,{W,H,cx,font,ctext,spaced,D,T,TI,M,O,OD,C,CD,K,KS,PAPER,P})=>
       if(x+ww>x0+maxW&&line.length)flush();line.push({...o,x});x+=ww});flush();return y};
   y+=24;
   /* a FAQ too long for one page (even at the smallest size) carries on to another page, never splitting a question from its answer */
+  let prev=0;const FAINT=C.map((v,i)=>Math.round(v*.45+PAPER[i]*.55));
   faqItems().forEach(([q,a])=>{font(D,qsz,M);const ql=doc.splitTextToSize(q,maxW);font(T,size,KS);
     const need=ql.length*qsz*.3528*1.15+1.2+doc.splitTextToSize(a.map(r=>r[0]).join(''),maxW).length*lh;
-    if(y+need>H-32){sheet();y=28}
+    let first=!prev;
+    if(y+1.4*fit+need>H-32){sheet();y=28;first=true}
+    /* a faint champagne rule between questions (kai, 2026-12-18), halfway between the last answer and the next question */
+    if(!first){y+=1.4*fit;const mid=(prev+size*.3528*.25+y-qsz*.3528*.72)/2;doc.setDrawColor(...FAINT);doc.setLineWidth(.2);doc.line(x0,mid,x0+maxW,mid)}
     font(D,qsz,M);doc.text(ql,x0,y,{lineHeightFactor:1.15});y+=ql.length*qsz*.3528*1.15+1.2;
-    y=para(a,y)+3.2*fit});
+    y=para(a,y);prev=y-lh;y+=3.2*fit});
   font(TI[0],10.5,OD,TI[1]);ctext('We can’t wait to celebrate with you.',H-24);
   font(D,7.5,OD);spaced('RYAN & CRYSTAL · 17 JULY 2027',H-17.5,cx,1.1)};
 const buildPdf=async JsPDF=>{
@@ -1569,8 +1573,8 @@ const buildPdf=async JsPDF=>{
   font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,88.5+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
   /* date row: Saturday | 17 | July 2027 */
   const dy=107.5+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
-  font(D,9,OD);spaced('SATURDAY',dy+2.6,(24+cx-15)/2,1.2);spaced('JULY 2027',dy+2.6,(cx+15+W-24)/2,1.2);
-  font(D,24,M);ctext('17',dy+5);
+  font(D,9,OD);spaced('SATURDAY',dy+2.2,(24+cx-15)/2,1.2);spaced('JULY 2027',dy+2.2,(cx+15+W-24)/2,1.2);
+  font(D,24,M);ctext('17',dy+4.05);
   font(D,15,M);ctext('K’Seena House',dy+19.5);
   font(T,10.5,K);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+26);
   font(TI[0],10,OD,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+32);
