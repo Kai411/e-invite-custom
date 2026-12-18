@@ -184,6 +184,8 @@ footer .credit a:hover{text-decoration-style:solid}
 .gs-text .ms-kick{margin:0 0 6px}
 .gs-text p+p:not(.ms-kick){margin-top:.55em}
 .gs-text .ms-kick[hidden]+p{margin-top:0}
+/* the stage title and words sit centred in the card; the year above them stays on the left */
+.gs-text h3,.gs-text p{text-align:center}
 .gs-photo{position:relative;width:min(70vw,360px);aspect-ratio:4/5;margin:22px 0 0}
 .gs-photo .ph{position:absolute;inset:0;border:8px solid var(--ivory);border-bottom-width:34px;border-radius:3px;background:var(--ivory);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent),0 18px 30px color-mix(in srgb,var(--olive-deep) 26%,transparent)}
 .gs-photo figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:italic;color:var(--ink-soft);font-size:1rem}
@@ -209,6 +211,8 @@ footer .credit a:hover{text-decoration-style:solid}
 /* phones and tablets: the plant stays centred, the words sit on one side and the photo on the other.
    This only fits short stage text: the dashboard caps it (STORY_MAX in netlify/lib/story.mjs), measured at 360 to 390 px wide. */
 @media (max-width:599px){
+  /* the open bloom of the last stage reaches up to the photo: keep the photo and its caption above the plant */
+  .js .gs-photo{z-index:3}
   .js .gs-photo figcaption{font-size:.8125rem;white-space:nowrap}
   .js .gs-text p{font-size:.94rem;line-height:1.4}
 }
