@@ -1466,16 +1466,26 @@ const GARLAND=`<use href="#sprig" x="4" y="30" width="112" height="26"/>
   <use href="#df-bloom" x="38" y="6" width="28" height="28" style="--pc:var(--blush)"/>
   <use href="#df-daisy" x="56" y="4" width="28" height="28" style="--pc:var(--ivory);--ps:color-mix(in srgb,var(--champ) 70%,transparent)"/>
   <use href="#df-tulip" x="50" y="14" width="22" height="22" style="--pc:var(--merlot)"/>`;
+/* corner patches for the PDF: the same cluster of doodle flowers that sits in the page's corners (.doodles), drawn once per corner so they can be mirrored */
+const CORNER=`<use href="#df-leaf" x="38" y="-2" width="46" height="46" transform="rotate(40 61 21)" style="--pc:var(--olive)"/><use href="#df-leaf" x="-6" y="44" width="44" height="44" transform="rotate(-70 16 66)" style="--pc:color-mix(in srgb,var(--olive) 70%,var(--ivory))"/><use href="#df-daisy" x="2" y="2" width="56" height="56" style="--pc:var(--ivory);--ps:color-mix(in srgb,var(--champ) 75%,transparent)"/><use href="#df-bloom" x="52" y="10" width="40" height="40" style="--pc:var(--blush)"/><use href="#df-tiny" x="22" y="54" width="28" height="28" style="--pc:color-mix(in srgb,var(--merlot) 55%,var(--ivory))"/><use href="#df-tulip" x="84" y="-4" width="30" height="30" transform="rotate(30 99 11)" style="--pc:var(--merlot)"/>`;
+const cornerArt=(sx,sy)=>flowerArt(124,96,`<g transform="translate(${sx<0?124:0} ${sy<0?96:0}) scale(${sx} ${sy})">${CORNER}</g>`,4);
+/* a few loose single patches scattered in the margins, so the page reads as a garden and not a formal card */
+const SPRIG_ONE=(id,pc,extra='')=>flowerArt(40,40,`<use href="#${id}" x="2" y="2" width="36" height="36" style="--pc:${pc}${extra}"/>`,8);
+/* place the corner patches on the current page: tl/tr/bl/br, w is the cluster width in mm */
+const putCorners=(doc,P,W,H,list)=>list.forEach(([k,w])=>{const a=P[k];if(!a)return;const h=w*96/124;
+  doc.addImage(a,'PNG',k[1]==='l'?2:W-2-w,k[0]==='t'?2:H-2-h,w,h,'corner-'+k,'FAST')});
+const putLoose=(doc,P,list)=>list.forEach(([k,x,y,s])=>{if(P[k])doc.addImage(P[k],'PNG',x-s/2,y-s/2,s,s,'loose-'+k,'FAST')});
 /* rough height of the FAQ at full size (questions, answers as plain text, gaps), so a longer FAQ the couple write still fits one page */
 const faqHeight=(doc,font,D,T,maxW,size,qsz)=>{let h=0;faqItems().forEach(([q,a])=>{font(D,qsz,[0,0,0]);h+=doc.splitTextToSize(q,maxW).length*qsz*.3528*1.15+1.2;
   font(T,size,[0,0,0]);h+=doc.splitTextToSize(a.map(r=>r[0]).join(''),maxW).length*size*.3528*1.32+3.2});return h};
 /* page 2: the FAQ, the same questions and answers as the page's #faq ([text, bold] runs, so "not allowed" can be bold) */
 const faqItems=()=>{const by=($('#rsvpby')||{}).textContent||'14 March 2027';return FAQ.map(({q,a})=>[q,faqRuns(a,by)])};
-const faqPage=(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,K,KS,PAPER})=>{
+const faqPage=(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,K,KS,PAPER,P})=>{
   if(!FAQ.length)return;
   const sheet=()=>{doc.addPage('a5');doc.setFillColor(...PAPER);doc.rect(0,0,W,H,'F');
     doc.setDrawColor(...C);doc.setLineWidth(.6);doc.roundedRect(7,7,W-14,H-14,2,2);
-    doc.setLineWidth(.25);doc.setLineDashPattern([1.4,1.1],0);doc.roundedRect(9.5,9.5,W-19,H-19,1.4,1.4);doc.setLineDashPattern([],0)};
+    doc.setLineWidth(.25);doc.setLineDashPattern([1.4,1.1],0);doc.roundedRect(9.5,9.5,W-19,H-19,1.4,1.4);doc.setLineDashPattern([],0);
+    putCorners(doc,P,W,H,[['tl',36],['br',36]])};
   sheet();
   let y=20;
   if(art){doc.addImage(art,'PNG',cx-17,14,34,17);y=37}
@@ -1500,8 +1510,10 @@ const faqPage=(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,K,KS,PAPER})=>{
   font(TI[0],10,O,TI[1]);ctext('We can’t wait to celebrate with you.',H-24);
   font(D,7.5,OD);spaced('RYAN & CRYSTAL · 17 JULY 2027',H-17.5,cx,1.1)};
 const buildPdf=async JsPDF=>{
-  const [fonts,art,qr]=await Promise.all([loadPdfFonts(),flowerArt(120,60,GARLAND),rsvp.attending&&rsvp.code?loadQr().then(()=>qrGrid(passText(rsvp.code))).catch(()=>null):null]);
-  const doc=new JsPDF({unit:'mm',format:'a5'}),W=148,H=210,cx=W/2;
+  const [fonts,art,qr,tl,tr,bl,br,fb,ft,fd]=await Promise.all([loadPdfFonts(),flowerArt(120,60,GARLAND),rsvp.attending&&rsvp.code?loadQr().then(()=>qrGrid(passText(rsvp.code))).catch(()=>null):null,
+    cornerArt(1,1),cornerArt(-1,1),cornerArt(1,-1),cornerArt(-1,-1),SPRIG_ONE('df-bloom','var(--blush)'),SPRIG_ONE('df-tiny','color-mix(in srgb,var(--merlot) 55%,var(--ivory))'),SPRIG_ONE('df-daisy','var(--ivory)',';--ps:color-mix(in srgb,var(--champ) 75%,transparent)')]);
+  const P={tl,tr,bl,br,fb,ft,fd};
+  const doc=new JsPDF({unit:'mm',format:'a5',compress:true}),W=148,H=210,cx=W/2;
   const M=hex('--merlot'),O=hex('--olive'),OD=hex('--olive-deep'),C=hex('--champ'),K=hex('--ink'),KS=hex('--ink-soft'),PAPER=[251,247,238];
   /* fonts: the page's own, or the PDF's built-in Times if they couldn't load */
   let D='times',T='times',TI=['times','italic'];
@@ -1514,6 +1526,8 @@ const buildPdf=async JsPDF=>{
   doc.setFillColor(...PAPER);doc.rect(0,0,W,H,'F');
   doc.setDrawColor(...C);doc.setLineWidth(.6);doc.roundedRect(7,7,W-14,H-14,2,2);
   doc.setLineWidth(.25);doc.setLineDashPattern([1.4,1.1],0);doc.roundedRect(9.5,9.5,W-19,H-19,1.4,1.4);doc.setLineDashPattern([],0);
+  /* flower patches stitched over the frame's corners, and a few loose ones in the margins */
+  putCorners(doc,P,W,H,[['tl',40],['tr',40],['bl',30]]);
   /* header: garland, tagline, names */
   const g=art?0:-16;
   if(art)doc.addImage(art,'PNG',cx-30,14,60,30);
@@ -1528,6 +1542,7 @@ const buildPdf=async JsPDF=>{
   const dy=104+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
   font(D,9,K);spaced('SATURDAY',dy+2.6,(24+cx-15)/2,1.2);spaced('JULY 2027',dy+2.6,(cx+15+W-24)/2,1.2);
   font(D,24,M);ctext('17',dy+5);
+  putLoose(doc,P,[['ft',16.5,dy+1,8],['fb',W-16.5,dy+1,8]]);
   font(D,15,M);ctext('K’Seena House',dy+18);
   font(T,10,KS);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+24);
   font(TI[0],10,O,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+29.5);
@@ -1552,7 +1567,7 @@ const buildPdf=async JsPDF=>{
   else{/* no pass (declined, or the reply hasn't reached the guest list yet): the monogram */
     const mx=qx+qs/2,my=qy+qs/2;doc.setDrawColor(...C);doc.setLineWidth(.4);doc.circle(mx,my,13);doc.setLineWidth(.2);doc.circle(mx,my,14.6);
     font(D,15,M);ctext('R&C',my+2,{x:mx})}
-  faqPage(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,K,KS,PAPER});
+  faqPage(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,K,KS,PAPER,P});
   return doc;
 };
 let dl=null;
