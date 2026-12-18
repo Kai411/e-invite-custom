@@ -9,7 +9,7 @@ The page opens on a painted garden gate wrapped in flowering vines. After a mome
 3. Where the journey blooms: date, venue, reception, dress code and a live countdown
 4. The celebration: the programme
 5. The memories: asymmetric photo gallery
-6. Save your place along the path: the RSVP asks for a name, a contact number and how many are attending (up to the max on the personal link), and leads to a guest page (`#guest`) with a painted map, Google Maps link, parking, contact, dress code and a "Save invitation" button that builds a PDF keepsake with the guest's reply
+6. Save your place along the path: the RSVP asks for a name, a contact number and how many are attending (up to the max on the personal link), and leads to a guest page (`#guest`) with a painted map, Google Maps link, parking, contact, dress code and, for guests who are attending, a "Save invitation" button that builds a PDF keepsake with the guest's reply
 
 It is a single `index.html` with no build step.
 

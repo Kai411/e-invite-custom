@@ -409,6 +409,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .btn.big{min-height:56px;padding:0 32px;font-size:1.15rem;box-shadow:0 0 0 4px color-mix(in srgb,var(--champ) 25%,transparent);animation:glow 2.6s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--champ) 10%,transparent)}}
 .save .msg{min-height:1.4em;font-size:1rem}
+.save[hidden]{display:none}
 .g-foot{text-align:center;padding:36px 20px calc(48px + env(safe-area-inset-bottom,0px))}
 .g-foot a{color:var(--merlot)}
 .btn.dark{border-color:var(--merlot);color:var(--merlot)}
@@ -855,7 +856,7 @@ footer .btn{color:var(--ivory)}
         <section><h3>Need a hand?</h3><p>Get in touch with our Maid of Honour, Diana, on <a href="tel:+601123238149">+6011-23238149</a>.</p></section>
         <section><h3>Dress code reminder</h3><p>Semi-formal in champagne, beige, taupe or other earthy neutrals. White, off-white and cream are <strong>not allowed</strong>. Parts of the day are outdoors, so wear shoes made for the garden.</p></section>
       </div>
-      <div class="save">
+      <div class="save" id="g-save" hidden>
         <h3>Keep your invitation</h3>
         <p>Save a keepsake PDF of your invitation with your reply on it.</p>
         <button class="btn solid big" id="savepdf" type="button">Save invitation</button>
@@ -1357,6 +1358,8 @@ const showGuest=()=>{
   $('#g-unsent').hidden=rsvp.sent!==false;
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   $('#g-amend').hidden=!replied();
+  /* the keepsake PDF is for guests who are coming; a declined reply gets neither the pass nor the PDF */
+  $('#g-save').hidden=!rsvp.attending;
   const pass=$('#g-pass'),qr=$('#g-qr');pass.hidden=!(rsvp.attending&&rsvp.code);
   if(!pass.hidden){$('#g-code').textContent=passCode(rsvp.code);qr.hidden=false;
     if(qr.dataset.code!==rsvp.code){qr.replaceChildren();loadQr().then(()=>{qr.innerHTML=qrSvg(passText(rsvp.code));qr.dataset.code=rsvp.code}).catch(()=>{qr.hidden=true})}}
@@ -1582,7 +1585,7 @@ const buildPdf=async JsPDF=>{
 };
 let dl=null;
 if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
-$('#savepdf').addEventListener('click',async()=>{const msg=$('#savemsg'),btn=$('#savepdf');if(!rsvp)return;
+$('#savepdf').addEventListener('click',async()=>{const msg=$('#savemsg'),btn=$('#savepdf');if(!rsvp||!rsvp.attending)return;
   btn.disabled=true;msg.textContent='Preparing your keepsake…';
   try{const JsPDF=await loadPdf();const doc=await buildPdf(JsPDF);const name=`Ryan-and-Crystal-invitation-${rsvp.name.replace(/[^\w]+/g,'-')}.pdf`;
     const d=dl||(window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]):null);
