@@ -1540,24 +1540,24 @@ const buildPdf=async JsPDF=>{
   putCorners(doc,P,W,H,[['tl',40],['tr',40],['bl',30]]);
   /* header: garland, tagline, names */
   const g=art?0:-16;
-  if(art)doc.addImage(art,'PNG',cx-30,14,60,30);
-  font(TI[0],12,OD,TI[1]);ctext('Rooted in Love, Guided by Grace',51+g);
-  font(D,8.5,CD);spaced('A JOURNEY IN BLOOM',57+g,cx,1.4);
+  if(art)doc.addImage(art,'PNG',cx-30,11,60,30);
+  font(TI[0],12,OD,TI[1]);ctext('Rooted in Love, Guided by Grace',46+g);
+  font(D,8.5,CD);spaced('A JOURNEY IN BLOOM',52+g,cx,1.4);
   /* names on one line: Ryan & Crystal, the ampersand in champagne italic, the whole line centred on the page */
   font(D,30,M);const wr=doc.getTextWidth('Ryan'),wc=doc.getTextWidth('Crystal');font(TI[0],26,C,TI[1]);const wa=doc.getTextWidth('&'),gap=3.2;
-  const nx=cx-(wr+gap+wa+gap+wc)/2,ny0=75+g;
+  const nx=cx-(wr+gap+wa+gap+wc)/2,ny0=68+g;
   font(D,30,M);doc.text('Ryan',nx,ny0);doc.text('Crystal',nx+wr+gap+wa+gap,ny0);font(TI[0],26,C,TI[1]);doc.text('&',nx+wr+gap,ny0);
-  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,86+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
+  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,78.5+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
   /* date row: Saturday | 17 | July 2027 */
-  const dy=104+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
+  const dy=95+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
   font(D,9,OD);spaced('SATURDAY',dy+2.6,(24+cx-15)/2,1.2);spaced('JULY 2027',dy+2.6,(cx+15+W-24)/2,1.2);
   font(D,24,M);ctext('17',dy+5);
   putLoose(doc,P,[['ft',16.5,dy+1,8],['fb',W-16.5,dy+1,8]]);
-  font(D,15,M);ctext('K’Seena House',dy+18);
-  font(T,10.5,K);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+24);
-  font(TI[0],10,OD,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+29.5);
+  font(D,15,M);ctext('K’Seena House',dy+17);
+  font(T,10.5,K);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+22.5);
+  font(TI[0],10,OD,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+27.5);
   /* perforation with a notch on each side, then the pass */
-  const py=142+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.setLineDashPattern([1.2,1.4],0);doc.line(14,py,W-14,py);doc.setLineDashPattern([],0);
+  const py=131+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.setLineDashPattern([1.2,1.4],0);doc.line(14,py,W-14,py);doc.setLineDashPattern([],0);
   doc.setFillColor(...PAPER);[7,W-7].forEach(x=>{doc.circle(x,py,3.2,'F');doc.setDrawColor(...C);doc.setLineWidth(.6);doc.circle(x,py,3.2,'S')});
   doc.setFillColor(...PAPER);doc.rect(0,py-4,3.8,8,'F');doc.rect(W-3.8,py-4,3.8,8,'F');
   const top=py+9,lx=18,right=W-18,qs=36;
