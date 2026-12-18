@@ -1546,7 +1546,7 @@ const faqPage=(doc,{W,H,cx,font,ctext,spaced,D,T,TI,M,O,OD,C,CD,K,KS,PAPER,P})=>
   font(D,7.5,OD);spaced('RYAN & CRYSTAL · 17 JULY 2027',H-17.5,cx,1.1)};
 const buildPdf=async JsPDF=>{
   /* no big flower over the names any more (kai, 2026-12-18): the header starts higher and the vine border carries the flowers */
-  const W=148,H=210,cx=W/2,g=-8,py=142+g,PAPER=[251,247,238];
+  const W=148,H=210,cx=W/2,g=-15,py=142+g,PAPER=[251,247,238];
   const [fonts,qr,paper,vines]=await Promise.all([loadPdfFonts(),rsvp.attending&&rsvp.code?loadQr().then(()=>qrGrid(passText(rsvp.code))).catch(()=>null):null,paperArt(W,H,PAPER),vineArt(W,H,py)]);
   const P={paper,vines};
   const doc=new JsPDF({unit:'mm',format:'a5',compress:true});
