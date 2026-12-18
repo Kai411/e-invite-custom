@@ -1546,7 +1546,7 @@ const faqPage=(doc,{W,H,cx,font,ctext,spaced,D,T,TI,M,O,OD,C,CD,K,KS,PAPER,P})=>
   font(D,7.5,OD);spaced('RYAN & CRYSTAL · 17 JULY 2027',H-17.5,cx,1.1)};
 const buildPdf=async JsPDF=>{
   /* no big flower over the names any more (kai, 2026-12-18): the header starts higher and the vine border carries the flowers */
-  const W=148,H=210,cx=W/2,g=-15,py=142+g,PAPER=[251,247,238];
+  const W=148,H=210,cx=W/2,g=-15,py=148+g,PAPER=[251,247,238];
   const [fonts,qr,paper,vines]=await Promise.all([loadPdfFonts(),rsvp.attending&&rsvp.code?loadQr().then(()=>qrGrid(passText(rsvp.code))).catch(()=>null):null,paperArt(W,H,PAPER),vineArt(W,H,py)]);
   const P={paper,vines};
   const doc=new JsPDF({unit:'mm',format:'a5',compress:true});
@@ -1564,21 +1564,21 @@ const buildPdf=async JsPDF=>{
   font(D,8.5,CD);spaced('A JOURNEY IN BLOOM',57+g,cx,1.4);
   /* names on one line: Ryan & Crystal, the ampersand in champagne italic, the whole line centred on the page */
   font(D,30,M);const wr=doc.getTextWidth('Ryan'),wc=doc.getTextWidth('Crystal');font(TI[0],26,C,TI[1]);const wa=doc.getTextWidth('&'),gap=3.2;
-  const nx=cx-(wr+gap+wa+gap+wc)/2,ny0=75+g;
+  const nx=cx-(wr+gap+wa+gap+wc)/2,ny0=76.5+g;
   font(D,30,M);doc.text('Ryan',nx,ny0);doc.text('Crystal',nx+wr+gap+wa+gap,ny0);font(TI[0],26,C,TI[1]);doc.text('&',nx+wr+gap,ny0);
-  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,86+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
+  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,88.5+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
   /* date row: Saturday | 17 | July 2027 */
-  const dy=104+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
+  const dy=107.5+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
   font(D,9,OD);spaced('SATURDAY',dy+2.6,(24+cx-15)/2,1.2);spaced('JULY 2027',dy+2.6,(cx+15+W-24)/2,1.2);
   font(D,24,M);ctext('17',dy+5);
-  font(D,15,M);ctext('K’Seena House',dy+18);
-  font(T,10.5,K);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+24);
-  font(TI[0],10,OD,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+29.5);
+  font(D,15,M);ctext('K’Seena House',dy+19.5);
+  font(T,10.5,K);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+26);
+  font(TI[0],10,OD,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+32);
   /* perforation, then the pass */
   doc.setDrawColor(...C);doc.setLineWidth(.3);doc.setLineDashPattern([1.2,1.4],0);doc.line(14,py,W-14,py);doc.setLineDashPattern([],0);
   /* a small ring on each side where the perforation meets the double rule */
   doc.setFillColor(...PAPER);doc.setDrawColor(...C);doc.setLineWidth(.4);[FR.mid,W-FR.mid].forEach(x=>doc.circle(x,py,2.4,'FD'));
-  const top=py+9,lx=18,right=W-18,qs=36;
+  const top=py+10,lx=18,right=W-18,qs=36;
   const who=INVITE.guest||rsvp.name;
   font(D,8,CD);spaced(rsvp.attending?(qr?'CHECK-IN PASS':'ATTENDING'):'WITH LOVE',top+2,lx,1.3,true);
   font(TI[0],10.5,O,TI[1]);doc.text('Reserved for',lx,top+9);
