@@ -1564,20 +1564,20 @@ const buildPdf=async JsPDF=>{
   const spaced=(str,y,x,cs,left)=>{doc.setCharSpace(0);const w=doc.getTextWidth(str)+cs*(str.length-1);doc.setCharSpace(cs);doc.text(str,left?x:x-w/2,y);doc.setCharSpace(0)};
   paperFrame(doc,W,H,{C,PAPER,P});
   /* header: tagline, names */
-  font(TI[0],12,OD,TI[1]);ctext('Rooted in Love, Guided by Grace',51+g);
-  font(D,8.5,CD);spaced('A JOURNEY IN BLOOM',57+g,cx,1.4);
+  font(TI[0],12,OD,TI[1]);ctext('Rooted in Love, Guided by Grace',45+g);
+  font(D,8.5,CD);spaced('A JOURNEY IN BLOOM',51.5+g,cx,1.4);
   /* names on one line: Ryan & Crystal, the ampersand in champagne italic, the whole line centred on the page */
   font(D,30,M);const wr=doc.getTextWidth('Ryan'),wc=doc.getTextWidth('Crystal');font(TI[0],26,C,TI[1]);const wa=doc.getTextWidth('&'),gap=3.2;
-  const nx=cx-(wr+gap+wa+gap+wc)/2,ny0=74+g;
+  const nx=cx-(wr+gap+wa+gap+wc)/2,ny0=70+g;
   font(D,30,M);doc.text('Ryan',nx,ny0);doc.text('Crystal',nx+wr+gap+wa+gap,ny0);font(TI[0],26,C,TI[1]);doc.text('&',nx+wr+gap,ny0);
-  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,88.5+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
+  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,85+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
   /* date row: Saturday | 17 | July 2027 */
-  const dy=107.5+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
+  const dy=105+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
   font(D,9,OD);spaced('SATURDAY',dy+2.2,(24+cx-15)/2,1.2);spaced('JULY 2027',dy+2.2,(cx+15+W-24)/2,1.2);
   font(D,24,M);ctext('17',dy+4.05);
-  font(D,15,M);ctext('K’Seena House',dy+19.5);
-  font(T,10.5,K);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+26);
-  font(TI[0],10,OD,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+32);
+  font(D,15,M);ctext('K’Seena House',dy+21);
+  font(T,10.5,K);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+27.5);
+  font(TI[0],10,OD,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+33.5);
   /* perforation, then the pass */
   doc.setDrawColor(...C);doc.setLineWidth(.3);doc.setLineDashPattern([1.2,1.4],0);doc.line(14,py,W-14,py);doc.setLineDashPattern([],0);
   /* a small ring on each side where the perforation meets the double rule */
