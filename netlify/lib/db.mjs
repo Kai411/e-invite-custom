@@ -102,8 +102,9 @@ export const db = async (...stmts) => {
 };
 
 // Same rules as the invitation page (index.html): allowed name characters and the sta hex code.
+// Any word with a colon or www. is a pasted link ("HTTPS://…"), not part of a name, so it is dropped.
 export const cleanName = (v) =>
-  String(v ?? '').replace(/_/g, ' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+  String(v ?? '').replace(/\S*(?::|www\.)\S*/gi, ' ').replace(/_/g, ' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 48);
 export const encodeMax = (n) => (((n << 8) | ((n * 167 + 91) & 255)) ^ 0x5a3c).toString(16).padStart(4, '0');
 // family flag from a request body: true/1/'1'/'on' -> 1, anything else -> 0
 export const familyOf = (v) => (v === true || v === 1 || v === '1' || v === 'true' || v === 'on' ? 1 : 0);
