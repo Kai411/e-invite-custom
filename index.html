@@ -409,6 +409,7 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .btn.big{min-height:56px;padding:0 32px;font-size:1.15rem;box-shadow:0 0 0 4px color-mix(in srgb,var(--champ) 25%,transparent);animation:glow 2.6s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--champ) 10%,transparent)}}
 .save .msg{min-height:1.4em;font-size:1rem}
+.save[hidden]{display:none}
 .g-foot{text-align:center;padding:36px 20px calc(48px + env(safe-area-inset-bottom,0px))}
 .g-foot a{color:var(--merlot)}
 .btn.dark{border-color:var(--merlot);color:var(--merlot)}
@@ -421,6 +422,15 @@ legend{font-size:1rem;color:var(--on-dark-soft);margin-bottom:6px;padding:0}
 .replied .btn{margin-top:4px}
 .replied-n,.g-amend{margin:2px 0 0;font:italic 400 1.05rem/1.4 var(--text);color:var(--ink-soft)}
 .g-top .g-amend{margin-top:14px}
+/* declined replies: a message board for the couple (guest page and the RSVP area) */
+.mboard{display:grid;gap:10px;width:100%;max-width:30em;margin:22px auto 0;text-align:center}
+.mboard[hidden],#g-info[hidden],#replied-go[hidden]{display:none}
+.replied .mboard{margin-top:4px}
+.mb-q{font:400 1.2rem/1.35 var(--display);color:var(--merlot);text-wrap:balance}
+.mboard textarea{font:400 max(16px,1.05rem)/1.45 var(--text);color:var(--ink);background:#fbf8f1;border:1px solid color-mix(in srgb,var(--champ) 70%,transparent);border-radius:4px;padding:12px 14px;width:100%;min-height:7.5em;resize:vertical}
+.mboard textarea:focus-visible{outline:2px solid var(--merlot);outline-offset:1px}
+.mboard .btn{justify-self:center}
+.mboard .msg{margin:0;min-height:1.4em;font-size:1rem;color:var(--ink-soft)}
 /* check-in pass on the guest page: the QR reception scans from the dashboard */
 .pass{display:grid;grid-template-columns:auto;justify-items:center;gap:14px;margin:26px auto 0;max-width:23rem;padding:22px 20px 20px;background:#fbf8f1;border-radius:6px;text-align:center;box-shadow:0 0 0 1.2px color-mix(in srgb,var(--ink) 30%,transparent),0 14px 28px color-mix(in srgb,var(--olive-deep) 16%,transparent);outline:1.3px dashed var(--champ);outline-offset:-7px}
 .pass[hidden]{display:none}
@@ -744,7 +754,13 @@ footer .btn{color:var(--ivory)}
       <div class="replied" id="replied" role="status" hidden>
         <p class="replied-k">Your reply is in</p>
         <p class="replied-s" id="replied-s">Thank you for replying.</p>
-        <a class="btn solid" href="#guest">View your reply</a>
+        <a class="btn solid" href="#guest" id="replied-go">View your reply</a>
+        <div class="mboard" hidden>
+          <label class="mb-q" for="mb-r">Aw :( we’re sorry you won’t be able to join us, would you like to leave a message for the couple?</label>
+          <textarea id="mb-r" rows="4" maxlength="1000" placeholder="Your message to Ryan &amp; Crystal"></textarea>
+          <button class="btn solid" type="button">Send message</button>
+          <p class="msg" aria-live="polite"></p>
+        </div>
         <p class="replied-n">Contact us for any ammendments</p>
       </div>
       <div class="replied" id="nolink" role="status" hidden>
@@ -793,10 +809,16 @@ footer .btn{color:var(--ivory)}
         <p class="pass-n">Show this at reception on the day, or simply tell us your name, and we’ll welcome you straight in.</p>
       </div>
     </div>
+    <div class="mboard" hidden>
+      <label class="mb-q" for="mb-g">Aw :( we’re sorry you won’t be able to join us, would you like to leave a message for the couple?</label>
+      <textarea id="mb-g" rows="4" maxlength="1000" placeholder="Your message to Ryan &amp; Crystal"></textarea>
+      <button class="btn solid" type="button">Send message</button>
+      <p class="msg" aria-live="polite"></p>
+    </div>
     <p class="g-amend" id="g-amend" hidden>Contact us for any ammendments</p>
     <div class="unsent" id="g-unsent" role="status" hidden><p>Your reply is saved on this device, but it didn’t reach Ryan &amp; Crystal yet. Please check your connection and try again.</p><button class="btn" type="button" id="resend">Send again</button></div>
   </header>
-  <div class="band paper" style="padding-top:44px">
+  <div class="band paper" id="g-info" style="padding-top:44px">
     <div class="wrap">
       <h2>Finding your way</h2>
       <svg class="map" viewBox="0 0 400 280" role="img" aria-label="Painted map: from Jalan Kuang, turn onto Lorong Teratai and follow it east past Lorong Tempinis. K’Seena House is on the left, just before the musolla, with guest parking beside it.">
@@ -855,7 +877,7 @@ footer .btn{color:var(--ivory)}
         <section><h3>Need a hand?</h3><p>Get in touch with our Maid of Honour, Diana, on <a href="tel:+601123238149">+6011-23238149</a>.</p></section>
         <section><h3>Dress code reminder</h3><p>Semi-formal in champagne, beige, taupe or other earthy neutrals. White, off-white and cream are <strong>not allowed</strong>. Parts of the day are outdoors, so wear shoes made for the garden.</p></section>
       </div>
-      <div class="save">
+      <div class="save" id="g-save" hidden>
         <h3>Keep your invitation</h3>
         <p>Save a keepsake PDF of your invitation with your reply on it.</p>
         <button class="btn solid big" id="savepdf" type="button">Save invitation</button>
@@ -1315,12 +1337,26 @@ if(rsvp&&INVITE.id&&rsvp.id!==INVITE.id)rsvp=null;
 const keep=()=>{try{rsvp?localStorage.setItem(KEY,JSON.stringify(rsvp)):localStorage.removeItem(KEY)}catch(e){}};
 const fmtAt=v=>{const d=new Date(v||'');return isNaN(d)?'':d.toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})};
 /* the reply as the guest list has it (GET /api/rsvp?stc=, or a repeat send) */
-const fromServer=r=>({id:INVITE.id,name:r.name,phone:r.phone||'',attending:Boolean(r.attending),pax:r.attending?(r.pax||1):0,at:fmtAt(r.at)||(rsvp&&rsvp.at)||'',code:r.code||null,sent:true});
+const fromServer=r=>({id:INVITE.id,name:r.name,phone:r.phone||'',attending:Boolean(r.attending),pax:r.attending?(r.pax||1):0,at:fmtAt(r.at)||(rsvp&&rsvp.at)||'',code:r.code||null,message:r.message||'',sent:true});
 /* a personal link replies once: after that the form gives way to a link to the guest page (the couple can reopen it from the dashboard) */
 const replied=()=>Boolean(INVITE.id&&rsvp&&rsvp.sent);
 /* the plain link (no personal code) can't reply: no form, just a note to use the personal link (kai, 2026-12-14) */
 const showReplied=()=>{const none=!INVITE.id,on=replied();f.hidden=on||none;$('#nolink').hidden=!none;$('#replied').hidden=!on;$('#rsvpby').parentNode.hidden=on||none;if(!on)return;
-  $('#replied-s').textContent=rsvp.attending?`You joyfully accepted${rsvp.pax>1?` for ${rsvp.pax} guests`:''}.`:'You let us know you can’t make it.'};
+  $('#replied-s').textContent=rsvp.attending?`You joyfully accepted${rsvp.pax>1?` for ${rsvp.pax} guests`:''}.`:'You let us know you can’t make it.';
+  /* a declined reply sees the message board right here, no need to open the guest page (kai, 2026-12-18) */
+  $('#replied-go').hidden=!rsvp.attending;showBoard($('#replied .mboard'))};
+/* message board for guests who declined: one message for the couple, saved on their reply (POST /api/rsvp {id, msg}); sending again replaces it */
+const showBoard=box=>{const on=Boolean(rsvp&&!rsvp.attending&&replied());box.hidden=!on;if(!on)return;
+  const ta=box.querySelector('textarea');if(document.activeElement!==ta)ta.value=rsvp.message||'';
+  box.querySelector('button').textContent=rsvp.message?'Update message':'Send message';
+  if(rsvp.message&&!box.querySelector('.msg').textContent)box.querySelector('.msg').textContent='Your message is with Ryan & Crystal.'};
+$$('.mboard').forEach(box=>{const ta=box.querySelector('textarea'),btn=box.querySelector('button'),msg=box.querySelector('.msg');
+  btn.addEventListener('click',async()=>{const text=ta.value.trim();if(!text){msg.textContent='Write a few words first.';ta.focus();return}
+    btn.disabled=true;msg.textContent='Sending…';
+    try{const r=await fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:INVITE.id,msg:text})});
+      if(!r.ok)throw new Error(r.status);rsvp.message=text;keep();msg.textContent='Thank you. Your message is with Ryan & Crystal.';$$('.mboard').forEach(b=>{if(b!==box)b.querySelector('.msg').textContent=''});showBoard($('#replied .mboard'));showBoard($('#mb-g').parentNode)}
+    catch(e){msg.textContent='Sorry, it didn’t send. Please check your connection and try again.'}
+    finally{btn.disabled=false}})});
 showReplied();
 INVITE.saved.then(d=>{if(!d)return;
   if(d.reply){rsvp=fromServer(d.reply);keep()}
@@ -1352,11 +1388,15 @@ $('#resend').addEventListener('click',e=>{const b=e.currentTarget;b.disabled=tru
 const showGuest=()=>{
   const first=rsvp.name.split(/\s+/)[0];
   $('#g-title').textContent=rsvp.attending?`See you there, ${first}`:`We’ll miss you, ${first}`;
-  $('#g-sub').textContent=rsvp.attending?`Your place is saved${rsvp.pax>1?` for ${rsvp.pax}`:''}. We’ll be in touch about any dietary needs, and everything you need for the day is below.`:'Thank you for letting us know. You’ll be with us in spirit, and the details are here if plans change.';
+  $('#g-sub').textContent=rsvp.attending?`Your place is saved${rsvp.pax>1?` for ${rsvp.pax}`:''}. We’ll be in touch about any dietary needs, and everything you need for the day is below.`:'Thank you for letting us know. You’ll be with us in spirit.';
+  /* declined: no map, venue notes or PDF, just the message board (kai, 2026-12-18) */
+  $('#g-info').hidden=!rsvp.attending;showBoard($('#mb-g').parentNode);
   const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],['Name',rsvp.name],...(rsvp.attending&&rsvp.pax?[['Guests',`${rsvp.pax} attending`]]:[]),...(rsvp.phone?[['Contact number',rsvp.phone]]:[])];
   $('#g-unsent').hidden=rsvp.sent!==false;
   $('#g-receipt').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   $('#g-amend').hidden=!replied();
+  /* the keepsake PDF is for guests who are coming; a declined reply gets neither the pass nor the PDF */
+  $('#g-save').hidden=!rsvp.attending;
   const pass=$('#g-pass'),qr=$('#g-qr');pass.hidden=!(rsvp.attending&&rsvp.code);
   if(!pass.hidden){$('#g-code').textContent=passCode(rsvp.code);qr.hidden=false;
     if(qr.dataset.code!==rsvp.code){qr.replaceChildren();loadQr().then(()=>{qr.innerHTML=qrSvg(passText(rsvp.code));qr.dataset.code=rsvp.code}).catch(()=>{qr.hidden=true})}}
@@ -1582,7 +1622,7 @@ const buildPdf=async JsPDF=>{
 };
 let dl=null;
 if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
-$('#savepdf').addEventListener('click',async()=>{const msg=$('#savemsg'),btn=$('#savepdf');if(!rsvp)return;
+$('#savepdf').addEventListener('click',async()=>{const msg=$('#savemsg'),btn=$('#savepdf');if(!rsvp||!rsvp.attending)return;
   btn.disabled=true;msg.textContent='Preparing your keepsake…';
   try{const JsPDF=await loadPdf();const doc=await buildPdf(JsPDF);const name=`Ryan-and-Crystal-invitation-${rsvp.name.replace(/[^\w]+/g,'-')}.pdf`;
     const d=dl||(window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),4000))]):null);

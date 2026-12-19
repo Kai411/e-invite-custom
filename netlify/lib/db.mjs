@@ -87,6 +87,9 @@ const MIGRATIONS = [
   // check-in pass: a random code per attending reply, shown as a QR on the guest page and the PDF (see checkinCode below)
   'ALTER TABLE submissions ADD COLUMN checkin TEXT',
   'CREATE UNIQUE INDEX IF NOT EXISTS submissions_checkin ON submissions (checkin)',
+  // message board: a guest who declined can leave a note for the couple (shown in the dashboard's Replies)
+  'ALTER TABLE submissions ADD COLUMN message TEXT',
+  'ALTER TABLE submissions ADD COLUMN message_at TEXT',
 ];
 const setup = async () => {
   await run(...SCHEMA.map((s) => [s]));
@@ -137,7 +140,7 @@ export const checkinCode = async (id) => {
 export const replyOf = async (row) => {
   if (!row || row.status === 'No Response') return null;
   const attending = row.status === 'Attending';
-  return { attending, name: row.name || row.guest_name, phone: row.phone || '', pax: attending ? (row.pax ?? null) : 0, at: row.responded_at || null, code: attending ? await checkinCode(row.id) : null };
+  return { attending, name: row.name || row.guest_name, phone: row.phone || '', pax: attending ? (row.pax ?? null) : 0, at: row.responded_at || null, code: attending ? await checkinCode(row.id) : null, message: attending ? '' : (row.message || '') };
 };
 
 export const baseUrl = (req) => {

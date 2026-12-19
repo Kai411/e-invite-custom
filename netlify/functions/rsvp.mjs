@@ -6,6 +6,8 @@
 // A personal link replies once: after that the POST answers 409 already_replied with the saved reply,
 // and the invitation shows a link to the guest page instead of the form. The couple can reopen it from the dashboard.
 // An attending reply gets a check-in code (the QR on the guest page and PDF), returned as `code`.
+// POST { id, msg } (no att): the message board. A guest who declined leaves a note for the couple (up to 1000
+// characters); sending again replaces it. Only a "Not Attending" reply can, otherwise 409 not_declined.
 import { json, configured, db, paxOf, parseStc, seal, checkinCode, replyOf } from '../lib/db.mjs';
 
 const text = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
@@ -30,6 +32,21 @@ export default async (req) => {
   const b = await req.json().catch(() => null);
   if (!b) return json({ error: 'bad_request' }, 400);
   if (b.hp) return json({ ok: true }); // honeypot filled: quietly ignore bots
+
+  if (b.msg !== undefined && b.att === undefined) {
+    const msg = String(b.msg ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, 1000);
+    const ref = parseStc(b.id);
+    if (!msg || !ref) return json({ error: 'invalid' }, 400);
+    try {
+      const [{ changes }] = await db(["UPDATE submissions SET message = ?, message_at = ? WHERE id = ? AND status = 'Not Attending'", [msg, new Date().toISOString(), ref.id]]);
+      if (changes) return json({ ok: true, message: msg });
+      const [{ rows }] = await db(['SELECT status FROM submissions WHERE id = ?', [ref.id]]);
+      return rows.length ? json({ error: 'not_declined' }, 409) : json({ error: 'unknown_link' }, 404);
+    } catch (e) {
+      console.error(e);
+      return json({ error: 'database' }, 502);
+    }
+  }
 
   const name = text(b.nm, 80);
   if (!name) return json({ error: 'invalid' }, 400);

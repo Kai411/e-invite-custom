@@ -89,6 +89,13 @@ td.empty{text-align:center;color:var(--ink-soft);padding:22px}
 td.num,td.st{white-space:nowrap}
 #r-rows td:first-child{min-width:9em}
 [hidden]{display:none!important}
+/* Messages tab: one note card per guest who left a message */
+.mb-list{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+.mb-list li{display:grid;gap:10px;align-content:start;padding:18px 20px;background:#fbf8f1;border-radius:6px;box-shadow:0 0 0 1px color-mix(in srgb,var(--champ) 60%,transparent)}
+.mb-list blockquote{margin:0;font:italic 400 1.125rem/1.5 var(--text);color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
+.mb-list .who{font:400 1.05rem/1.3 var(--display);color:var(--merlot)}
+.mb-list small{display:block;margin-top:2px;font-size:.875rem;color:var(--ink-soft)}
+.mb-list .empty{background:none;box-shadow:none;padding:0;color:var(--ink-soft)}
 /* dashboard sections: one tab per view. To add a tab, add a button with data-view="x" to #views and give its card(s) data-view="x". */
 .views{display:flex;gap:4px 22px;flex-wrap:wrap;overflow-x:auto;padding:0 2px;border-bottom:1px solid color-mix(in srgb,var(--champ) 70%,transparent)}
 .views button{font:400 1.125rem/1.2 var(--display);white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 2px;color:var(--ink-soft);cursor:pointer}
@@ -342,6 +349,7 @@ tr.arrived td:first-child span{color:var(--ok)}
     <button role="tab" type="button" data-view="photos" aria-selected="false" tabindex="-1">Photos</button>
     <button role="tab" type="button" data-view="seating" aria-selected="false" tabindex="-1">Seat arrangement</button>
     <button role="tab" type="button" data-view="attend" aria-selected="false" tabindex="-1">Attendance list</button>
+    <button role="tab" type="button" data-view="messages" aria-selected="false" tabindex="-1">Messages</button>
   </nav>
 
   <section class="card" id="gen" data-view="replies" aria-labelledby="gen-h" hidden>
@@ -534,6 +542,14 @@ tr.arrived td:first-child span{color:var(--ok)}
     </div>
   </section>
 
+  <section class="card" id="messages" data-view="messages" aria-labelledby="mb-h" hidden>
+    <h2 id="mb-h">Message board</h2>
+    <p class="lede">Notes from guests who can’t make it. They leave them on the invitation after declining, and can update them later. The newest are first.</p>
+    <div class="btns"><button class="btn" type="button" id="mb-refresh">Refresh</button></div>
+    <p class="msg" id="mb-msg" role="status"></p>
+    <ul class="mb-list" id="mb-list"></ul>
+  </section>
+
   <section class="card" id="attend" data-view="attend" aria-labelledby="attend-h" hidden>
     <h2 id="attend-h">Attendance list</h2>
     <p class="lede">Guests who replied Attending, with the table each one sits at (seat them in Seat arrangement). Each guest’s angpao side is set when you create them (change it in Replies). On the day, mark who arrived and how many of each RSVP have a solemnisation seat. Pax counts use the confirmed number, or the invitation’s max until it is confirmed.</p>
@@ -627,7 +643,7 @@ const VKEY='dash-view',vbtns=[...document.querySelectorAll('#views [data-view]')
 const showView=v=>{if(!vbtns.some(b=>b.dataset.view===v))v=vbtns[0].dataset.view;
   vbtns.forEach(b=>{const on=b.dataset.view===v;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
   sections().forEach(s=>s.hidden=s.dataset.view!==v);try{sessionStorage.setItem(VKEY,v)}catch(e){}
-  if(v==='attend')drawAttend();if(v==='seating')openSeating();
+  if(v==='attend')drawAttend();if(v==='messages')drawMessages();if(v==='seating')openSeating();
   if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)};
 vbtns.forEach((b,i)=>{b.addEventListener('click',()=>showView(b.dataset.view));
   b.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const n=vbtns[(i+d+vbtns.length)%vbtns.length];n.focus();showView(n.dataset.view)})});
@@ -747,7 +763,14 @@ const draw=()=>{const sum=(list,f)=>list.reduce((t,r)=>t+f(r),0);
       r.status==='Attending'?paxCell(r):el('td',{className:'num',textContent:r.status==='Not Attending'?0:'–'}),
       el('td',{className:'num',textContent:r.status==='Attending'?(split(r).not??'–'):'–'}),
       el('td',{textContent:r.name||''}),el('td',{className:'tel',textContent:r.phone||''}),link,el('td',{className:'acts'},...(r.status!=='No Response'&&r.url?[reopen(r)]:[]),del))}));
-  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:11,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})));labelCells($('#r-rows'));drawAttend();drawSeating()};
+  if(!shown.length)$('#r-rows').append(el('tr',{},el('td',{colSpan:11,className:'empty',textContent:rows.length?(filter==='family'?'No guests are marked as family yet.':'No guests with this status.'):'No guests yet. Create a guest above to start the list.'})));labelCells($('#r-rows'));drawAttend();drawSeating();drawMessages()};
+/* Messages tab: the notes declined guests left on the invitation's message board (submissions.message) */
+const drawMessages=()=>{const list=rows.filter(r=>r.message).sort((a,b)=>String(b.message_at||'').localeCompare(String(a.message_at||'')));
+  const tab=vbtns.find(b=>b.dataset.view==='messages');tab.textContent=list.length?`Messages (${list.length})`:'Messages';
+  $('#mb-list').replaceChildren(...(list.length?list.map(r=>el('li',{},el('blockquote',{textContent:r.message}),
+    el('div',{},el('span',{className:'who',textContent:r.guest_name}),el('small',{textContent:[r.name&&r.name!==r.guest_name?`Replied as ${r.name}`:'',r.message_at?when(r.message_at):'',r.status!=='Not Attending'?'Reply reopened since':''].filter(Boolean).join(' · ')})))):
+    [el('li',{className:'empty',textContent:'No messages yet. Guests who decline are asked if they’d like to leave one.'})]))};
+$('#mb-refresh').addEventListener('click',async()=>{if(await load(true))flash($('#mb-msg'),`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}.`)});
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
   try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
@@ -1126,7 +1149,7 @@ ge.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||Date.no
   if(s.classList.contains('empty'))openAdd();else openView(+s.dataset.i)});
 sg.addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s||Date.now()-noClick<400||busy)return;
   if(s.classList.contains('empty'))openAdd(+s.dataset.i);else openView(+s.dataset.i,true)});
-$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Family','Side','Invited pax','Status','Attending','Not attending','Replied as','Contact number','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.family?'Yes':'',r.angpao||'',r.max_pax,label(r.status),r.status==='Attending'?(r.pax??'to confirm'):r.status==='Not Attending'?0:'',r.status==='Attending'?(split(r).not??''):'',r.name,r.phone,r.created_at,r.responded_at])]));
+$('#r-csv').addEventListener('click',()=>download('guest-list.csv',[['Guest','Family','Side','Invited pax','Status','Attending','Not attending','Replied as','Contact number','Message','Invited on','Replied on'],...rows.map(r=>[r.guest_name,r.family?'Yes':'',r.angpao||'',r.max_pax,label(r.status),r.status==='Attending'?(r.pax??'to confirm'):r.status==='Not Attending'?0:'',r.status==='Attending'?(split(r).not??''):'',r.name,r.phone,r.message||'',r.created_at,r.responded_at])]));
 
 /* Attendance List tab. Guest rows are the same `rows` as Replies (only status Attending is used here).
    Tables are seated only from the venue plan: press a table, then add or remove invitations in the panel.

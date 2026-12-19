@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS submissions (
   ceremony_pax INTEGER,                          -- solemnisation seats for this RSVP, 0 to its pax (80 pax max in total)
   table_no     INTEGER,                          -- reception table, 1 to 20 (10 seats each)
   checkin      TEXT,                             -- check-in pass code (8 characters), the QR on the guest page and PDF
+  message      TEXT,                             -- note for the couple from a guest who declined (message board)
+  message_at   TEXT,                             -- when that note was last sent
   created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   responded_at TEXT
 );
