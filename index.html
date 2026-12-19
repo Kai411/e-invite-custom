@@ -780,7 +780,7 @@ footer .btn{color:var(--ivory)}
       <p class="lede">A few answers before the big day.</p>
       <div class="faq" id="faqlist">
         <details><summary>When should I RSVP by?</summary><p>Kindly RSVP by <time class="rsvpby" datetime="2027-03-14">14 March 2027</time>.</p></details>
-        <details><summary>What should I wear?</summary><p>The dress code is semi-formal, with champagne, beige, taupe and other earthy neutral tones. White, off-white, cream and grey colours are <strong>not allowed</strong>.</p></details>
+        <details><summary>What should I wear?</summary><p>The dress code is semi-formal, with champagne, beige, taupe and other earthy neutral tones. <strong>Kindly avoid</strong> white, off-white, cream and grey colours.</p></details>
         <details><summary>Where can I park?</summary><p>Parking is available next to the venue. Please follow the parking instructions provided upon arrival.</p></details>
         <details><summary>Will the wedding be held indoors or outdoors?</summary><p>The celebration will include outdoor areas at K’Seena House. We recommend wearing comfortable footwear suitable for garden and outdoor spaces.</p></details>
         <details><summary>Can I bring a plus-one?</summary><p>The number of pax reserved for you is stated in the invitation, as seating is limited. If you’d like to enquire about bringing a plus-one, please reach out to us. We’ll do our best to accommodate where possible and update you once we have a better idea of the final headcount.</p></details>
@@ -878,7 +878,7 @@ footer .btn{color:var(--ivory)}
       <div class="cards">
         <section><h3>Parking</h3><p>Parking is available next to the venue. Please follow the parking instructions provided upon arrival.</p></section>
         <section><h3>Need a hand?</h3><p>Get in touch with our Maid of Honour, Diana, on <a href="tel:+601123238149">+6011-23238149</a>.</p></section>
-        <section><h3>Dress code reminder</h3><p>Semi-formal in champagne, beige, taupe or other earthy neutrals. White, off-white, cream and grey are <strong>not allowed</strong>. Parts of the day are outdoors, so wear shoes made for the garden.</p></section>
+        <section><h3>Dress code reminder</h3><p>Semi-formal in champagne, beige, taupe or other earthy neutrals. <strong>Kindly avoid</strong> white, off-white, cream and grey. Parts of the day are outdoors, so wear shoes made for the garden.</p></section>
       </div>
       <div class="save" id="g-save" hidden>
         <h3>Keep your invitation</h3>
@@ -1051,7 +1051,7 @@ saved.then(d=>{const l=d&&Array.isArray(d.story_text)?d.story_text:null;if(!l)re
    In an answer **words** are bold, {rsvp_by} is the reply-by date, and a +phone number is a tap-to-call link. */
 const FAQ_DEFAULT=[
   {q:'When should I RSVP by?',a:'Kindly RSVP by {rsvp_by}.'},
-  {q:'What should I wear?',a:'The dress code is semi-formal, with champagne, beige, taupe and other earthy neutral tones. White, off-white, cream and grey colours are **not allowed**.'},
+  {q:'What should I wear?',a:'The dress code is semi-formal, with champagne, beige, taupe and other earthy neutral tones. **Kindly avoid** white, off-white, cream and grey colours.'},
   {q:'Where can I park?',a:'Parking is available next to the venue. Please follow the parking instructions provided upon arrival.'},
   {q:'Will the wedding be held indoors or outdoors?',a:'The celebration will include outdoor areas at K’Seena House. We recommend wearing comfortable footwear suitable for garden and outdoor spaces.'},
   {q:'Can I bring a plus-one?',a:'The number of pax reserved for you is stated in the invitation, as seating is limited. If you’d like to enquire about bringing a plus-one, please reach out to us. We’ll do our best to accommodate where possible and update you once we have a better idea of the final headcount.'},
@@ -1534,7 +1534,7 @@ const flowerArt=(w,h,uses,scale=6)=>new Promise(ok=>{const xs=new XMLSerializer(
 /* rough height of the FAQ at full size (questions, answers as plain text, gaps), so a longer FAQ the couple write still fits one page */
 const faqHeight=(doc,font,D,T,maxW,size,qsz)=>{let h=0;faqItems().forEach(([q,a])=>{font(D,qsz,[0,0,0]);h+=doc.splitTextToSize(q,maxW).length*qsz*.3528*1.15+1.2;
   font(T,size,[0,0,0]);h+=doc.splitTextToSize(a.map(r=>r[0]).join(''),maxW).length*size*.3528*1.32+4.6});return h};
-/* page 2: the FAQ, the same questions and answers as the page's #faq ([text, bold] runs, so "not allowed" can be bold) */
+/* page 2: the FAQ, the same questions and answers as the page's #faq ([text, bold] runs, so "Kindly avoid" can be bold) */
 const faqItems=()=>{const by=($('#rsvpby')||{}).textContent||'14 March 2027';return FAQ.map(({q,a})=>[q,faqRuns(a,by)])};
 /* the PDF's border, after a stationery card kai liked: a thin double rule with fine hand-drawn vines and small five-petal blossoms
    climbing over it, on textured ivory. Vines in olive, blossoms in dusty rose and champagne, so it stays soft and never sombre. */
