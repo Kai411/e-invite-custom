@@ -149,8 +149,7 @@ footer .credit a:hover{text-decoration-style:solid}
 .arch>svg,.arch>img,.ph>svg,.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .arch>img{object-position:50% 100%}
 .arch-sprig{display:block;width:150px;height:36px;margin:-18px auto 0;position:relative}
-.opening{font-style:italic;font-size:clamp(1.45rem,5.6vw,1.8rem);line-height:1.35;color:var(--on-dark);max-width:22em;margin:34px auto 0;text-wrap:balance}
-.inv-body{font-size:1.2rem;color:var(--on-dark-soft);max-width:26em;margin:18px auto 0;text-wrap:balance}
+.inv-body{font-size:1.2rem;color:var(--on-dark-soft);max-width:26em;margin:30px auto 0;text-wrap:balance}
 .inv-body .dear{display:block;margin-bottom:4px;font-style:italic;color:var(--on-dark)}
 .inv-names{font-family:var(--display);font-size:clamp(2.6rem,11vw,3.6rem);line-height:1.05;color:var(--champ);margin:26px 0 6px;letter-spacing:-.01em}
 .inv-date{color:var(--on-dark-soft);font-size:1.3rem}
@@ -649,7 +648,6 @@ footer .btn{color:var(--ivory)}
     <div class="wrap">
       <div class="arch ph" data-photo="hero" data-art="0" data-alt="Ryan and Crystal laughing together in front of a wooden garden gate"></div>
       <svg class="arch-sprig" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
-      <p class="opening">Rooted in Love, Guided by Grace.</p>
       <p class="inv-body"><span class="dear">Dearest <span id="invname">family and friends</span>,</span>We’re inviting you to celebrate the beginning of our forever.</p>
       <h2 class="inv-names">Ryan &amp; Crystal</h2>
       <p class="inv-date">Saturday, 17 July 2027, at K’Seena House</p>
@@ -928,7 +926,8 @@ const INVITE=(()=>{const q=new URLSearchParams(location.search);
   const urlMax=q.has('sta')?decodeMax(q.get('sta')):null;
   const ok=q.has('sta')?Boolean(urlMax&&(!sealed||seal(id.slice(0,10),urlMax)===id.slice(10).toLowerCase())):!id;
   let max=q.has('sta')||id?(ok?urlMax:1):null;
-  const raw=(q.get('stb')||'').replace(/_/g,' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,48);
+  /* a link pasted into the name ("HTTPS://…", www.…) is not a name: drop it so the greeting falls back to "family and friends". Same rule as cleanName in netlify/lib/db.mjs */
+  const raw=(q.get('stb')||'').replace(/\S*(?::|www\.)\S*/gi,' ').replace(/_/g,' ').replace(/[^\p{L}\p{M}\p{N}\s&'’.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,48);
   const small=new Set(['and','of','the','&','n']);
   const guest=raw&&raw===raw.toLocaleLowerCase()?raw.split(' ').map((w,i)=>i&&small.has(w)?w:w.replace(/(^|[-'’])(\p{L})/gu,(m,x,y)=>x+y.toLocaleUpperCase())).join(' '):raw;
   /* the RSVP no longer asks for numbers (the couple confirm them personally); max is kept for the guest list */
