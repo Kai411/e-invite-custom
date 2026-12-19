@@ -1371,7 +1371,8 @@ const fromServer=r=>({id:INVITE.id,name:r.name,phone:r.phone||'',attending:Boole
 const replied=()=>Boolean(INVITE.id&&rsvp&&rsvp.sent);
 /* the plain link (no personal code) can't reply: no form, just a note to use the personal link (kai, 2026-12-14) */
 const showReplied=()=>{const none=!INVITE.id,on=replied();f.hidden=on||none;$('#nolink').hidden=!none;$('#replied').hidden=!on;$('#rsvpby').parentNode.hidden=on||none;if(!on)return;
-  $('#replied-s').textContent=rsvp.attending?`You joyfully accepted${rsvp.pax>1?` for ${rsvp.pax} guests`:''}.`:'You let us know you can’t make it.';
+  /* declined: no "you can't make it" line, the sorry note on the message board says it (kai, 2026-12-19) */
+  $('#replied-s').textContent=rsvp.attending?`You joyfully accepted${rsvp.pax>1?` for ${rsvp.pax} guests`:''}.`:'';$('#replied-s').hidden=!rsvp.attending;
   /* a declined reply sees the message board right here, no need to open the guest page (kai, 2026-12-18) */
   $('#replied-go').hidden=!rsvp.attending;showBoard($('#replied .mboard'))};
 /* message board for guests who declined: one message for the couple, saved on their reply (POST /api/rsvp {id, msg}); sending again replaces it */
