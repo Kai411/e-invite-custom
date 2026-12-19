@@ -4,7 +4,6 @@
 //   TURSO_AUTH_TOKEN    database token                 (turso db tokens create <db>)
 //   DASHBOARD_PASSWORD  password for /dashboard
 //   GOOGLE_API_KEY      optional, Drive API key for the dashboard's folder sync (see README)
-//   INVITE_BASE_URL     optional, e.g. https://ryan-crystal-invitation.netlify.app (defaults to the site the dashboard runs on)
 import { createHash, timingSafeEqual, randomInt, randomBytes, pbkdf2Sync } from 'node:crypto';
 import { readGallery, readStory, readFolder, folderInfo } from './gallery.mjs';
 import { readProgramme } from './programme.mjs';
@@ -144,10 +143,8 @@ export const replyOf = async (row) => {
   return { attending, name: row.name || row.guest_name, phone: row.phone || '', pax: attending ? (row.pax ?? null) : 0, at: row.responded_at || null, code: attending ? await checkinCode(row.id) : null, message: attending ? '' : (row.message || '') };
 };
 
-export const baseUrl = (req) => {
-  const env = Netlify.env.get('INVITE_BASE_URL');
-  try { return new URL(env || new URL(req.url).origin).origin; } catch { return new URL(req.url).origin; }
-};
+// Links use the address of the site the dashboard is open on, nothing stored or configured.
+export const baseUrl = (req) => new URL(req.url).origin;
 
 // stc = record id + a 4-hex seal of (id, max guests). The invitation checks the seal against sta,
 // so an edited sta is spotted before the guest replies. Keep in step with seal() in index.html.
