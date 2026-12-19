@@ -1502,46 +1502,68 @@ const flowerArt=(w,h,uses,scale=6)=>new Promise(ok=>{const xs=new XMLSerializer(
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w*scale}" height="${h*scale}" viewBox="0 0 ${w} ${h}" style="${vars}"><defs>${defs}</defs>${uses}</svg>`;
   const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/png'))}catch(e){ok(null)}};
   im.onerror=()=>ok(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
-const GARLAND=`<use href="#sprig" x="4" y="30" width="112" height="26"/>
-  <use href="#df-leaf" x="14" y="16" width="26" height="26" style="--pc:var(--olive)" transform="rotate(-38 27 29)"/>
-  <use href="#df-leaf" x="80" y="16" width="26" height="26" style="--pc:var(--olive)" transform="translate(120 0) scale(-1 1) rotate(-38 27 29)"/>
-  <use href="#df-tiny" x="31" y="20" width="18" height="18" style="--pc:color-mix(in srgb,var(--merlot) 50%,var(--ivory))"/>
-  <use href="#df-tiny" x="71" y="20" width="18" height="18" style="--pc:color-mix(in srgb,var(--merlot) 50%,var(--ivory))"/>
-  <use href="#df-bloom" x="38" y="6" width="28" height="28" style="--pc:var(--blush)"/>
-  <use href="#df-daisy" x="56" y="4" width="28" height="28" style="--pc:var(--ivory);--ps:color-mix(in srgb,var(--champ) 70%,transparent)"/>
-  <use href="#df-tulip" x="50" y="14" width="22" height="22" style="--pc:var(--merlot)"/>`;
-/* corner patches for the PDF: the same cluster of doodle flowers that sits in the page's corners (.doodles), drawn once per corner so they can be mirrored */
-const CORNER=`<use href="#df-leaf" x="38" y="-2" width="46" height="46" transform="rotate(40 61 21)" style="--pc:var(--olive)"/><use href="#df-leaf" x="-6" y="44" width="44" height="44" transform="rotate(-70 16 66)" style="--pc:color-mix(in srgb,var(--olive) 70%,var(--ivory))"/><use href="#df-daisy" x="2" y="2" width="56" height="56" style="--pc:var(--ivory);--ps:color-mix(in srgb,var(--champ) 75%,transparent)"/><use href="#df-bloom" x="52" y="10" width="40" height="40" style="--pc:var(--blush)"/><use href="#df-tiny" x="22" y="54" width="28" height="28" style="--pc:color-mix(in srgb,var(--merlot) 55%,var(--ivory))"/><use href="#df-tulip" x="84" y="-4" width="30" height="30" transform="rotate(30 99 11)" style="--pc:var(--merlot)"/>`;
-const cornerArt=(sx,sy)=>flowerArt(124,96,`<g transform="translate(${sx<0?124:0} ${sy<0?96:0}) scale(${sx} ${sy})">${CORNER}</g>`,4);
-/* a few loose single patches scattered in the margins, so the page reads as a garden and not a formal card */
-const SPRIG_ONE=(id,pc,extra='')=>flowerArt(40,40,`<use href="#${id}" x="2" y="2" width="36" height="36" style="--pc:${pc}${extra}"/>`,8);
-/* place the corner patches on the current page: tl/tr/bl/br, w is the cluster width in mm */
-const putCorners=(doc,P,W,H,list)=>list.forEach(([k,w])=>{const a=P[k];if(!a)return;const h=w*96/124;
-  doc.addImage(a,'PNG',k[1]==='l'?2:W-2-w,k[0]==='t'?2:H-2-h,w,h,'corner-'+k,'FAST')});
-const putLoose=(doc,P,list)=>list.forEach(([k,x,y,s])=>{if(P[k])doc.addImage(P[k],'PNG',x-s/2,y-s/2,s,s,'loose-'+k,'FAST')});
 /* rough height of the FAQ at full size (questions, answers as plain text, gaps), so a longer FAQ the couple write still fits one page */
 const faqHeight=(doc,font,D,T,maxW,size,qsz)=>{let h=0;faqItems().forEach(([q,a])=>{font(D,qsz,[0,0,0]);h+=doc.splitTextToSize(q,maxW).length*qsz*.3528*1.15+1.2;
-  font(T,size,[0,0,0]);h+=doc.splitTextToSize(a.map(r=>r[0]).join(''),maxW).length*size*.3528*1.32+3.2});return h};
+  font(T,size,[0,0,0]);h+=doc.splitTextToSize(a.map(r=>r[0]).join(''),maxW).length*size*.3528*1.32+4.6});return h};
 /* page 2: the FAQ, the same questions and answers as the page's #faq ([text, bold] runs, so "not allowed" can be bold) */
 const faqItems=()=>{const by=($('#rsvpby')||{}).textContent||'14 March 2027';return FAQ.map(({q,a})=>[q,faqRuns(a,by)])};
-/* the PDF's border: a soft scalloped patch edge in dusty blush with white stitching, around a rounded paper panel (no hard square frame) */
-const paperFrame=(doc,W,H,{C,PAPER,BAND})=>{doc.setFillColor(...PAPER);doc.rect(0,0,W,H,'F');
-  const c=9.4,r=2.9,pts=[];
-  [[c,c,W-c,c],[W-c,c,W-c,H-c],[W-c,H-c,c,H-c],[c,H-c,c,c]].forEach(([x1,y1,x2,y2])=>{const n=Math.round(Math.hypot(x2-x1,y2-y1)/5);
-    for(let i=0;i<n;i++)pts.push([x1+(x2-x1)*i/n,y1+(y2-y1)*i/n])});
-  /* scallops: a champagne disc under each blush disc gives the union a thin outline */
-  doc.setFillColor(...C);pts.forEach(([x,y])=>doc.circle(x,y,r+.4,'F'));
-  doc.setFillColor(...BAND);pts.forEach(([x,y])=>doc.circle(x,y,r,'F'));doc.roundedRect(c,c,W-2*c,H-2*c,1,1,'F');
-  /* running stitch along the band, then the paper panel with softly rounded corners */
-  doc.setDrawColor(255,253,248);doc.setLineWidth(.35);doc.setLineDashPattern([1.3,1.1],0);doc.roundedRect(c+.2,c+.2,W-2*c-.4,H-2*c-.4,3,3);doc.setLineDashPattern([],0);
-  doc.setFillColor(...PAPER);doc.setDrawColor(...C);doc.setLineWidth(.35);doc.roundedRect(c+2.6,c+2.6,W-2*c-5.2,H-2*c-5.2,5,5,'FD')};
-const faqPage=(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,CD,K,KS,PAPER,BAND,P})=>{
+/* the PDF's border, after a stationery card kai liked: a thin double rule with fine hand-drawn vines and small five-petal blossoms
+   climbing over it, on textured ivory. Vines in olive, blossoms in dusty rose and champagne, so it stays soft and never sombre. */
+const FR={a:9.2,b:10.5,mid:9.85};/* outer rule, inner rule, the line the vines follow (mm from the edge) */
+/* textured ivory paper: the page's own --paper grain over the PDF ivory, as one light JPEG shared by every page */
+const paperArt=(W,H,PAPER,k=4)=>new Promise(ok=>{const url=getComputedStyle(root).getPropertyValue('--paper').trim().replace(/^url\(\s*["']?|["']?\s*\)$/g,'');
+  const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=W*k;c.height=H*k;const x=c.getContext('2d');x.fillStyle=`rgb(${PAPER})`;x.fillRect(0,0,c.width,c.height);
+    x.globalAlpha=.4;x.fillStyle=x.createPattern(im,'repeat');x.fillRect(0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))}catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=url});
+/* the vines, drawn once as SVG (mm units) and rasterised. They run along the rules with gaps, the way the card does, and leave a gap
+   at the tear-off line (py). Nothing reaches more than ~4.6 mm inside the rules, so the text never sits under a leaf. */
+const vineSvg=(W,H,py)=>{let sd=20270717;const rnd=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const L=FR.mid,rc=9,sw=W-2*L-2*rc,sh=H-2*L-2*rc,q=Math.PI*rc/2,per=2*(sw+sh)+4*q;
+  /* a point on the rounded track, clockwise from the top-left end of the top rule, with its inward normal */
+  const at=s=>{s=((s%per)+per)%per;const run=[[sw,(t)=>[L+rc+t,L,0]],[q,(t)=>{const a=-Math.PI/2+t/rc;return[W-L-rc+rc*Math.cos(a),L+rc+rc*Math.sin(a),a+Math.PI/2]}],
+      [sh,(t)=>[W-L,L+rc+t,Math.PI/2]],[q,(t)=>{const a=t/rc;return[W-L-rc+rc*Math.cos(a),H-L-rc+rc*Math.sin(a),a+Math.PI/2]}],
+      [sw,(t)=>[W-L-rc-t,H-L,Math.PI]],[q,(t)=>{const a=Math.PI/2+t/rc;return[L+rc+rc*Math.cos(a),H-L-rc+rc*Math.sin(a),a+Math.PI/2]}],
+      [sh,(t)=>[L,H-L-rc-t,-Math.PI/2]],[q,(t)=>{const a=Math.PI+t/rc;return[L+rc+rc*Math.cos(a),L+rc+rc*Math.sin(a),a+Math.PI/2]}]];
+    for(const [len,f] of run){if(s<=len){const [x,y,ang]=f(s);return{x,y,tx:Math.cos(ang),ty:Math.sin(ang),nx:-Math.sin(ang),ny:Math.cos(ang)}}s-=len}return at(0)};
+  const CS=[sw+q/2,sw+sh+q*1.5,2*sw+sh+q*2.5,2*sw+2*sh+q*3.5];
+  const top=x=>x-L-rc,right=y=>sw+q+(y-L-rc),bottom=x=>sw+q+sh+q+(W-L-rc-x),left=y=>sw+q+sh+q+sw+q+(H-L-rc-y);
+  const segs=[[left(80),per+top(50)],[top(98),right(70)],[right(84),right(py-9)],[right(py+9),bottom(88)],[bottom(60),left(py+9)],[left(py-9),left(94)]];
+  const f2=n=>n.toFixed(2),out=[],orn=[];
+  const STEM='var(--olive)',LEAF='color-mix(in srgb,var(--olive) 88%,var(--ivory))',PET=['color-mix(in srgb,var(--merlot) 42%,var(--ivory))','color-mix(in srgb,var(--merlot) 30%,var(--ivory))','color-mix(in srgb,var(--champ) 80%,var(--ivory))'],EDGE='color-mix(in srgb,var(--merlot) 70%,var(--ivory))';
+  const leaf=(x,y,ang,l)=>{const w=l*.36;orn.push(`<path d="M0 0Q${f2(l*.45)} ${f2(-w)} ${f2(l)} 0Q${f2(l*.45)} ${f2(w)} 0 0Z" fill="${LEAF}" transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(ang*180/Math.PI)})"/>`)};
+  const bloom=(x,y,r)=>{const c=PET[rnd()<.22?2:rnd()<.5?1:0],rot=rnd()*72;let p='';for(let i=0;i<5;i++){const a=(rot+i*72)*Math.PI/180;p+=`<circle cx="${f2(x+Math.cos(a)*r*.58)}" cy="${f2(y+Math.sin(a)*r*.58)}" r="${f2(r*.46)}"/>`}
+    orn.push(`<g fill="${c}" stroke="${EDGE}" stroke-width=".11">${p}</g><circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r*.2)}" fill="var(--champ)"/>`)};
+  const bud=(x,y,ang,r)=>orn.push(`<ellipse cx="0" cy="0" rx="${f2(r*1.2)}" ry="${f2(r*.7)}" fill="${PET[0]}" stroke="${EDGE}" stroke-width=".1" transform="translate(${f2(x)} ${f2(y)}) rotate(${f2(ang*180/Math.PI)})"/>`);
+  const twig=(x,y,ang,len)=>{const x2=x+Math.cos(ang)*len,y2=y+Math.sin(ang)*len,bx=x+Math.cos(ang+.35)*len*.55,by=y+Math.sin(ang+.35)*len*.55;out.push(`M${f2(x)} ${f2(y)}Q${f2(bx)} ${f2(by)} ${f2(x2)} ${f2(y2)}`);return[x2,y2]};
+  const curl=(x,y,ang,r,dir)=>{let d=`M${f2(x)} ${f2(y)}`,cx=x,cy=y;for(let i=1;i<=22;i++){const t=i/22,a=ang+dir*t*Math.PI*2.1,rr=r*(1-t*.75);cx+=Math.cos(a)*rr*.3;cy+=Math.sin(a)*rr*.3;d+=`L${f2(cx)} ${f2(cy)}`}out.push(d)};
+  segs.forEach(([s0,s1],si)=>{const len=s1-s0,lam=18+rnd()*8,ph=rnd()*6.3,amp=1.7+rnd()*.6,pts=[];
+    const off=s=>{const e=Math.min(1,(s-s0)/6,(s1-s)/6);return(-.5+amp*Math.sin(ph+(s-s0)*2*Math.PI/lam))*Math.max(.3,e)};
+    const P=s=>{const a=at(s),o=off(s);return{...a,x:a.x+a.nx*o,y:a.y+a.ny*o,o}};
+    for(let s=s0;s<=s1;s+=.7)pts.push(P(s));out.push('M'+pts.map(p=>`${f2(p.x)} ${f2(p.y)}`).join('L'));
+    /* little curls where a vine starts and ends */
+    const a0=P(s0),a1=P(s1);curl(a0.x,a0.y,Math.atan2(-a0.ty,-a0.tx),2.4,si%2?1:-1);curl(a1.x,a1.y,Math.atan2(a1.ty,a1.tx),2.4,si%2?-1:1);
+    let side=rnd()<.5?1:-1;
+    /* fuller near the corners, airier along the sides, like the card */
+    const nearC=s=>{const m=((s%per)+per)%per;return Math.min(...CS.map(c=>Math.min(Math.abs(m-c),per-Math.abs(m-c))))<16};
+    for(let s=s0+3+rnd()*2;s<s1-2.5;s+=(nearC(s)?.6:1)*(2.9+rnd()*2.6)){const p=P(s),fw=Math.atan2(p.ty,p.tx),c=nearC(s),k=c?.3+rnd()*.7:rnd();side=-side;
+      /* inward reach is capped: an ornament that would come too far in turns to the outside instead */
+      const ang=(()=>{const n=Math.atan2(p.ny*side,p.nx*side);let d=fw-n;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return n+d*.42})();
+      const reach=k<.42?2.6:k<.72?3.6:k<.86?3:4.6,inward=(p.o+(Math.cos(ang)*p.nx+Math.sin(ang)*p.ny)*reach);
+      const A=(inward>4.6||inward<-8.4)?ang+Math.PI-2*(ang-fw):ang;
+      if(k<.42)leaf(p.x,p.y,A,1.9+rnd()*1.1);
+      else if(k<.72){const [x2,y2]=twig(p.x,p.y,A,2.4+rnd()*.8);bloom(x2,y2,1.15+rnd()*.5);if(rnd()<.5)leaf(p.x,p.y,A+(rnd()<.5?.9:-.9),1.6)}
+      else if(k<.86){const [x2,y2]=twig(p.x,p.y,A,2.2);bud(x2,y2,A,.65);leaf((p.x+x2)/2,(p.y+y2)/2,A-.8,1.3)}
+      else{const [x2,y2]=twig(p.x,p.y,A,3.4);bloom(x2,y2,1.25);[-.7,.7].forEach(d=>{const [x3,y3]=twig((p.x+x2)/2,(p.y+y2)/2,A+d,1.9);bloom(x3,y3,.95)})}}});
+  return `<g fill="none" stroke="var(--olive)" stroke-width=".26" stroke-linecap="round" stroke-linejoin="round"><path d="${out.join('')}"/></g>${orn.join('')}`};
+const vineArt=(W,H,py)=>flowerArt(W,H,vineSvg(W,H,py),7);
+/* paper, then the double rule, then the vines over it */
+const paperFrame=(doc,W,H,{C,PAPER,P})=>{if(P.paper)doc.addImage(P.paper,'JPEG',0,0,W,H,'paper','FAST');else{doc.setFillColor(...PAPER);doc.rect(0,0,W,H,'F')}
+  doc.setDrawColor(...C);doc.setLineWidth(.28);doc.rect(FR.a,FR.a,W-2*FR.a,H-2*FR.a);doc.setLineWidth(.18);doc.rect(FR.b,FR.b,W-2*FR.b,H-2*FR.b);
+  if(P.vines)doc.addImage(P.vines,'PNG',0,0,W,H,'vines','FAST')};
+const faqPage=(doc,{W,H,cx,font,ctext,spaced,D,T,TI,M,O,OD,C,CD,K,KS,PAPER,P})=>{
   if(!FAQ.length)return;
-  const sheet=()=>{doc.addPage('a5');paperFrame(doc,W,H,{C,PAPER,BAND});
-    putCorners(doc,P,W,H,[['tl',36],['br',36]])};
+  const sheet=()=>{doc.addPage('a5');paperFrame(doc,W,H,{C,PAPER,P})};
   sheet();
-  let y=20;
-  if(art){doc.addImage(art,'PNG',cx-17,14,34,17);y=37}
+  let y=27;
   font(D,8.5,CD);spaced('GOOD TO KNOW',y,cx,1.4);
   font(D,19,M);ctext('Questions & answers',y+9);
   doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(cx-12,y+13.5,cx+12,y+13.5);
@@ -1555,19 +1577,24 @@ const faqPage=(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,CD,K,KS,PAPER,B
       if(x+ww>x0+maxW&&line.length)flush();line.push({...o,x});x+=ww});flush();return y};
   y+=24;
   /* a FAQ too long for one page (even at the smallest size) carries on to another page, never splitting a question from its answer */
+  let prev=0;const FAINT=C.map((v,i)=>Math.round(v*.45+PAPER[i]*.55));
   faqItems().forEach(([q,a])=>{font(D,qsz,M);const ql=doc.splitTextToSize(q,maxW);font(T,size,KS);
     const need=ql.length*qsz*.3528*1.15+1.2+doc.splitTextToSize(a.map(r=>r[0]).join(''),maxW).length*lh;
-    if(y+need>H-32){sheet();y=26}
+    let first=!prev;
+    if(y+1.4*fit+need>H-32){sheet();y=28;first=true}
+    /* a faint champagne rule between questions (kai, 2026-12-18), halfway between the last answer and the next question */
+    if(!first){y+=1.4*fit;const mid=(prev+size*.3528*.25+y-qsz*.3528*.72)/2;doc.setDrawColor(...FAINT);doc.setLineWidth(.2);doc.line(x0,mid,x0+maxW,mid)}
     font(D,qsz,M);doc.text(ql,x0,y,{lineHeightFactor:1.15});y+=ql.length*qsz*.3528*1.15+1.2;
-    y=para(a,y)+3.2*fit});
+    y=para(a,y);prev=y-lh;y+=3.2*fit});
   font(TI[0],10.5,OD,TI[1]);ctext('We can’t wait to celebrate with you.',H-24);
   font(D,7.5,OD);spaced('RYAN & CRYSTAL · 17 JULY 2027',H-17.5,cx,1.1)};
 const buildPdf=async JsPDF=>{
-  const [fonts,art,qr,tl,tr,bl,br,fb,ft,fd]=await Promise.all([loadPdfFonts(),flowerArt(120,60,GARLAND),rsvp.attending&&rsvp.code?loadQr().then(()=>qrGrid(passText(rsvp.code))).catch(()=>null):null,
-    cornerArt(1,1),cornerArt(-1,1),cornerArt(1,-1),cornerArt(-1,-1),SPRIG_ONE('df-bloom','var(--blush)'),SPRIG_ONE('df-tiny','color-mix(in srgb,var(--merlot) 55%,var(--ivory))'),SPRIG_ONE('df-daisy','var(--ivory)',';--ps:color-mix(in srgb,var(--champ) 75%,transparent)')]);
-  const P={tl,tr,bl,br,fb,ft,fd};
-  const doc=new JsPDF({unit:'mm',format:'a5',compress:true}),W=148,H=210,cx=W/2;
-  const M=hex('--merlot'),O=hex('--olive'),OD=hex('--olive-deep'),C=hex('--champ'),K=hex('--ink'),KS=hex('--ink-soft'),PAPER=[251,247,238],BAND=[230,216,209],CD=[150,118,66];
+  /* no big flower over the names any more (kai, 2026-12-18): the header starts higher and the vine border carries the flowers */
+  const W=148,H=210,cx=W/2,g=-15,py=148+g,PAPER=[251,247,238];
+  const [fonts,qr,paper,vines]=await Promise.all([loadPdfFonts(),rsvp.attending&&rsvp.code?loadQr().then(()=>qrGrid(passText(rsvp.code))).catch(()=>null):null,paperArt(W,H,PAPER),vineArt(W,H,py)]);
+  const P={paper,vines};
+  const doc=new JsPDF({unit:'mm',format:'a5',compress:true});
+  const M=hex('--merlot'),O=hex('--olive'),OD=hex('--olive-deep'),C=hex('--champ'),K=hex('--ink'),KS=hex('--ink-soft'),CD=[150,118,66];
   /* fonts: the page's own, or the PDF's built-in Times if they couldn't load */
   let D='times',T='times',TI=['times','italic'];
   if(fonts){[['Marcellus','marcellus','normal'],['Garamond','eb-garamond','normal'],['Garamond','eb-garamond-italic','italic']].forEach(([fam,file,st],i)=>{doc.addFileToVFS(file+'.ttf',fonts[i]);doc.addFont(file+'.ttf',fam,st)});D='Marcellus';T='Garamond';TI=['Garamond','italic']}
@@ -1575,32 +1602,28 @@ const buildPdf=async JsPDF=>{
   const ctext=(str,y,o={})=>doc.text(str,o.x??cx,y,{align:'center',...o});
   /* letter-spaced caps: jsPDF's centring ignores the letter spacing, so measure without it and place the line by hand */
   const spaced=(str,y,x,cs,left)=>{doc.setCharSpace(0);const w=doc.getTextWidth(str)+cs*(str.length-1);doc.setCharSpace(cs);doc.text(str,left?x:x-w/2,y);doc.setCharSpace(0)};
-  paperFrame(doc,W,H,{C,PAPER,BAND});
-  /* flower patches stitched over the frame's corners, and a few loose ones in the margins */
-  putCorners(doc,P,W,H,[['tl',40],['tr',40],['bl',30]]);
-  /* header: garland, tagline, names */
-  const g=art?0:-16;
-  if(art)doc.addImage(art,'PNG',cx-30,14,60,30);
-  font(TI[0],12,OD,TI[1]);ctext('Rooted in Love, Guided by Grace',51+g);
-  font(D,8.5,CD);spaced('A JOURNEY IN BLOOM',57+g,cx,1.4);
+  paperFrame(doc,W,H,{C,PAPER,P});
+  /* header: tagline, names */
+  font(TI[0],12,OD,TI[1]);ctext('Rooted in Love, Guided by Grace',45+g);
+  font(D,8.5,CD);spaced('A JOURNEY IN BLOOM',51.5+g,cx,1.4);
   /* names on one line: Ryan & Crystal, the ampersand in champagne italic, the whole line centred on the page */
   font(D,30,M);const wr=doc.getTextWidth('Ryan'),wc=doc.getTextWidth('Crystal');font(TI[0],26,C,TI[1]);const wa=doc.getTextWidth('&'),gap=3.2;
-  const nx=cx-(wr+gap+wa+gap+wc)/2,ny0=75+g;
+  const nx=cx-(wr+gap+wa+gap+wc)/2,ny0=66.2+g;
   font(D,30,M);doc.text('Ryan',nx,ny0);doc.text('Crystal',nx+wr+gap+wa+gap,ny0);font(TI[0],26,C,TI[1]);doc.text('&',nx+wr+gap,ny0);
-  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,86+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
+  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,77.1+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
   /* date row: Saturday | 17 | July 2027 */
-  const dy=104+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
-  font(D,9,OD);spaced('SATURDAY',dy+2.6,(24+cx-15)/2,1.2);spaced('JULY 2027',dy+2.6,(cx+15+W-24)/2,1.2);
-  font(D,24,M);ctext('17',dy+5);
-  putLoose(doc,P,[['ft',16.5,dy+1,8],['fb',W-16.5,dy+1,8]]);
-  font(D,15,M);ctext('K’Seena House',dy+18);
-  font(T,10.5,K);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+24);
-  font(TI[0],10,OD,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+29.5);
-  /* perforation with a notch on each side, then the pass */
-  const py=142+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.setLineDashPattern([1.2,1.4],0);doc.line(14,py,W-14,py);doc.setLineDashPattern([],0);
-  doc.setFillColor(...PAPER);[7,W-7].forEach(x=>{doc.circle(x,py,3.2,'F');doc.setDrawColor(...C);doc.setLineWidth(.6);doc.circle(x,py,3.2,'S')});
-  doc.setFillColor(...PAPER);doc.rect(0,py-4,3.8,8,'F');doc.rect(W-3.8,py-4,3.8,8,'F');
-  const top=py+9,lx=18,right=W-18,qs=36;
+  const dy=97.2+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
+  font(D,9,OD);spaced('SATURDAY',dy+2.2,(24+cx-15)/2,1.2);spaced('JULY 2027',dy+2.2,(cx+15+W-24)/2,1.2);
+  font(D,24,M);ctext('17',dy+4.05);
+  font(D,15,M);ctext('K’Seena House',dy+20.3);
+  font(T,10.5,K);ctext('Guest arrival 9:30 am · Solemnization 10:15 am · Reception 11:30 am',dy+26.9);
+  font(TI[0],10,OD,TI[1]);ctext('Dress code: semi-formal, in champagne, beige, taupe and earthy neutrals',dy+37.1);
+  /* perforation, then the pass */
+  doc.setDrawColor(...C);doc.setLineWidth(.3);doc.setLineDashPattern([1.2,1.4],0);doc.line(14,py,W-14,py);doc.setLineDashPattern([],0);
+  /* a small ring on each side where the perforation meets the double rule */
+  doc.setFillColor(...PAPER);doc.setDrawColor(...C);doc.setLineWidth(.4);[FR.mid,W-FR.mid].forEach(x=>doc.circle(x,py,2.4,'FD'));
+  /* positions from kai's layout editor (2026-12-19) */
+  const top=py+11.6,lx=20.4,right=W-18,qs=36;
   const who=INVITE.guest||rsvp.name;
   font(D,8,CD);spaced(rsvp.attending?(qr?'CHECK-IN PASS':'ATTENDING'):'WITH LOVE',top+2,lx,1.3,true);
   font(TI[0],10.5,O,TI[1]);doc.text('Reserved for',lx,top+9);
@@ -1608,7 +1631,7 @@ const buildPdf=async JsPDF=>{
   const ny=top+16+(nl.length-1)*6.5;
   font(T,10.5,K);const lines=[rsvp.attending?`Joyfully accepts${rsvp.pax?`, ${rsvp.pax} ${rsvp.pax>1?'guests':'guest'}`:''}`:'Regretfully declines',...(rsvp.name&&rsvp.name!==who?[`Replied as ${rsvp.name}`]:[]),...(rsvp.phone?[rsvp.phone]:[]),...(rsvp.at?[`Replied ${rsvp.at}`]:[])];
   doc.text(lines,lx,ny+6.5,{lineHeightFactor:1.3,maxWidth:right-qs-8-lx});
-  const qx=right-qs,qy=top-2;
+  const qx=right-qs-2.6,qy=top-3.6;
   if(qr){/* the QR on a white tile: dark modules merged into runs per row */
     const n=qr.getModuleCount(),m=(qs-4)/n;doc.setFillColor(255,253,248);doc.setDrawColor(...C);doc.setLineWidth(.25);doc.roundedRect(qx,qy,qs,qs,1.2,1.2,'FD');doc.setFillColor(...K);
     for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c)){let e=c;while(e+1<n&&qr.isDark(r,e+1))e++;doc.rect(qx+2+c*m,qy+2+r*m,(e-c+1)*m+.02,m+.02,'F');c=e}
@@ -1617,7 +1640,7 @@ const buildPdf=async JsPDF=>{
   else{/* no pass (declined, or the reply hasn't reached the guest list yet): the monogram */
     const mx=qx+qs/2,my=qy+qs/2;doc.setDrawColor(...C);doc.setLineWidth(.4);doc.circle(mx,my,13);doc.setLineWidth(.2);doc.circle(mx,my,14.6);
     font(D,15,M);ctext('R&C',my+2,{x:mx})}
-  faqPage(doc,{W,H,cx,art,font,ctext,spaced,D,T,TI,M,O,OD,C,CD,K,KS,PAPER,BAND,P});
+  faqPage(doc,{W,H,cx,font,ctext,spaced,D,T,TI,M,O,OD,C,CD,K,KS,PAPER,P});
   return doc;
 };
 let dl=null;
