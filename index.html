@@ -174,6 +174,7 @@ footer .credit a:hover{text-decoration-style:solid}
 .story-head h2{color:var(--on-dark)}
 .ms-yr{position:relative}
 .ms-yr{font-family:var(--display);color:var(--champ);font-size:1.1rem}
+.gs-text .ms-yr{font-size:.95rem}
 /* ---------- our story: a plant grows from seed to bloom as you scroll; each stage's words and photo sit either side ---------- */
 .grow{position:relative;z-index:2}
 .gs{padding:4svh 6vw 6svh}
@@ -184,8 +185,8 @@ footer .credit a:hover{text-decoration-style:solid}
 .gs-text .ms-kick{margin:0 0 6px}
 .gs-text p+p:not(.ms-kick){margin-top:.55em}
 .gs-text .ms-kick[hidden]+p{margin-top:0}
-/* the stage title and words sit centred in the card; the year above them stays on the left */
-.gs-text h3,.gs-text p{text-align:center}
+/* everything in the card is centred, the year/label included */
+.gs-text{text-align:center}
 .gs-photo{position:relative;width:min(70vw,360px);aspect-ratio:4/5;margin:22px 0 0}
 .gs-photo .ph{position:absolute;inset:0;border:8px solid var(--ivory);border-bottom-width:34px;border-radius:3px;background:var(--ivory);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent),0 18px 30px color-mix(in srgb,var(--olive-deep) 26%,transparent)}
 .gs-photo figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:italic;color:var(--ink-soft);font-size:1rem}
@@ -207,7 +208,7 @@ footer .credit a:hover{text-decoration-style:solid}
 .js .gs:is([data-i="1"],[data-i="3"]).on .gs-photo{transform:rotate(-2.5deg)}
 .js .gs:is([data-i="1"],[data-i="3"]) .gs-text{left:auto;right:3vw}
 .js .gs:is([data-i="1"],[data-i="3"]) .gs-photo{right:auto;left:4vw}
-@media (max-width:599px){.js .gs-text{padding:12px 11px 14px}.js .gs-text h3{font-size:1.3rem}.js .gs-text p{font-size:1rem;line-height:1.42}.js .gs-text .ms-kick{font-size:1.05rem}.js .gs-photo figcaption{font-size:.875rem}.js .gs-photo .ph{border-width:6px;border-bottom-width:26px}}
+@media (max-width:599px){.js .gs-text{padding:12px 11px 14px}.js .gs-text h3{font-size:1.3rem}.js .gs-text .ms-yr{font-size:.9rem}.js .gs-text p{font-size:1rem;line-height:1.42}.js .gs-text .ms-kick{font-size:1.05rem}.js .gs-photo figcaption{font-size:.875rem}.js .gs-photo .ph{border-width:6px;border-bottom-width:26px}}
 /* phones and tablets: the plant stays centred, the words sit on one side and the photo on the other.
    This only fits short stage text: the dashboard caps it (STORY_MAX in netlify/lib/story.mjs), measured at 360 to 390 px wide. */
 @media (max-width:599px){
@@ -223,7 +224,7 @@ footer .credit a:hover{text-decoration-style:solid}
 }
 @media (max-width:340px){
   .js .gs-text{top:36svh;width:50vw}
-  .js .gs-text h3{font-size:1.1rem}.js .gs-text .ms-yr{font-size:1rem}.js .gs-text p{font-size:.86rem;line-height:1.32}
+  .js .gs-text h3{font-size:1.1rem}.js .gs-text .ms-yr{font-size:.85rem}.js .gs-text p{font-size:.86rem;line-height:1.32}
 }
 @media (min-width:900px){
   .js .plant{width:300px;height:86svh}
