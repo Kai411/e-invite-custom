@@ -133,6 +133,9 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .btn.solid{background:var(--champ);color:var(--merlot-deep)}
 .btn:hover{background:color-mix(in srgb,var(--champ) 22%,transparent)}
 .btn.solid:hover{background:var(--champ-soft)}
+/* guest page: Google Maps and Waze side by side, same width; "Open in" drops on narrow phones so both fit */
+.btns.nav{flex-wrap:nowrap;gap:10px}.btns.nav .btn{flex:1 1 0;min-width:0;padding:0 12px;white-space:nowrap}
+@media (max-width:440px){.btns.nav .o{display:none}}
 footer{background:var(--merlot-deep);color:var(--on-dark-soft);text-align:center;padding:56px 20px calc(44px + env(safe-area-inset-bottom,0px));font-size:1rem}
 footer .fn{font-family:var(--display);font-size:1.8rem;color:var(--on-dark);margin-bottom:4px}
 footer .btn{margin-top:18px;color:var(--on-dark)}
@@ -871,7 +874,7 @@ footer .btn{color:var(--ivory)}
         <rect width="400" height="280" fill="var(--ivory)" filter="url(#wash)" opacity=".5" style="mix-blend-mode:multiply"/>
       </svg>
       <p class="fine" style="margin-top:6px">Painted from the street map around K’Seena House. Follow the dotted line from Jalan Kuang.</p>
-      <div class="btns"><a class="btn solid" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=K%27Seena+House">Open in Google Maps</a></div>
+      <div class="btns nav"><a class="btn solid" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=K%27Seena+House"><span class="o">Open in&nbsp;</span>Google Maps</a><a class="btn solid" target="_blank" rel="noopener" href="https://waze.com/ul?q=K%27Seena%20House&amp;navigate=yes"><span class="o">Open in&nbsp;</span>Waze</a></div>
       <div class="cards">
         <section><h3>Parking</h3><p>Parking is available next to the venue. Please follow the parking instructions provided upon arrival.</p></section>
         <section><h3>Need a hand?</h3><p>Get in touch with our Maid of Honour, Diana, on <a href="tel:+601123238149">+6011-23238149</a>.</p></section>
