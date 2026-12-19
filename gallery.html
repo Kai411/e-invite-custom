@@ -68,6 +68,7 @@ a{color:inherit;text-underline-position:from-font;text-decoration-thickness:from
 .gal button:hover .ph{transform:scale(1.04)}
 .ph{overflow:hidden;background:var(--merlot-deep)}
 .ph img,.ph svg{display:block;width:100%;height:100%;object-fit:cover}
+.ph img.retry{visibility:hidden} /* waiting to be asked for again: plain tile, no broken-image mark */
 .ph-tag{position:absolute;left:8px;bottom:8px;z-index:1;font-size:.8rem;white-space:nowrap;line-height:1;padding:6px 9px;border-radius:999px;background:color-mix(in srgb,var(--ivory) 82%,transparent);color:var(--ink)}
 @container (max-width:150px){.gal .ph-tag{font-size:.6875rem;padding:4px 6px;left:5px;bottom:5px}}
 @media (min-width:640px){.gal,.gal-row{gap:12px}}
@@ -247,7 +248,10 @@ const gsrc=(e,w)=>/^drive:/.test(e)?`/api/photo?id=${encodeURIComponent(e.slice(
 const okEntry=e=>typeof e==='string'&&/^(drive:[\w-]{20,80}|https:\/\/\S+)$/.test(e);
 let GAL=['','','','','','','',''],AR=[],tiles=[],galW=0;
 const gal=$('#gal');
-const layoutGal=force=>{const W=gal.clientWidth;if(!W||(W===galW&&!force))return;galW=W;
+/* with no width yet the new tiles still go in (laid out with the last width) and the next real width lays them out again,
+   so a list that arrives at that moment never leaves the old illustrations on screen */
+const layoutGal=force=>{let W=gal.clientWidth;if(W&&W===galW&&!force)return;
+  if(!W){if(!force)return;W=galW||gal.parentNode.clientWidth||360;galW=0}else galW=W;
   const g=W>=600?12:8,target=W>=1100?300:W>=600?240:Math.max(120,W*.42),ar=tiles.map(b=>parseFloat(b.style.getPropertyValue('--ar'))||1),n=ar.length;
   const best=[0],cut=[0];
   for(let i=1;i<=n;i++){best[i]=Infinity;let sum=0;
@@ -255,6 +259,12 @@ const layoutGal=force=>{const W=gal.clientWidth;if(!W||(W===galW&&!force))return
   const rows=[];for(let i=n;i>0;i=cut[i])rows.unshift([cut[i],i]);
   gal.replaceChildren(...rows.map(([j,i])=>{const r=document.createElement('div');r.className='gal-row';r.append(...tiles.slice(j,i));return r}))};
 const setCount=()=>{const n=tiles.length;$('#count').textContent=n?`${n} ${n>1?'photos':'photo'}`:''};
+/* a photo that doesn't come in is asked for again a few times, a little later each time and once the phone is back online,
+   before it's given up on (Google Drive sometimes turns requests away for a moment) */
+const retryImg=(im,src,give)=>{let n=0;im.addEventListener('load',()=>im.classList.remove('retry'));
+  im.addEventListener('error',()=>{if(!im.isConnected)return;im.classList.add('retry');if(++n>3)return give();
+    const again=()=>{if(im.isConnected)im.src=src+(src.includes('?')?'&':'?')+'try='+n};
+    setTimeout(()=>navigator.onLine===false?addEventListener('online',again,{once:true}):again(),[1500,4000,9000][n-1])})};
 const buildGal=list=>{GAL=list;AR=list.map((_,i)=>GAR[i%GAR.length]);
   tiles=list.map((src,i)=>{const b=document.createElement('button');b.type='button';b.dataset.i=i;b.setAttribute('aria-label','View photo '+(i+1));b.style.setProperty('--ar',AR[i]);
     const ph=document.createElement('div');ph.className='ph';b.append(ph);fill(ph,gsrc(src,900),i+6,'Photo '+(i+1),'Gallery '+(i+1));
@@ -263,15 +273,23 @@ const buildGal=list=>{GAL=list;AR=list.map((_,i)=>GAR[i%GAR.length]);
       const set=()=>{if(im.naturalWidth){AR[i]=+(im.naturalWidth/im.naturalHeight).toFixed(4);b.style.setProperty('--ar',AR[i]);layoutGal(true)}};
       im.complete&&im.naturalWidth?queueMicrotask(set):im.addEventListener('load',set);
       /* a photo that can't be opened (not shared, deleted) is left out rather than shown broken */
-      im.addEventListener('error',()=>{tiles=tiles.filter(x=>x!==b);b.remove();bad.add(i);layoutGal(true);setCount()})}
+      retryImg(im,gsrc(src,900),()=>{if(GAL!==list)return;tiles=tiles.filter(x=>x!==b);b.remove();bad.add(i);layoutGal(true);setCount()})}
     return b});
   bad.clear();setCount();layoutGal(true)};
 const bad=new Set();
 buildGal(GAL);new ResizeObserver(()=>layoutGal(false)).observe(gal);
-(async()=>{try{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
-  const r=await fetch('/api/gallery'+(stc?'?stc='+encodeURIComponent(stc):''),{signal:c.signal});clearTimeout(t);
-  const d=r.ok?await r.json():null,l=(d&&Array.isArray(d.photos)?d.photos:[]).filter(okEntry).slice(0,60);
-  if(l.length)buildGal(l)}catch(e){}})();
+/* a slow or failed answer (server waking up, patchy signal) is asked for again, waiting a little longer each time;
+   with no answer at all it tries once more when the phone is back online or the page is opened again */
+const getList=async()=>{
+  for(let k=0;k<4;k++){
+    if(k){await new Promise(ok=>setTimeout(ok,[1500,3000,6000][k-1]));if(navigator.onLine===false)await new Promise(ok=>addEventListener('online',ok,{once:true}))}
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),[6000,8000,10000,12000][k]);
+    try{const r=await fetch('/api/gallery'+(stc?'?stc='+encodeURIComponent(stc):''),{signal:c.signal,cache:k?'no-store':'default'});
+      const d=r.ok?await r.json():null;if(d)return (Array.isArray(d.photos)?d.photos:[]).filter(okEntry).slice(0,60)}catch(e){}finally{clearTimeout(t)}}
+  return null};
+let galBusy=false,galDone=false;
+const loadList=()=>{if(galBusy||galDone)return;galBusy=true;getList().then(l=>{galBusy=false;if(!l)return;galDone=true;if(l.length)buildGal(l)})};
+loadList();addEventListener('online',()=>loadList());document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadList()});
 
 /* ---------- slideshow ---------- */
 const show=$('#show'),slides=[...document.querySelectorAll('.slide')],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

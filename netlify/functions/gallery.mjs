@@ -32,7 +32,8 @@ export default async (req) => {
     });
   } catch (e) {
     console.error(e);
-    return empty;
+    // the database didn't answer: the defaults still come back, with 503 so the page asks again a moment later
+    return new Response(body({}, false), { status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'retry-after': '2' } });
   }
 };
 

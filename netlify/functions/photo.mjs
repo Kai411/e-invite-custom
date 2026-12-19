@@ -12,17 +12,28 @@ const SOURCES = [
 ];
 const LIMIT = 5.5 * 1024 * 1024; // Netlify Functions answer at most about 6 MB
 
+// Netlify stops a function after about 10 seconds, so every try shares one 8.5 s budget (two tries at 9 s each used to run
+// past it and the guest got a failed photo). Google sometimes turns a request away for a moment (429, 5xx, a slow answer):
+// that counts as "busy", is tried once more, and is answered with 503 so the page asks again, never cached as missing.
+const BUDGET = 8500;
 const fetchPhoto = async (id, w) => {
-  for (const source of SOURCES) {
+  const end = Date.now() + BUDGET;
+  let busy = false;
+  const tries = [...SOURCES, SOURCES[0]];
+  for (let k = 0; k < tries.length; k++) {
+    if (k === tries.length - 1 && !busy) break; // the second round is only for a busy answer, not for a private file
+    const left = end - Date.now();
+    if (left < 800) { busy = true; break; }
     try {
-      const res = await fetch(source(id, w), { redirect: 'follow', headers: { accept: 'image/*' }, signal: AbortSignal.timeout(9000) });
+      const res = await fetch(tries[k](id, w), { redirect: 'follow', headers: { accept: 'image/*' }, signal: AbortSignal.timeout(Math.min(k ? left : 5500, left)) });
       const type = res.headers.get('content-type') || '';
+      if (res.status === 429 || res.status >= 500) { busy = true; continue; }
       if (!res.ok || !/^image\//i.test(type)) continue; // a private file answers with a sign-in page
       const body = await res.arrayBuffer();
       if (body.byteLength > 0 && body.byteLength <= LIMIT) return { body, type: type.split(';')[0].toLowerCase() };
-    } catch { /* try the next address */ }
+    } catch { busy = true; /* timed out or the connection dropped: try the next address */ }
   }
-  return null;
+  return { busy };
 };
 
 export default async (req) => {
@@ -33,7 +44,10 @@ export default async (req) => {
   if (!isDriveId(id)) return json({ error: 'bad_id' }, 400);
   const w = Math.min(2000, Math.max(200, Math.round((Number(url.searchParams.get('w')) || 1200) / 100) * 100));
   const photo = await fetchPhoto(id, w);
-  if (!photo) return json({ error: 'not_found' }, 404);
+  if (!photo.body) {
+    if (photo.busy) return new Response(JSON.stringify({ error: 'busy' }), { status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'retry-after': '2' } });
+    return json({ error: 'not_found' }, 404);
+  }
   const preview = url.pathname === '/api/photo-preview';
   return new Response(photo.body, {
     headers: {
