@@ -677,7 +677,7 @@ $('#one').addEventListener('submit',async e=>{e.preventDefault();const name=clea
   if(!name)return flash(msg,'Add the guest’s name.',true);if(!pax)return flash(msg,'Max pax must be a whole number from 1 to 20.',true);
   const b=$('#g-make');b.disabled=true;b.textContent='Creating…';
   const family=$('#g-family').checked,side=gSide.value();
-  try{const {created}=await api('POST','/api/invites',{guests:[{name,pax,family,side}]});const r=created[0];
+  try{const {created}=await api('POST','/api/invites',{guests:[{name,pax,family,side}]});const r=ownLinks(created)[0];
     const tags=[r.family?'family':'',r.angpao?`${r.angpao}’s side`:''].filter(Boolean).join(', ');
     $('#g-link').textContent=r.url;$('#g-open').href=r.url;$('#g-out').hidden=false;flash(msg,`Created ${r.guest_name}${tags?` (${tags})`:''}. Their link is ready to copy.`);gName.value='';gPax.value='';$('#g-family').checked=false;gSide.reset();preview();load(true)}
   catch(err){flash(msg,err.message,true)}finally{b.disabled=false;b.textContent='Create guest'}});
@@ -698,7 +698,7 @@ $('#bulk').addEventListener('input',()=>{pending=$('#bulk').value.split(/\r?\n/)
   $('#b-copy').hidden=$('#b-csv').hidden=true;drawBulk(pending)});
 $('#b-make').addEventListener('click',async()=>{const b=$('#b-make'),msg=$('#b-msg');b.disabled=true;b.textContent='Creating…';
   const family=$('#b-family').checked,side=bSide.value();
-  try{const {created}=await api('POST','/api/invites',{guests:pending.map(g=>({...g,family,side}))});made=created;drawBulk(made);
+  try{const {created}=await api('POST','/api/invites',{guests:pending.map(g=>({...g,family,side}))});made=ownLinks(created);drawBulk(made);
     $('#bulk').value='';pending=[];$('#b-family').checked=false;bSide.reset();$('#b-copy').hidden=$('#b-csv').hidden=false;flash(msg,`Created ${made.length} guests. Their links are below.`);load(true)}
   catch(err){flash(msg,err.message,true);b.disabled=false}finally{b.textContent=pending.length?`Create ${pending.length} guests`:'Create guests'}});
 $('#b-copy').addEventListener('click',async()=>flash($('#b-msg'),await copy(made.map(g=>`${g.guest_name}: ${g.url}`).join('\n'))?`${made.length} links copied.`:'Copy failed.'));
@@ -772,12 +772,15 @@ const drawMessages=()=>{const list=rows.filter(r=>r.message).sort((a,b)=>String(
     [el('li',{className:'empty',textContent:'No messages yet. Guests who decline are asked if they’d like to leave one.'})]))};
 $('#mb-refresh').addEventListener('click',async()=>{if(await load(true))flash($('#mb-msg'),`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}.`)});
 document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.setAttribute('aria-selected',x===b));draw()}));
+/* links always use this site's own address (the one the dashboard is open on) */
+const here=u=>{if(!u)return u;try{const x=new URL(u);return location.origin+x.pathname+x.search+x.hash}catch{return u}};
+const ownLinks=list=>(list||[]).map(r=>r&&r.url?{...r,url:here(r.url)}:r);
 const load=async quiet=>{const msg=$('#r-msg');if(!quiet)flash(msg,'Loading…');
-  try{const body=await api('GET','/api/invites');rows=body.submissions||[];draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}. Links point to ${body.base}.`);return true}
+  try{const body=await api('GET','/api/invites');rows=ownLinks(body.submissions);draw();flash(msg,`Updated ${new Date().toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit'})}.`);return true}
   catch(err){flash(msg,err.message,true);return false}};
 $('#login').addEventListener('submit',async e=>{e.preventDefault();const b=$('#load');b.disabled=true;flash($('#gate-msg'),'Checking…');
   try{const body=await api('GET','/api/invites');try{sessionStorage.setItem(KEY,pw.value)}catch(e){}
-    openDashboard();loadLock();rows=body.submissions||[];draw();flash($('#r-msg'),`Links point to ${body.base}.`)}
+    openDashboard();loadLock();rows=ownLinks(body.submissions);draw();flash($('#r-msg'),'')}
   catch(err){flash($('#gate-msg'),err.message,true)}finally{b.disabled=false}});
 $('#r-refresh').addEventListener('click',()=>load());
 
