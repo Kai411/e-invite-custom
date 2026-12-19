@@ -7,7 +7,7 @@
 //   PATCH  /api/invites            { id, reopen: true } -> back to "No Response" so the guest can reply again from their link
 //                                  (a personal link replies once; the guest page asks guests to contact the couple for changes)
 //   DELETE /api/invites?id=<id>    removes one record
-import { json, configured, authorised, db, cleanName, paxOf, familyOf, sideOf, newId, baseUrl, inviteUrl } from '../lib/db.mjs';
+import { json, configured, authorised, db, cleanName, paxOf, familyOf, sideOf, newId, baseUrl, inviteUrl, withBaseRow } from '../lib/db.mjs';
 
 export default async (req) => {
   if (!Netlify.env.get('DASHBOARD_PASSWORD') || !configured()) return json({ error: 'not_configured' }, 500);
@@ -16,7 +16,7 @@ export default async (req) => {
   try {
     if (req.method === 'GET') {
       const [{ rows }] = await db(['SELECT * FROM submissions ORDER BY created_at DESC']);
-      return json({ base, submissions: rows });
+      return json({ base, submissions: rows.map((r) => withBaseRow(r, base)) });
     }
 
     if (req.method === 'POST') {
@@ -45,7 +45,7 @@ export default async (req) => {
         const [{ changes }] = await db(["UPDATE submissions SET status = 'No Response', pax = NULL, responded_at = NULL, attended = NULL WHERE id = ?", [id]]);
         if (!changes) return json({ error: 'not_found' }, 404);
         const [{ rows: [row] }] = await db(['SELECT * FROM submissions WHERE id = ?', [id]]);
-        return json({ ok: true, id, row });
+        return json({ ok: true, id, row: withBaseRow(row, base) });
       }
       const hasPax = body.pax !== undefined && body.pax !== null;
       const hasFamily = typeof body.family === 'boolean' || body.family === 0 || body.family === 1;

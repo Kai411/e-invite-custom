@@ -163,6 +163,14 @@ export const parseStc = (v) => {
   return /^[a-z0-9]{10}[0-9a-f]{4}$/i.test(s) ? { id: s.slice(0, 10), seal: s.slice(10).toLowerCase() } : { id: s, seal: null };
 };
 
+// Links are saved when a guest is created, so a saved link keeps the site address of that day.
+// withBase swaps in the current address on the way out, so a renamed site or new domain shows everywhere.
+export const withBase = (url, base) => {
+  if (!url) return url;
+  try { const u = new URL(url); return `${base}${u.pathname}${u.search}${u.hash}`; } catch { return url; }
+};
+export const withBaseRow = (row, base) => (row && row.url ? { ...row, url: withBase(row.url, base) } : row);
+
 export const inviteUrl = (base, id, name, pax) => {
   const q = new URLSearchParams({ sta: encodeMax(pax), stb: name.replace(/ /g, '_'), stc: id + seal(id, pax) });
   return `${base}/?${q}`;

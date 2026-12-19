@@ -78,7 +78,7 @@ Setup, once:
    - `TURSO_DATABASE_URL`: the URL from step 3
    - `TURSO_AUTH_TOKEN`: the token from step 4
    - `DASHBOARD_PASSWORD`: a password for the dashboard, shared only with the couple
-   - `INVITE_BASE_URL` (optional): `https://ryan-crystal-invitation.netlify.app`, so links made from a preview still point at the live site
+   - `INVITE_BASE_URL` (optional): `https://ryan-crystal-invitation.netlify.app`, so links made from a preview still point at the live site. If you rename the site or add a domain, update or delete this, since it wins over the address the dashboard runs on. Saved links follow the new address automatically.
 6. Redeploy.
 
 The tables are created automatically on the first dashboard or RSVP call, and columns added later (such as the contact number) are added to existing tables. To create it by hand instead: `turso db shell atlas-of-us < db/schema.sql`.
