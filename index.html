@@ -180,9 +180,9 @@ footer .credit a:hover{text-decoration-style:solid}
 .gs{padding:4svh 6vw 6svh}
 .gs-text{position:relative;max-width:30em;padding:18px 18px 20px;background:color-mix(in srgb,var(--ivory) 94%,transparent);border-radius:16px;box-shadow:0 0 0 2.5px var(--ivory),0 0 0 3.5px color-mix(in srgb,var(--ink) 30%,transparent),0 12px 26px color-mix(in srgb,var(--olive-deep) 16%,transparent)}
 .gs-text::before{content:"";position:absolute;inset:6px;border:1.2px dashed color-mix(in srgb,var(--champ) 75%,transparent);border-radius:11px;pointer-events:none}
-.gs-text h3{font-size:clamp(1.25rem,4.8vw,1.85rem);line-height:1.15;letter-spacing:-.01em;margin:2px 0 4px;color:var(--merlot)}
-.gs-text p{margin:0;color:var(--ink);font-size:.9rem;line-height:1.5}
-.gs-text .ms-kick{margin:0 0 6px;font-size:1rem}
+.gs-text h3{font-size:clamp(1.45rem,5.6vw,2.2rem);line-height:1.15;letter-spacing:-.01em;margin:2px 0 4px;color:var(--merlot)}
+.gs-text p{margin:0;color:var(--ink);font-size:1rem;line-height:1.5}
+.gs-text .ms-kick{margin:0 0 6px}
 .gs-text p+p:not(.ms-kick){margin-top:.55em}
 .gs-text .ms-kick[hidden]+p{margin-top:0}
 /* everything in the card is centred, the year/label included */
@@ -208,23 +208,23 @@ footer .credit a:hover{text-decoration-style:solid}
 .js .gs:is([data-i="1"],[data-i="3"]).on .gs-photo{transform:rotate(-2.5deg)}
 .js .gs:is([data-i="1"],[data-i="3"]) .gs-text{left:auto;right:3vw}
 .js .gs:is([data-i="1"],[data-i="3"]) .gs-photo{right:auto;left:4vw}
-@media (max-width:599px){.js .gs-text{padding:12px 11px 14px}.js .gs-text h3{font-size:1.12rem}.js .gs-text .ms-yr{font-size:.9rem}.js .gs-text p{font-size:.88rem;line-height:1.42}.js .gs-text .ms-kick{font-size:.92rem}.js .gs-photo figcaption{font-size:.875rem}.js .gs-photo .ph{border-width:6px;border-bottom-width:26px}}
+@media (max-width:599px){.js .gs-text{padding:12px 11px 14px}.js .gs-text h3{font-size:1.3rem}.js .gs-text .ms-yr{font-size:.9rem}.js .gs-text p{font-size:1rem;line-height:1.42}.js .gs-text .ms-kick{font-size:1.05rem}.js .gs-photo figcaption{font-size:.875rem}.js .gs-photo .ph{border-width:6px;border-bottom-width:26px}}
 /* phones and tablets: the plant stays centred, the words sit on one side and the photo on the other.
    This only fits short stage text: the dashboard caps it (STORY_MAX in netlify/lib/story.mjs), measured at 360 to 390 px wide. */
 @media (max-width:599px){
   /* the open bloom of the last stage reaches up to the photo: keep the photo and its caption above the plant */
   .js .gs-photo{z-index:3}
   .js .gs-photo figcaption{font-size:.8125rem;white-space:nowrap}
-  .js .gs-text p{font-size:.84rem;line-height:1.4}
+  .js .gs-text p{font-size:.94rem;line-height:1.4}
 }
 @media (max-width:599px) and (max-height:700px){
   .js .gs-text{top:40svh}
-  .js .gs-text h3{font-size:1.05rem}.js .gs-text .ms-kick{font-size:.86rem;margin-bottom:4px}
-  .js .gs-text p{font-size:.8rem;line-height:1.36}
+  .js .gs-text h3{font-size:1.2rem}.js .gs-text .ms-kick{font-size:.98rem;margin-bottom:4px}
+  .js .gs-text p{font-size:.9rem;line-height:1.36}
 }
 @media (max-width:340px){
   .js .gs-text{top:36svh;width:50vw}
-  .js .gs-text h3{font-size:.98rem}.js .gs-text .ms-yr{font-size:.85rem}.js .gs-text p{font-size:.78rem;line-height:1.32}
+  .js .gs-text h3{font-size:1.1rem}.js .gs-text .ms-yr{font-size:.85rem}.js .gs-text p{font-size:.86rem;line-height:1.32}
 }
 @media (min-width:900px){
   .js .plant{width:300px;height:86svh}
