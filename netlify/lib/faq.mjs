@@ -9,7 +9,7 @@ export const LIMITS = { q: 120, a: 600 };
 // Used until the couple save their own FAQ.
 export const DEFAULT_FAQ = [
   { q: 'When should I RSVP by?', a: 'Kindly RSVP by {rsvp_by}.' },
-  { q: 'What should I wear?', a: 'The dress code is semi-formal, with champagne, beige, taupe and other earthy neutral tones. **Kindly avoid** white, off-white, cream and grey.' },
+  { q: 'What should I wear?', a: 'The dress code is semi-formal, with champagne, beige, taupe and other earthy neutral tones. **Kindly avoid** white, off-white, cream and grey colours.' },
   { q: 'Where can I park?', a: 'Parking is available next to the venue. Please follow the parking instructions provided upon arrival.' },
   { q: 'Will the wedding be held indoors or outdoors?', a: 'The celebration will include outdoor areas at K’Seena House. We recommend wearing comfortable footwear suitable for garden and outdoor spaces.' },
   { q: 'Can I bring a plus-one?', a: 'The number of pax reserved for you is stated in the invitation, as seating is limited. If you’d like to enquire about bringing a plus-one, please reach out to us. We’ll do our best to accommodate where possible and update you once we have a better idea of the final headcount.' },
