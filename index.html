@@ -1417,7 +1417,7 @@ $('#resend').addEventListener('click',e=>{const b=e.currentTarget;b.disabled=tru
 const showGuest=()=>{
   const first=rsvp.name.split(/\s+/)[0];
   $('#g-title').textContent=rsvp.attending?`See you there, ${first}`:`We’ll miss you, ${first}`;
-  $('#g-sub').textContent=rsvp.attending?`Your place is saved${rsvp.pax>1?` for ${rsvp.pax}`:''}. We’ll be in touch about any dietary needs, and everything you need for the day is below.`:'Thank you for letting us know. You’ll be with us in spirit.';
+  $('#g-sub').textContent=rsvp.attending?'Your place is saved. Feel free to reach out if you have any questions.':'Thank you for letting us know. You’ll be with us in spirit.';
   /* declined: no map, venue notes or PDF, just the message board (kai, 2026-12-18) */
   $('#g-info').hidden=!rsvp.attending;showBoard($('#mb-g').parentNode);
   const rows=[['Reply',rsvp.attending?'Joyfully accepts':'Regretfully declines'],['Name',rsvp.name],...(rsvp.attending&&rsvp.pax?[['Guests',`${rsvp.pax} attending`]]:[]),...(rsvp.phone?[['Contact number',rsvp.phone]]:[])];
