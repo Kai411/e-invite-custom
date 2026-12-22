@@ -628,7 +628,7 @@ footer .btn{color:var(--ivory)}
           <p class="g-tag">Rooted in Love, Guided by Grace</p>
           <h1 class="bloom">A Journey in Bloom</h1>
           <svg class="rule" viewBox="0 0 120 28" aria-hidden="true"><use href="#sprig"/></svg>
-          <p class="welcome">With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.</p>
+          <p class="welcome">With grateful hearts, we invite you to be part of our story.</p>
           <p class="g-verse">“I have found the one whom my soul loves.”<cite>Song of Solomon 3:4</cite></p>
           <p class="cue">Scroll down<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></p>
         </div>
@@ -1640,7 +1640,7 @@ const buildPdf=async JsPDF=>{
   font(D,30,M);const wr=doc.getTextWidth('Ryan'),wc=doc.getTextWidth('Crystal');font(TI[0],26,C,TI[1]);const wa=doc.getTextWidth('&'),gap=3.2;
   const nx=cx-(wr+gap+wa+gap+wc)/2,ny0=66.2+g;
   font(D,30,M);doc.text('Ryan',nx,ny0);doc.text('Crystal',nx+wr+gap+wa+gap,ny0);font(TI[0],26,C,TI[1]);doc.text('&',nx+wr+gap,ny0);
-  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story as we celebrate the beginning of our forever.',cx,77.1+g,{align:'center',maxWidth:96,lineHeightFactor:1.25});
+  font(TI[0],11.5,K,TI[1]);doc.text('With grateful hearts, we invite you to be part of our story.',cx,79.2+g,{align:'center'});
   /* date row: Saturday | 17 | July 2027 */
   const dy=97.2+g;doc.setDrawColor(...C);doc.setLineWidth(.3);doc.line(24,dy-6,W-24,dy-6);doc.line(24,dy+8,W-24,dy+8);doc.line(cx-15,dy-6,cx-15,dy+8);doc.line(cx+15,dy-6,cx+15,dy+8);
   font(D,9,OD);spaced('SATURDAY',dy+2.2,(24+cx-15)/2,1.2);spaced('JULY 2027',dy+2.2,(cx+15+W-24)/2,1.2);
